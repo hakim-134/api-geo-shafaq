@@ -111,7 +111,10 @@ SELECT kids.slug,
        ((ST_X(m.c) - f.x0) * f.k)::float8 AS lx,
        ((f.y1 - ST_Y(m.c)) * f.k)::float8 AS ly,
        (f.w * f.k)::float8 AS width, (f.h * f.k)::float8 AS height,
-       f.x0::float8 AS x0, f.y1::float8 AS y1, f.k::float8 AS k
+       f.x0::float8 AS x0, f.y1::float8 AS y1, f.k::float8 AS k,
+       -- KADASTR: decision 0023. Fit the mahallas around the district as this drawing simplifies it.
+       ST_XMin(kids.g)::float8 AS xmin, ST_XMax(kids.g)::float8 AS xmax,
+       ST_YMin(kids.g)::float8 AS ymin, ST_YMax(kids.g)::float8 AS ymax
 FROM kids
 CROSS JOIN f
 CROSS JOIN LATERAL (SELECT (ST_MaximumInscribedCircle(kids.g)).center AS c) m

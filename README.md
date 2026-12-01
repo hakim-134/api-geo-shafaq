@@ -151,6 +151,9 @@ the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `start`, `next
 
 ## Places
 
+KADASTR: Under decision 0023, `mahallas` holds source IDs, names and polygons separately from the place tree. Run `shafaq-tools mahallas -mahallas <path>` to replace one source atomically. With `KADASTR_MAHALLAS` set, `setup` imports the file just after the border redraw.
+KADASTR: Decision 0023 adds `GET /v1/places/{district}/mahallas`. Its `at` rectangle places the drawing in the parent’s frame. A face at `/v1/places/mahalla-<ref>/face` uses that same district drawing. Both responses cache for a day.
+
 `GET /v1/places/{slug}/map` draws a place's children for the place map (decisions 0015 and
 0016 in the brief): one frame, Web Mercator with the longer side 1000 and y down, an SVG path and a point for
 the name per child, simplified together (`ST_CoverageSimplify`) so neighbours share one border;
@@ -180,6 +183,9 @@ Maps of one place carry the same progress, and the place around it (`parent`) fo
 each session. The server supplies the level order, remembers the places each player knows
 across quizzes, and keeps their best Sinov score and time for each quiz size. Guest progress
 moves with the account on sign-in. Quizzes earn no Barg.
+
+KADASTR: Decision 0023 adds a one-step quiz for each imported district and a nine-mahalla Salar quiz inside Qibray. Restart the API after importing or removing mahallas to refresh its in-memory drawings and quiz catalogue.
+KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
 
 ## Streets I miss
 

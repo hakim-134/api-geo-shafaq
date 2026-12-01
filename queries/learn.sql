@@ -33,3 +33,9 @@ ON CONFLICT (user_id, quiz, size) DO UPDATE SET
     rights = excluded.rights, ms = excluded.ms, at = excluded.at
 WHERE excluded.rights > learn_bests.rights
    OR (excluded.rights = learn_bests.rights AND excluded.ms < learn_bests.ms);
+
+-- name: LearnMahallas :many
+-- KADASTR: decision 0023. Districts in catalogue order, items in ladder order.
+SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2
+FROM mahallas m JOIN places p ON p.id = m.district_id
+ORDER BY p.name_uz COLLATE "C", p.slug, m.area_km2 DESC, m.ref;

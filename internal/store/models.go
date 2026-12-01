@@ -103,6 +103,17 @@ type Learned struct {
 	UpdatedAt time.Time
 }
 
+type Mahalla struct {
+	ID         int64
+	Source     string
+	Ref        string
+	DistrictID int64
+	NameUz     string
+	NameRu     string
+	Geom       interface{}
+	AreaKm2    float64
+}
+
 type Map struct {
 	ID         int64
 	Slug       string

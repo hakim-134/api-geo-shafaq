@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -50,6 +51,7 @@ type Server struct {
 	livePages pageCount
 	mapCache  mapCache
 	faces     faceCache
+	mahallas  sync.Map // KADASTR: decision 0023. District slug to *mahallaDrawing.
 
 	cookieName   string
 	cookieSecure bool

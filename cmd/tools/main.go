@@ -3,6 +3,7 @@
 //	shafaq-tools migrate                      schema up to date (goose + River)
 //	shafaq-tools places -pbf uzbekistan.osm.pbf   places from an OSM extract
 //	shafaq-tools border -mahallas <path>       KADASTR: redraw the two districts' border and re-tag panoramas
+//	shafaq-tools mahallas [-mahallas <path>]   KADASTR: import district mahallas (decision 0023)
 //	shafaq-tools v0                           v0's panorama pools into the library
 //	shafaq-tools demo                         a demo twin of every Yandex panorama
 //	shafaq-tools maps                         the official maps
@@ -41,7 +42,7 @@ import (
 func main() {
 	if len(os.Args) < 2 {
 		// KADASTR: border is the optional mahalla redraw (decision 0023).
-		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|border|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|border|mahallas|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]
@@ -49,7 +50,7 @@ func main() {
 	pbf := fs.String("pbf", "", "OpenStreetMap extract (.osm.pbf), e.g. from download.geofabrik.de/asia/uzbekistan-latest.osm.pbf")
 	// KADASTR: setup uses the file from decision 0023. The standalone command takes an override.
 	mahallas := os.Getenv("KADASTR_MAHALLAS")
-	if cmd == "border" {
+	if cmd == "border" || cmd == "mahallas" {
 		fs.StringVar(&mahallas, "mahallas", mahallas, "mahallas GeoJSON file (default from KADASTR_MAHALLAS)")
 	}
 	_ = fs.Parse(args)
@@ -96,6 +97,8 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) err
 			return err
 		}
 		return library.Tag(ctx, q, true)
+	case "mahallas": // KADASTR: decision 0023.
+		return places.ImportMahallas(ctx, pool, mahallas)
 	case "v0":
 		return library.ImportV0(ctx, pool)
 	case "demo":
@@ -107,11 +110,15 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) err
 	case "stats":
 		return stats(ctx, q)
 	case "setup":
-		for _, step := range []string{"migrate", "places", "border", "v0", "demo", "maps", "stats"} {
+		for _, step := range []string{"migrate", "places", "border", "mahallas", "v0", "demo", "maps", "stats"} {
 			// KADASTR: apply decision 0023 after the OSM import when the file is present.
-			if step == "border" {
+			if step == "border" || step == "mahallas" {
 				if info, err := os.Stat(mahallas); err != nil || !info.Mode().IsRegular() {
-					slog.Info("border: no KADASTR_MAHALLAS, keeping OpenStreetMap's line")
+					if step == "border" {
+						slog.Info("border: no KADASTR_MAHALLAS, keeping OpenStreetMap's line")
+					} else {
+						slog.Info("mahallas: no KADASTR_MAHALLAS, skipping import")
+					}
 					continue
 				}
 			}

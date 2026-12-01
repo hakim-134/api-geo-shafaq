@@ -84,6 +84,47 @@ func (q *Queries) LearnBests(ctx context.Context, arg LearnBestsParams) ([]Learn
 	return items, nil
 }
 
+const learnMahallas = `-- name: LearnMahallas :many
+SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2
+FROM mahallas m JOIN places p ON p.id = m.district_id
+ORDER BY p.name_uz COLLATE "C", p.slug, m.area_km2 DESC, m.ref
+`
+
+type LearnMahallasRow struct {
+	District string
+	Ref      string
+	NameUz   string
+	NameRu   string
+	AreaKm2  float64
+}
+
+// KADASTR: decision 0023. Districts in catalogue order, items in ladder order.
+func (q *Queries) LearnMahallas(ctx context.Context) ([]LearnMahallasRow, error) {
+	rows, err := q.db.Query(ctx, learnMahallas)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LearnMahallasRow{}
+	for rows.Next() {
+		var i LearnMahallasRow
+		if err := rows.Scan(
+			&i.District,
+			&i.Ref,
+			&i.NameUz,
+			&i.NameRu,
+			&i.AreaKm2,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const learnPlaces = `-- name: LearnPlaces :many
 SELECT p.slug, p.name_uz, p.name_ru, p.name_en, parent.slug AS parent
 FROM places p

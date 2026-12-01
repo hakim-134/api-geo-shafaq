@@ -591,6 +591,10 @@ paths:
         city under the country that a region surrounds (Tashkent) in that region, drawn into
         the hole the region leaves for it; Uzbekistan alone, all of it (`whole`). The same for
         everyone and it never changes, so it is cached a day.
+
+        KADASTR (decision 0023): a mahalla's id (`mahalla-<ref>`, as a quiz item names it) is
+        a slug here too: its district's mahallas, drawn as `/v1/places/{district}/mahallas`
+        draws them, with it filled (`kind` `mahalla`, `frame` the district).
       parameters:
         - $ref: "#/components/parameters/Slug"
       responses:
@@ -599,6 +603,27 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PlaceFace" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /v1/places/{slug}/mahallas:
+    get:
+      tags: [maps]
+      operationId: getMahallaMap
+      summary: "KADASTR: a district's mahallas drawn in one frame (P1111 3.3)."
+      description: |
+        KADASTR (decision 0023): the mahalla borders of Tashkent city's twelve old districts
+        and of Qibray are the state cadastre's, from the open SOATO set (CC BY 4.0); the game
+        credits it wherever they are shown. Only districts that have mahallas answer; any
+        other place is 404 (Yangi Toshkent has none yet). The same for everyone and it never
+        changes, so it is cached a day.
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: The drawing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MahallaMap" }
         "404": { $ref: "#/components/responses/Error" }
 
   /v1/games:
@@ -1292,14 +1317,17 @@ components:
       type: object
       required: [id, topic, area, steps, count, known, levels, level, bests]
       properties:
-        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`." }
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`." }
         topic:
           type: string
-          enum: [regions, districts, all-districts]
-          description: What it asks, for the game to name it (with `area`'s name).
+          enum: [regions, districts, all-districts, mahallas]
+          description: "What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`."
         area:
           type: string
-          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts); also the quiz's face.
+          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas); also the quiz's face.
+        name:
+          $ref: "#/components/schemas/Text"
+          description: "The quiz's own name, when it asks only some of its area's places: \"Salar\", whose 9 mahallas play on Qibray's map (the owner's home, P1111 3.3)."
         steps:
           type: integer
           enum: [1, 2]
@@ -1340,7 +1368,7 @@ components:
       type: object
       required: [id, name, known]
       properties:
-        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's." }
+        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`." }
         name: { $ref: "#/components/schemas/Text" }
         part:
           type: string
@@ -1916,6 +1944,53 @@ components:
           $ref: "#/components/schemas/Text"
           description: The place's name (marks only; a shape's name is in its card).
 
+    MahallaMap:
+      description: |
+        KADASTR (decision 0023): a district's mahallas in one frame (Web Mercator, the longer
+        side 1000, y down, as `PlaceMap`), simplified together so neighbours share one border.
+        The frame holds the district as its parent's drawing draws it and every one of its
+        mahallas (two on the city's edge stick out a little).
+      type: object
+      required: [slug, width, height, at, shapes]
+      properties:
+        slug: { type: string, description: The district., example: yunusobod-tumani }
+        width: { type: number, format: double }
+        height: { type: number, format: double }
+        at:
+          $ref: "#/components/schemas/Frame"
+          description: >-
+            Where this frame lies in the drawing of the district's parent, in that drawing's
+            units, so the game lays the mahallas exactly over the parent's parts. The parent's
+            drawing is `/v1/places/{parent}/map`; for a district of Toshkent viloyati it is the
+            region with Tashkent city drawn into its hole, as the city's face draws it.
+        shapes:
+          type: array
+          description: Biggest first.
+          items: { $ref: "#/components/schemas/MahallaShape" }
+
+    MahallaShape:
+      type: object
+      required: [slug, d, label, name]
+      properties:
+        slug:
+          type: string
+          description: "The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now): the quiz item's id, and its face's slug."
+          example: mahalla-2611012
+        d: { type: string, description: The SVG path. }
+        label: { $ref: "#/components/schemas/PlaceMapPoint" }
+        name:
+          $ref: "#/components/schemas/Text"
+          description: "\"Abay mahallasi\", \"махалля Абай\", \"Abay mahalla\"."
+
+    Frame:
+      type: object
+      required: [x, y, w, h]
+      properties:
+        x: { type: number, format: double }
+        y: { type: number, format: double }
+        w: { type: number, format: double }
+        h: { type: number, format: double }
+
     PlaceFace:
       description: |
         A place's face: the parts of `frame` drawn in one frame (Web Mercator, the longer side
@@ -1927,7 +2002,8 @@ components:
         slug: { type: string, example: jondor-tumani }
         kind:
           type: string
-          enum: [country, region, district, city]
+          description: "`mahalla`: KADASTR (decision 0023), a mahalla in its district."
+          enum: [country, region, district, city, mahalla]
         name: { $ref: "#/components/schemas/Text" }
         frame:
           $ref: "#/components/schemas/PlaceRef"

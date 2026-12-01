@@ -212,6 +212,7 @@ const (
 	PlaceFaceKindCity     PlaceFaceKind = "city"
 	PlaceFaceKindCountry  PlaceFaceKind = "country"
 	PlaceFaceKindDistrict PlaceFaceKind = "district"
+	PlaceFaceKindMahalla  PlaceFaceKind = "mahalla"
 	PlaceFaceKindRegion   PlaceFaceKind = "region"
 )
 
@@ -223,6 +224,8 @@ func (e PlaceFaceKind) Valid() bool {
 	case PlaceFaceKindCountry:
 		return true
 	case PlaceFaceKindDistrict:
+		return true
+	case PlaceFaceKindMahalla:
 		return true
 	case PlaceFaceKindRegion:
 		return true
@@ -322,6 +325,7 @@ func (e QuizCardSteps) Valid() bool {
 const (
 	AllDistricts QuizCardTopic = "all-districts"
 	Districts    QuizCardTopic = "districts"
+	Mahallas     QuizCardTopic = "mahallas"
 	Regions      QuizCardTopic = "regions"
 )
 
@@ -331,6 +335,8 @@ func (e QuizCardTopic) Valid() bool {
 	case AllDistricts:
 		return true
 	case Districts:
+		return true
+	case Mahallas:
 		return true
 	case Regions:
 		return true
@@ -440,19 +446,19 @@ func (e RulesDifficulty) Valid() bool {
 
 // Defines values for ShopItemKind.
 const (
-	Frame ShopItemKind = "frame"
-	Pin   ShopItemKind = "pin"
-	Trail ShopItemKind = "trail"
+	ShopItemKindFrame ShopItemKind = "frame"
+	ShopItemKindPin   ShopItemKind = "pin"
+	ShopItemKindTrail ShopItemKind = "trail"
 )
 
 // Valid indicates whether the value is a known member of the ShopItemKind enum.
 func (e ShopItemKind) Valid() bool {
 	switch e {
-	case Frame:
+	case ShopItemKindFrame:
 		return true
-	case Pin:
+	case ShopItemKindPin:
 		return true
-	case Trail:
+	case ShopItemKindTrail:
 		return true
 	default:
 		return false
@@ -622,6 +628,14 @@ type Error struct {
 	Message *string `json:"message,omitempty"`
 }
 
+// Frame defines model for Frame.
+type Frame struct {
+	H float64 `json:"h"`
+	W float64 `json:"w"`
+	X float64 `json:"x"`
+	Y float64 `json:"y"`
+}
+
 // Game defines model for Game.
 type Game struct {
 	// Challenge The code of the challenge this game is part of.
@@ -746,6 +760,41 @@ type IdentityProvider string
 type LatLon struct {
 	Lat float64 `json:"lat"`
 	Lon float64 `json:"lon"`
+}
+
+// MahallaMap KADASTR (decision 0023): a district's mahallas in one frame (Web Mercator, the longer
+// side 1000, y down, as `PlaceMap`), simplified together so neighbours share one border.
+// The frame holds the district as its parent's drawing draws it and every one of its
+// mahallas (two on the city's edge stick out a little).
+type MahallaMap struct {
+	At     Frame   `json:"at"`
+	Height float64 `json:"height"`
+
+	// Shapes Biggest first.
+	Shapes []MahallaShape `json:"shapes"`
+
+	// Slug The district.
+	//
+	// Example: yunusobod-tumani
+	Slug  string  `json:"slug"`
+	Width float64 `json:"width"`
+}
+
+// MahallaShape defines model for MahallaShape.
+type MahallaShape struct {
+	// D The SVG path.
+	D string `json:"d"`
+
+	// Label A point well inside a place (the centre of its largest inscribed circle).
+	Label PlaceMapPoint `json:"label"`
+
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name Text `json:"name"`
+
+	// Slug The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now): the quiz item's id, and its face's slug.
+	//
+	// Example: mahalla-2611012
+	Slug string `json:"slug"`
 }
 
 // MapBest defines model for MapBest.
@@ -995,9 +1044,11 @@ type PlaceDetail struct {
 // place's, or every shape when `whole`.
 type PlaceFace struct {
 	// Frame A place, by name. On a map, the map's one place (or its parent).
-	Frame  PlaceRef      `json:"frame"`
-	Height float64       `json:"height"`
-	Kind   PlaceFaceKind `json:"kind"`
+	Frame  PlaceRef `json:"frame"`
+	Height float64  `json:"height"`
+
+	// Kind `mahalla`: KADASTR (decision 0023), a mahalla in its district.
+	Kind PlaceFaceKind `json:"kind"`
 
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Name   Text            `json:"name"`
@@ -1011,7 +1062,7 @@ type PlaceFace struct {
 	Width float64 `json:"width"`
 }
 
-// PlaceFaceKind defines model for PlaceFace.Kind.
+// PlaceFaceKind `mahalla`: KADASTR (decision 0023), a mahalla in its district.
 type PlaceFaceKind string
 
 // PlaceInfo "You were here": what the round teaches.
@@ -1203,7 +1254,7 @@ type QuizBest struct {
 
 // QuizCard defines model for QuizCard.
 type QuizCard struct {
-	// Area The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts); also the quiz's face.
+	// Area The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas); also the quiz's face.
 	Area string `json:"area"`
 
 	// Bests The player's best Sinov at each level size played.
@@ -1212,7 +1263,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`.
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1224,22 +1275,25 @@ type QuizCard struct {
 	// Levels The ladder, easy first. Each level is the first N places of `items`; the last is all of them (5, 10, 20, 50, 100 where smaller than `count`, then `count`).
 	Levels []int `json:"levels"`
 
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name *Text `json:"name,omitempty"`
+
 	// Steps 2 for all-districts (the part first, then the district inside it).
 	Steps QuizCardSteps `json:"steps"`
 
-	// Topic What it asks, for the game to name it (with `area`'s name).
+	// Topic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`.
 	Topic QuizCardTopic `json:"topic"`
 }
 
 // QuizCardSteps 2 for all-districts (the part first, then the district inside it).
 type QuizCardSteps int
 
-// QuizCardTopic What it asks, for the game to name it (with `area`'s name).
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`.
 type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.
 type QuizItem struct {
-	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's.
+	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`.
 	Id    string `json:"id"`
 	Known bool   `json:"known"`
 
@@ -1942,6 +1996,9 @@ type ServerInterface interface {
 	// GetPlaceFace A place's face, its picture wherever it is named (P1111 §5).
 	// (GET /v1/places/{slug}/face)
 	GetPlaceFace(w http.ResponseWriter, r *http.Request, slug Slug)
+	// GetMahallaMap KADASTR: a district's mahallas drawn in one frame (P1111 3.3).
+	// (GET /v1/places/{slug}/mahallas)
+	GetMahallaMap(w http.ResponseWriter, r *http.Request, slug Slug)
 	// GetPlaceMap A place's children drawn in one frame, for the place map.
 	// (GET /v1/places/{slug}/map)
 	GetPlaceMap(w http.ResponseWriter, r *http.Request, slug Slug, params GetPlaceMapParams)
@@ -2887,6 +2944,32 @@ func (siw *ServerInterfaceWrapper) GetPlaceFace(w http.ResponseWriter, r *http.R
 	handler.ServeHTTP(w, r)
 }
 
+// GetMahallaMap operation middleware
+func (siw *ServerInterfaceWrapper) GetMahallaMap(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug Slug
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", r.PathValue("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "slug", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMahallaMap(w, r, slug)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPlaceMap operation middleware
 func (siw *ServerInterfaceWrapper) GetPlaceMap(w http.ResponseWriter, r *http.Request) {
 
@@ -3675,6 +3758,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/shape", wrapper.GetPlaceShape)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/map", wrapper.GetPlaceMap)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/face", wrapper.GetPlaceFace)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/mahallas", wrapper.GetMahallaMap)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games", wrapper.CreateGame)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/games/{gameId}", wrapper.GetGame)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games/{gameId}/finish", wrapper.FinishGame)

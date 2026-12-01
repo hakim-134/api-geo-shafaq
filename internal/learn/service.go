@@ -43,7 +43,12 @@ func (s *Service) quizzes(ctx context.Context) ([]definition, error) {
 		if len(rows) == 0 {
 			return defs, nil // the places aren't imported yet: ask again next time
 		}
-		s.definitions = defs
+		// KADASTR: decision 0023. Restart after an import to rebuild the catalogue.
+		mahallas, err := s.q.LearnMahallas(ctx)
+		if err != nil {
+			return nil, err
+		}
+		s.definitions = append(defs, mahallaQuizzes(mahallas)...)
 	}
 	return s.definitions, nil
 }

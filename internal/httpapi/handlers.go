@@ -7,6 +7,7 @@ import (
 	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -263,6 +264,11 @@ func (s *Server) GetPlaceShape(w http.ResponseWriter, r *http.Request, slug stri
 // GetPlaceFace is a place's face. The same for everyone, and the places don't change while
 // the server runs: each is drawn once, then served from memory and kept by the browser a day.
 func (s *Server) GetPlaceFace(w http.ResponseWriter, r *http.Request, slug string) {
+	// KADASTR: decision 0023. Mahalla faces share the cached district drawing.
+	if ref, ok := strings.CutPrefix(slug, places.MahallaPrefix); ok {
+		s.mahallaFace(w, r, ref)
+		return
+	}
 	if b, ok := s.faces.get(slug); ok {
 		writeCached(w, b, 86400)
 		return
