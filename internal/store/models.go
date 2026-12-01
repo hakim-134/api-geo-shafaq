@@ -85,6 +85,24 @@ type Identity struct {
 	LastUsedAt time.Time
 }
 
+type LearnBest struct {
+	UserID uuid.UUID
+	Quiz   string
+	Size   int32
+	Rights int32
+	Ms     int32
+	At     time.Time
+}
+
+type Learned struct {
+	UserID    uuid.UUID
+	Item      string
+	Streak    int32
+	Rights    int32
+	Misses    int32
+	UpdatedAt time.Time
+}
+
 type Map struct {
 	ID         int64
 	Slug       string

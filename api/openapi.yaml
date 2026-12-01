@@ -21,6 +21,7 @@ tags:
   - name: games
   - name: challenges
   - name: rooms
+  - name: learn
 
 paths:
   /v1/health:
@@ -1130,6 +1131,69 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /v1/learn:
+    get:
+      tags: [learn]
+      operationId: listQuizzes
+      summary: Every quiz of O‘rganish, with this player's progress (P1111 3.1).
+      description: |
+        Uzbekistan's quizzes: `uz-regions` (the country's 14 parts on its map), `uz-<part>` for
+        each part (its districts and towns on the part's map: `uz-buxoro-viloyati`,
+        `uz-toshkent`), and `uz-districts` (every district and town of the country in two
+        steps: its part on the country's map, then the district inside it). Guests have
+        progress too; it moves with them when they sign in.
+      responses:
+        "200":
+          description: The quizzes
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuizList" }
+        "401": { $ref: "#/components/responses/Error" }
+
+  /v1/learn/{quiz}:
+    get:
+      tags: [learn]
+      operationId: getQuiz
+      summary: A quiz's places, easy first, each with whether this player knows it.
+      parameters:
+        - $ref: "#/components/parameters/QuizId"
+      responses:
+        "200":
+          description: The quiz
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Quiz" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /v1/learn/{quiz}/answers:
+    post:
+      tags: [learn]
+      operationId: saveQuizAnswers
+      summary: The player's answers (one or a few at a time, as they are given), and a test's result at its end.
+      description: |
+        A right answer adds one to the place's streak; a wrong one sets it to 0. A place is
+        known while its streak is at least 1, in every quiz that asks it (Jondor known in
+        `uz-buxoro-viloyati` is known in `uz-districts` too). `test` is a finished Sinov: it
+        is kept when it beats the player's best for that size (more right, then less time).
+        Quizzes earn no Barg.
+      parameters:
+        - $ref: "#/components/parameters/QuizId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuizAnswers" }
+      responses:
+        "200":
+          description: The quiz's card, as it is now
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/QuizCard" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /v1/pano/demo/{ref}:
     get:
       tags: [games]
@@ -1152,6 +1216,11 @@ components:
   parameters:
     Slug:
       name: slug
+      in: path
+      required: true
+      schema: { type: string }
+    QuizId:
+      name: quiz
       in: path
       required: true
       schema: { type: string }
@@ -1209,6 +1278,101 @@ components:
             daily_cap: the game's panorama providers reached today's budget (`DAILY_CAPS`);
             new games start again after midnight, Moscow time.
         message: { type: string }
+
+    QuizList:
+      type: object
+      required: [quizzes]
+      properties:
+        quizzes:
+          type: array
+          description: "`uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map."
+          items: { $ref: "#/components/schemas/QuizCard" }
+
+    QuizCard:
+      type: object
+      required: [id, topic, area, steps, count, known, levels, level, bests]
+      properties:
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`." }
+        topic:
+          type: string
+          enum: [regions, districts, all-districts]
+          description: What it asks, for the game to name it (with `area`'s name).
+        area:
+          type: string
+          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts); also the quiz's face.
+        steps:
+          type: integer
+          enum: [1, 2]
+          description: 2 for all-districts (the part first, then the district inside it).
+        count: { type: integer, description: How many places it asks. }
+        known: { type: integer, description: How many of them this player knows. }
+        levels:
+          type: array
+          description: The ladder, easy first. Each level is the first N places of `items`; the last is all of them (5, 10, 20, 50, 100 where smaller than `count`, then `count`).
+          items: { type: integer }
+        level:
+          type: integer
+          description: The index in `levels` of the first level that has a place the player doesn't know yet; the last level when all are known.
+        bests:
+          type: array
+          description: The player's best Sinov at each level size played.
+          items: { $ref: "#/components/schemas/QuizBest" }
+
+    QuizBest:
+      type: object
+      required: [size, rights, ms]
+      properties:
+        size: { type: integer, description: The level's size. }
+        rights: { type: integer }
+        ms: { type: integer, description: The whole test's time, milliseconds. }
+
+    Quiz:
+      type: object
+      required: [card, items]
+      properties:
+        card: { $ref: "#/components/schemas/QuizCard" }
+        items:
+          type: array
+          description: The places it asks, in the ladder's order (easy first).
+          items: { $ref: "#/components/schemas/QuizItem" }
+
+    QuizItem:
+      type: object
+      required: [id, name, known]
+      properties:
+        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's." }
+        name: { $ref: "#/components/schemas/Text" }
+        part:
+          type: string
+          description: Two steps only. The part of the country it lies in (its shape on the country's drawing); the item is drawn in `/v1/places/{part}/map`.
+        known: { type: boolean }
+
+    QuizAnswers:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          minItems: 0
+          maxItems: 50
+          items: { $ref: "#/components/schemas/QuizAnswer" }
+        test: { $ref: "#/components/schemas/QuizTest" }
+
+    QuizAnswer:
+      type: object
+      required: [item, right]
+      properties:
+        item: { type: string, description: A place of this quiz. }
+        right: { type: boolean }
+
+    QuizTest:
+      type: object
+      required: [size, rights, ms]
+      description: A finished Sinov.
+      properties:
+        size: { type: integer, description: "One of the quiz's `levels`." }
+        rights: { type: integer, minimum: 0 }
+        ms: { type: integer, minimum: 1 }
 
     Health:
       type: object

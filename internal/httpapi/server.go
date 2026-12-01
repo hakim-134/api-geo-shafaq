@@ -20,6 +20,7 @@ import (
 	"github.com/hakim-134/api-geo-shafaq/internal/game"
 	"github.com/hakim-134/api-geo-shafaq/internal/httpapi/oapi"
 	"github.com/hakim-134/api-geo-shafaq/internal/kv"
+	"github.com/hakim-134/api-geo-shafaq/internal/learn"
 	"github.com/hakim-134/api-geo-shafaq/internal/maps"
 	"github.com/hakim-134/api-geo-shafaq/internal/places"
 	"github.com/hakim-134/api-geo-shafaq/internal/players"
@@ -33,6 +34,7 @@ type Server struct {
 	valkey    *redis.Client
 	q         *store.Queries
 	players   *players.Service
+	learn     *learn.Service
 	games     *game.Service
 	catalog   *maps.Catalog
 	places    *places.Cache
@@ -71,7 +73,8 @@ type Deps struct {
 // New builds the API's handler: the generated routes, wrapped in the middleware.
 func New(d Deps) http.Handler {
 	s := &Server{
-		db: d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
+		learn: learn.New(d.DB),
+		db:    d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
 		catalog: d.Catalog, places: d.Places, demo: d.Demo, limit: kv.Limiter{C: d.Valkey}, version: d.Config.Version,
 		cookieName: "sg_session", cookieSecure: d.Config.CookieSecure, cookieDomain: d.Config.CookieDomain,
 		sessionTTL: d.Config.SessionTTL, trustProxy: d.Config.TrustProxy,
@@ -126,9 +129,9 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 	status := http.StatusInternalServerError
 	code := "internal"
 	switch {
-	case errors.Is(err, game.ErrNotFound), errors.Is(err, maps.ErrNotFound), errors.Is(err, players.ErrNotFound), errors.Is(err, barg.ErrNoItem):
+	case errors.Is(err, learn.ErrNotFound), errors.Is(err, game.ErrNotFound), errors.Is(err, maps.ErrNotFound), errors.Is(err, players.ErrNotFound), errors.Is(err, barg.ErrNoItem):
 		status, code = http.StatusNotFound, "not_found"
-	case errors.Is(err, game.ErrBadInput), errors.Is(err, players.ErrBadAvatar), errors.Is(err, players.ErrBadPrefs), errors.Is(err, barg.ErrNotWearable),
+	case errors.Is(err, learn.ErrBadInput), errors.Is(err, game.ErrBadInput), errors.Is(err, players.ErrBadAvatar), errors.Is(err, players.ErrBadPrefs), errors.Is(err, barg.ErrNotWearable),
 		errors.Is(err, maps.ErrBadMix):
 		status, code = http.StatusBadRequest, "bad_input"
 	case errors.Is(err, players.ErrBadName):

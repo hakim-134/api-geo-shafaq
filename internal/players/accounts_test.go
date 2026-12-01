@@ -177,3 +177,58 @@ func TestPrefs(t *testing.T) {
 		t.Fatalf("unknown style: %v", err)
 	}
 }
+
+func TestMergeLearnProgress(t *testing.T) {
+	pool := testdb.New(t)
+	ctx := t.Context()
+	s := &Service{Pool: pool, Q: store.New(pool), TTL: time.Hour}
+	keep, _, err := s.NewGuest(ctx, "keep")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, _, err := s.NewGuest(ctx, "other")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = pool.Exec(ctx, `INSERT INTO learned (user_id,item,streak,rights,misses,updated_at) VALUES
+		($1,'a',3,3,1,'2026-01-01'), ($2,'a',0,2,4,'2026-01-02'),
+		($1,'b',4,4,0,'2026-01-02'), ($2,'b',0,0,1,'2026-01-01'),
+		($2,'c',1,1,0,'2026-01-02')`, keep.ID, other.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = pool.Exec(ctx, `INSERT INTO learn_bests (user_id,quiz,size,rights,ms,at) VALUES
+		($1,'uz-regions',5,3,200,'2026-01-01'), ($2,'uz-regions',5,3,100,'2026-01-02'),
+		($1,'uz-regions',10,7,100,'2026-01-02'), ($2,'uz-regions',10,6,50,'2026-01-01'),
+		($2,'uz-regions',14,12,300,'2026-01-02')`, keep.ID, other.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.merge(ctx, keep.ID, other.ID); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, want := range []struct {
+		item                   string
+		streak, rights, misses int
+	}{
+		{"a", 0, 5, 5}, {"b", 4, 4, 1}, {"c", 1, 1, 0},
+	} {
+		var streak, rights, misses int
+		var recent bool
+		err := pool.QueryRow(ctx, `SELECT streak, rights, misses, updated_at = '2026-01-02'::timestamptz
+			FROM learned WHERE user_id=$1 AND item=$2`, keep.ID, want.item).Scan(&streak, &rights, &misses, &recent)
+		if err != nil || streak != want.streak || rights != want.rights || misses != want.misses || !recent {
+			t.Errorf("%s: streak/rights/misses = %d/%d/%d, recent=%v, err=%v", want.item, streak, rights, misses, recent, err)
+		}
+	}
+	for _, want := range []struct{ size, rights, ms int }{{5, 3, 100}, {10, 7, 100}, {14, 12, 300}} {
+		var rights, ms int
+		var recent bool
+		err := pool.QueryRow(ctx, `SELECT rights,ms,at = '2026-01-02'::timestamptz
+			FROM learn_bests WHERE user_id=$1 AND quiz='uz-regions' AND size=$2`, keep.ID, want.size).Scan(&rights, &ms, &recent)
+		if err != nil || rights != want.rights || ms != want.ms || !recent {
+			t.Errorf("size %d: rights/ms = %d/%d, recent=%v, err=%v", want.size, rights, ms, recent, err)
+		}
+	}
+}

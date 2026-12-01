@@ -56,6 +56,9 @@ container, migrations at start, then the worker and the API on :8131).
 | `internal/store` | sqlc output; never edit by hand |
 | `data/v0` | v0's panorama pools, the seed of the library |
 
+KADASTR: `shafaq-tools border -mahallas <path>` redraws the Mirzo Ulug‘bek / Yashnobod border from the cadastre’s mahallas (decision 0023) and re-tags every panorama. `setup` uses the file named by `KADASTR_MAHALLAS` when present.
+To restore OpenStreetMap’s line, run `shafaq-tools places -pbf <extract>`, then `shafaq-tools tag`. Unset `KADASTR_MAHALLAS` to keep that line on future setup runs.
+
 ## Players and accounts
 
 Everyone plays from the first visit as a guest (`POST /v1/session`). Signing in only adds a
@@ -170,6 +173,13 @@ progress. Progress counts what the place is about: named streets (Tashkent and i
 districts (a region), regions (the country) or single spots. Seen = played a round there;
 learned = a street or spot guessed within 500 m, a district or region with the pin inside it.
 Maps of one place carry the same progress, and the place around it (`parent`) for "go wider".
+
+## Learn
+
+`internal/learn` builds the O‘rganish quizzes from the place tree on first use. The game runs
+each session. The server supplies the level order, remembers the places each player knows
+across quizzes, and keeps their best Sinov score and time for each quiz size. Guest progress
+moves with the account on sign-in. Quizzes earn no Barg.
 
 ## Streets I miss
 

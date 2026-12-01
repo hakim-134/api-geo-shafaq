@@ -2,6 +2,7 @@
 //
 //	shafaq-tools migrate                      schema up to date (goose + River)
 //	shafaq-tools places -pbf uzbekistan.osm.pbf   places from an OSM extract
+//	shafaq-tools border -mahallas <path>       KADASTR: redraw the two districts' border and re-tag panoramas
 //	shafaq-tools v0                           v0's panorama pools into the library
 //	shafaq-tools demo                         a demo twin of every Yandex panorama
 //	shafaq-tools maps                         the official maps
@@ -39,12 +40,18 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
+		// KADASTR: border is the optional mahalla redraw (decision 0023).
+		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|border|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]
 	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
 	pbf := fs.String("pbf", "", "OpenStreetMap extract (.osm.pbf), e.g. from download.geofabrik.de/asia/uzbekistan-latest.osm.pbf")
+	// KADASTR: setup uses the file from decision 0023. The standalone command takes an override.
+	mahallas := os.Getenv("KADASTR_MAHALLAS")
+	if cmd == "border" {
+		fs.StringVar(&mahallas, "mahallas", mahallas, "mahallas GeoJSON file (default from KADASTR_MAHALLAS)")
+	}
 	_ = fs.Parse(args)
 
 	cfg, err := config.Load()
@@ -67,14 +74,14 @@ func main() {
 	case "reports", "ban", "unban":
 		err = moderate(ctx, store.New(pool), cmd, fs.Args())
 	default:
-		err = run(ctx, pool, cmd, *pbf)
+		err = run(ctx, pool, cmd, *pbf, mahallas)
 	}
 	if err != nil {
 		fatal(err)
 	}
 }
 
-func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf string) error {
+func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) error {
 	q := store.New(pool)
 	switch cmd {
 	case "migrate":
@@ -84,6 +91,11 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf string) error {
 			return errors.New("-pbf is required")
 		}
 		return places.Import(ctx, pool, pbf)
+	case "border": // KADASTR: apply decision 0023 and refresh panorama memberships.
+		if err := places.RedrawBorder(ctx, pool, mahallas); err != nil {
+			return err
+		}
+		return library.Tag(ctx, q, true)
 	case "v0":
 		return library.ImportV0(ctx, pool)
 	case "demo":
@@ -95,9 +107,16 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf string) error {
 	case "stats":
 		return stats(ctx, q)
 	case "setup":
-		for _, step := range []string{"migrate", "places", "v0", "demo", "maps", "stats"} {
+		for _, step := range []string{"migrate", "places", "border", "v0", "demo", "maps", "stats"} {
+			// KADASTR: apply decision 0023 after the OSM import when the file is present.
+			if step == "border" {
+				if info, err := os.Stat(mahallas); err != nil || !info.Mode().IsRegular() {
+					slog.Info("border: no KADASTR_MAHALLAS, keeping OpenStreetMap's line")
+					continue
+				}
+			}
 			slog.Info("setup", "step", step)
-			if err := run(ctx, pool, step, pbf); err != nil {
+			if err := run(ctx, pool, step, pbf, mahallas); err != nil {
 				return fmt.Errorf("%s: %w", step, err)
 			}
 		}

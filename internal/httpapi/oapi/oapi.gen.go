@@ -300,6 +300,45 @@ func (e ProgressUnit) Valid() bool {
 	}
 }
 
+// Defines values for QuizCardSteps.
+const (
+	N1 QuizCardSteps = 1
+	N2 QuizCardSteps = 2
+)
+
+// Valid indicates whether the value is a known member of the QuizCardSteps enum.
+func (e QuizCardSteps) Valid() bool {
+	switch e {
+	case N1:
+		return true
+	case N2:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QuizCardTopic.
+const (
+	AllDistricts QuizCardTopic = "all-districts"
+	Districts    QuizCardTopic = "districts"
+	Regions      QuizCardTopic = "regions"
+)
+
+// Valid indicates whether the value is a known member of the QuizCardTopic enum.
+func (e QuizCardTopic) Valid() bool {
+	switch e {
+	case AllDistricts:
+		return true
+	case Districts:
+		return true
+	case Regions:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RoomMessageT.
 const (
 	Bye   RoomMessageT = "bye"
@@ -1129,6 +1168,103 @@ type PublicUser struct {
 	Name     string             `json:"name"`
 }
 
+// Quiz defines model for Quiz.
+type Quiz struct {
+	Card QuizCard `json:"card"`
+
+	// Items The places it asks, in the ladder's order (easy first).
+	Items []QuizItem `json:"items"`
+}
+
+// QuizAnswer defines model for QuizAnswer.
+type QuizAnswer struct {
+	// Item A place of this quiz.
+	Item  string `json:"item"`
+	Right bool   `json:"right"`
+}
+
+// QuizAnswers defines model for QuizAnswers.
+type QuizAnswers struct {
+	Answers []QuizAnswer `json:"answers"`
+
+	// Test A finished Sinov.
+	Test *QuizTest `json:"test,omitempty"`
+}
+
+// QuizBest defines model for QuizBest.
+type QuizBest struct {
+	// Ms The whole test's time
+	Ms     int `json:"ms"`
+	Rights int `json:"rights"`
+
+	// Size The level's size.
+	Size int `json:"size"`
+}
+
+// QuizCard defines model for QuizCard.
+type QuizCard struct {
+	// Area The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts); also the quiz's face.
+	Area string `json:"area"`
+
+	// Bests The player's best Sinov at each level size played.
+	Bests []QuizBest `json:"bests"`
+
+	// Count How many places it asks.
+	Count int `json:"count"`
+
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`.
+	Id string `json:"id"`
+
+	// Known How many of them this player knows.
+	Known int `json:"known"`
+
+	// Level The index in `levels` of the first level that has a place the player doesn't know yet; the last level when all are known.
+	Level int `json:"level"`
+
+	// Levels The ladder, easy first. Each level is the first N places of `items`; the last is all of them (5, 10, 20, 50, 100 where smaller than `count`, then `count`).
+	Levels []int `json:"levels"`
+
+	// Steps 2 for all-districts (the part first, then the district inside it).
+	Steps QuizCardSteps `json:"steps"`
+
+	// Topic What it asks, for the game to name it (with `area`'s name).
+	Topic QuizCardTopic `json:"topic"`
+}
+
+// QuizCardSteps 2 for all-districts (the part first, then the district inside it).
+type QuizCardSteps int
+
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name).
+type QuizCardTopic string
+
+// QuizItem defines model for QuizItem.
+type QuizItem struct {
+	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's.
+	Id    string `json:"id"`
+	Known bool   `json:"known"`
+
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name Text `json:"name"`
+
+	// Part Two steps only. The part of the country it lies in (its shape on the country's drawing); the item is drawn in `/v1/places/{part}/map`.
+	Part *string `json:"part,omitempty"`
+}
+
+// QuizList defines model for QuizList.
+type QuizList struct {
+	// Quizzes `uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map.
+	Quizzes []QuizCard `json:"quizzes"`
+}
+
+// QuizTest A finished Sinov.
+type QuizTest struct {
+	Ms     int `json:"ms"`
+	Rights int `json:"rights"`
+
+	// Size One of the quiz's `levels`.
+	Size int `json:"size"`
+}
+
 // RoomMessage What the room's WebSocket sends.
 type RoomMessage struct {
 	// Reason bye: kicked | left | closed
@@ -1530,6 +1666,9 @@ type ChallengeCode = string
 // GameId defines model for GameId.
 type GameId = openapi_types.UUID
 
+// QuizId defines model for QuizId.
+type QuizId = string
+
 // RoomCode Example: K7MQ2
 type RoomCode = string
 
@@ -1635,6 +1774,9 @@ type GuessJSONRequestBody = GuessRequest
 
 // RoundShownJSONRequestBody defines body for RoundShown for application/json ContentType.
 type RoundShownJSONRequestBody = RoundShown
+
+// SaveQuizAnswersJSONRequestBody defines body for SaveQuizAnswers for application/json ContentType.
+type SaveQuizAnswersJSONRequestBody = QuizAnswers
 
 // MixMapJSONRequestBody defines body for MixMap for application/json ContentType.
 type MixMapJSONRequestBody = MixMap
@@ -1746,6 +1888,15 @@ type ServerInterface interface {
 	// GetHealth The process is up.
 	// (GET /v1/health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// ListQuizzes Every quiz of O‘rganish, with this player's progress (P1111 3.1).
+	// (GET /v1/learn)
+	ListQuizzes(w http.ResponseWriter, r *http.Request)
+	// GetQuiz A quiz's places, easy first, each with whether this player knows it.
+	// (GET /v1/learn/{quiz})
+	GetQuiz(w http.ResponseWriter, r *http.Request, quiz QuizId)
+	// SaveQuizAnswers The player's answers (one or a few at a time, as they are given), and a test's result at its end.
+	// (POST /v1/learn/{quiz}/answers)
+	SaveQuizAnswers(w http.ResponseWriter, r *http.Request, quiz QuizId)
 	// ListMaps The maps on the menu.
 	// (GET /v1/maps)
 	ListMaps(w http.ResponseWriter, r *http.Request)
@@ -2339,6 +2490,72 @@ func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Requ
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ListQuizzes operation middleware
+func (siw *ServerInterfaceWrapper) ListQuizzes(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListQuizzes(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetQuiz operation middleware
+func (siw *ServerInterfaceWrapper) GetQuiz(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "quiz" -------------
+	var quiz QuizId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "quiz", r.PathValue("quiz"), &quiz, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "quiz", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetQuiz(w, r, quiz)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SaveQuizAnswers operation middleware
+func (siw *ServerInterfaceWrapper) SaveQuizAnswers(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "quiz" -------------
+	var quiz QuizId
+
+	err = runtime.BindStyledParameterWithOptions("simple", "quiz", r.PathValue("quiz"), &quiz, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "quiz", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SaveQuizAnswers(w, r, quiz)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3486,6 +3703,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/hint", wrapper.RoomHint)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/pin", wrapper.RoomPin)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/guess", wrapper.RoomGuess)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/learn", wrapper.ListQuizzes)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/learn/{quiz}", wrapper.GetQuiz)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/learn/{quiz}/answers", wrapper.SaveQuizAnswers)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/pano/demo/{ref}", wrapper.GetDemoPanorama)
 
 	return m

@@ -70,6 +70,30 @@ SELECT (SELECT count(*) FROM a) + (SELECT count(*) FROM b);
 
 -- Merging moves everything of @other_id to @user_id; the caller deletes @other_id after.
 
+-- name: LockMergeUsers :exec
+-- A quiz answer holds its user's lock through commit. Wait before copying either account.
+SELECT id FROM users WHERE id IN (@keep_id, @other_id) ORDER BY id FOR NO KEY UPDATE;
+-- (NO KEY: a guess's foreign-key check on the same user must not wait behind a merge)
+
+-- name: MergeLearned :exec
+INSERT INTO learned (user_id, item, streak, rights, misses, updated_at)
+SELECT @keep_id::uuid, l.item, l.streak, l.rights, l.misses, l.updated_at
+FROM learned l WHERE l.user_id = @other_id
+ON CONFLICT (user_id, item) DO UPDATE SET
+    rights = learned.rights + excluded.rights,
+    misses = learned.misses + excluded.misses,
+    streak = CASE WHEN excluded.updated_at > learned.updated_at THEN excluded.streak ELSE learned.streak END,
+    updated_at = greatest(learned.updated_at, excluded.updated_at);
+
+-- name: MergeLearnBests :exec
+INSERT INTO learn_bests (user_id, quiz, size, rights, ms, at)
+SELECT @keep_id::uuid, b.quiz, b.size, b.rights, b.ms, b.at
+FROM learn_bests b WHERE b.user_id = @other_id
+ON CONFLICT (user_id, quiz, size) DO UPDATE SET
+    rights = excluded.rights, ms = excluded.ms, at = excluded.at
+WHERE excluded.rights > learn_bests.rights
+   OR (excluded.rights = learn_bests.rights AND excluded.ms < learn_bests.ms);
+
 -- name: MergeGames :exec
 UPDATE games SET user_id = @user_id WHERE user_id = @other_id;
 

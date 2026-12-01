@@ -268,6 +268,23 @@ func (q *Queries) IdentityOwner(ctx context.Context, arg IdentityOwnerParams) (I
 	return i, err
 }
 
+const lockMergeUsers = `-- name: LockMergeUsers :exec
+
+SELECT id FROM users WHERE id IN ($1, $2) ORDER BY id FOR NO KEY UPDATE
+`
+
+type LockMergeUsersParams struct {
+	KeepID  uuid.UUID
+	OtherID uuid.UUID
+}
+
+// Merging moves everything of @other_id to @user_id; the caller deletes @other_id after.
+// A quiz answer holds its user's lock through commit. Wait before copying either account.
+func (q *Queries) LockMergeUsers(ctx context.Context, arg LockMergeUsersParams) error {
+	_, err := q.db.Exec(ctx, lockMergeUsers, arg.KeepID, arg.OtherID)
+	return err
+}
+
 const mapBests = `-- name: MapBests :many
 SELECT DISTINCT ON (m.id) m.slug, m.name_uz, m.name_ru, m.name_en,
        (count(*) OVER (PARTITION BY m.id))::int AS games,
@@ -351,7 +368,6 @@ func (q *Queries) MergeChallenges(ctx context.Context, arg MergeChallengesParams
 }
 
 const mergeGames = `-- name: MergeGames :exec
-
 UPDATE games SET user_id = $1 WHERE user_id = $2
 `
 
@@ -360,7 +376,6 @@ type MergeGamesParams struct {
 	OtherID uuid.UUID
 }
 
-// Merging moves everything of @other_id to @user_id; the caller deletes @other_id after.
 func (q *Queries) MergeGames(ctx context.Context, arg MergeGamesParams) error {
 	_, err := q.db.Exec(ctx, mergeGames, arg.UserID, arg.OtherID)
 	return err
@@ -391,6 +406,49 @@ type MergeIdentitiesParams struct {
 
 func (q *Queries) MergeIdentities(ctx context.Context, arg MergeIdentitiesParams) error {
 	_, err := q.db.Exec(ctx, mergeIdentities, arg.UserID, arg.OtherID)
+	return err
+}
+
+const mergeLearnBests = `-- name: MergeLearnBests :exec
+INSERT INTO learn_bests (user_id, quiz, size, rights, ms, at)
+SELECT $1::uuid, b.quiz, b.size, b.rights, b.ms, b.at
+FROM learn_bests b WHERE b.user_id = $2
+ON CONFLICT (user_id, quiz, size) DO UPDATE SET
+    rights = excluded.rights, ms = excluded.ms, at = excluded.at
+WHERE excluded.rights > learn_bests.rights
+   OR (excluded.rights = learn_bests.rights AND excluded.ms < learn_bests.ms)
+`
+
+type MergeLearnBestsParams struct {
+	KeepID  uuid.UUID
+	OtherID uuid.UUID
+}
+
+func (q *Queries) MergeLearnBests(ctx context.Context, arg MergeLearnBestsParams) error {
+	_, err := q.db.Exec(ctx, mergeLearnBests, arg.KeepID, arg.OtherID)
+	return err
+}
+
+const mergeLearned = `-- name: MergeLearned :exec
+
+INSERT INTO learned (user_id, item, streak, rights, misses, updated_at)
+SELECT $1::uuid, l.item, l.streak, l.rights, l.misses, l.updated_at
+FROM learned l WHERE l.user_id = $2
+ON CONFLICT (user_id, item) DO UPDATE SET
+    rights = learned.rights + excluded.rights,
+    misses = learned.misses + excluded.misses,
+    streak = CASE WHEN excluded.updated_at > learned.updated_at THEN excluded.streak ELSE learned.streak END,
+    updated_at = greatest(learned.updated_at, excluded.updated_at)
+`
+
+type MergeLearnedParams struct {
+	KeepID  uuid.UUID
+	OtherID uuid.UUID
+}
+
+// (NO KEY: a guess's foreign-key check on the same user must not wait behind a merge)
+func (q *Queries) MergeLearned(ctx context.Context, arg MergeLearnedParams) error {
+	_, err := q.db.Exec(ctx, mergeLearned, arg.KeepID, arg.OtherID)
 	return err
 }
 
