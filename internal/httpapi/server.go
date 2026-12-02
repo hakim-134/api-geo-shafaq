@@ -51,7 +51,7 @@ type Server struct {
 	livePages pageCount
 	mapCache  mapCache
 	faces     faceCache
-	mahallas  sync.Map // KADASTR: decision 0023. District slug to *mahallaDrawing.
+	mahallas  sync.Map // KADASTR: decision 0023. District slug and face kind to *mahallaDrawing.
 
 	cookieName   string
 	cookieSecure bool

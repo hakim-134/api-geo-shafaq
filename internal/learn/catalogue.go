@@ -14,6 +14,7 @@ const country = "uzbekistan"
 type Item struct {
 	ID, Part string
 	Name     places.Text
+	Hint     *places.Text // KADASTR: mavze or member mahallas (decision 0031).
 	Known    bool
 }
 

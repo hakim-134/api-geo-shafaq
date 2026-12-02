@@ -85,8 +85,12 @@ func (q *Queries) LearnBests(ctx context.Context, arg LearnBestsParams) ([]Learn
 }
 
 const learnMahallas = `-- name: LearnMahallas :many
-SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2
+SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2,
+       coalesce(v.name_uz, '')::text AS mavze_uz, coalesce(v.name_ru, '')::text AS mavze_ru,
+       coalesce(v.name_en, '')::text AS mavze_en
 FROM mahallas m JOIN places p ON p.id = m.district_id
+LEFT JOIN mavze_mahallas l USING (source, ref)
+LEFT JOIN mavzes v ON v.key = l.mavze_key
 ORDER BY p.name_uz COLLATE "C", p.slug, m.area_km2 DESC, m.ref
 `
 
@@ -96,6 +100,9 @@ type LearnMahallasRow struct {
 	NameUz   string
 	NameRu   string
 	AreaKm2  float64
+	MavzeUz  string
+	MavzeRu  string
+	MavzeEn  string
 }
 
 // KADASTR: decision 0023. Districts in catalogue order, items in ladder order.
@@ -114,6 +121,55 @@ func (q *Queries) LearnMahallas(ctx context.Context) ([]LearnMahallasRow, error)
 			&i.NameUz,
 			&i.NameRu,
 			&i.AreaKm2,
+			&i.MavzeUz,
+			&i.MavzeRu,
+			&i.MavzeEn,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const learnMavzes = `-- name: LearnMavzes :many
+SELECT p.slug AS district, v.key, v.name_uz, v.name_ru, v.name_en,
+       v.members_uz::text[] AS members_uz, v.members_ru::text[] AS members_ru
+FROM mavze_groups v JOIN places p ON p.id = v.district_id
+ORDER BY p.slug, v.area_km2 DESC, v.key
+`
+
+type LearnMavzesRow struct {
+	District  string
+	Key       string
+	NameUz    string
+	NameRu    string
+	NameEn    string
+	MembersUz []string
+	MembersRu []string
+}
+
+// KADASTR: decision 0031. All quiz members, with the biggest first.
+func (q *Queries) LearnMavzes(ctx context.Context) ([]LearnMavzesRow, error) {
+	rows, err := q.db.Query(ctx, learnMavzes)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LearnMavzesRow{}
+	for rows.Next() {
+		var i LearnMavzesRow
+		if err := rows.Scan(
+			&i.District,
+			&i.Key,
+			&i.NameUz,
+			&i.NameRu,
+			&i.NameEn,
+			&i.MembersUz,
+			&i.MembersRu,
 		); err != nil {
 			return nil, err
 		}

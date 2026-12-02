@@ -213,6 +213,7 @@ const (
 	PlaceFaceKindCountry  PlaceFaceKind = "country"
 	PlaceFaceKindDistrict PlaceFaceKind = "district"
 	PlaceFaceKindMahalla  PlaceFaceKind = "mahalla"
+	PlaceFaceKindMavze    PlaceFaceKind = "mavze"
 	PlaceFaceKindRegion   PlaceFaceKind = "region"
 )
 
@@ -226,6 +227,8 @@ func (e PlaceFaceKind) Valid() bool {
 	case PlaceFaceKindDistrict:
 		return true
 	case PlaceFaceKindMahalla:
+		return true
+	case PlaceFaceKindMavze:
 		return true
 	case PlaceFaceKindRegion:
 		return true
@@ -326,6 +329,7 @@ const (
 	AllDistricts QuizCardTopic = "all-districts"
 	Districts    QuizCardTopic = "districts"
 	Mahallas     QuizCardTopic = "mahallas"
+	Mavzes       QuizCardTopic = "mavzes"
 	Regions      QuizCardTopic = "regions"
 )
 
@@ -337,6 +341,8 @@ func (e QuizCardTopic) Valid() bool {
 	case Districts:
 		return true
 	case Mahallas:
+		return true
+	case Mavzes:
 		return true
 	case Regions:
 		return true
@@ -785,13 +791,16 @@ type MahallaShape struct {
 	// D The SVG path.
 	D string `json:"d"`
 
+	// Hint A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Hint *Text `json:"hint,omitempty"`
+
 	// Label A point well inside a place (the centre of its largest inscribed circle).
 	Label PlaceMapPoint `json:"label"`
 
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Name Text `json:"name"`
 
-	// Slug The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now): the quiz item's id, and its face's slug.
+	// Slug The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now), or in a mavze drawing the mavze's, `mavze-<key>`: the quiz item's id, and its face's slug.
 	//
 	// Example: mahalla-2611012
 	Slug string `json:"slug"`
@@ -1047,7 +1056,7 @@ type PlaceFace struct {
 	Frame  PlaceRef `json:"frame"`
 	Height float64  `json:"height"`
 
-	// Kind `mahalla`: KADASTR (decision 0023), a mahalla in its district.
+	// Kind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing.
 	Kind PlaceFaceKind `json:"kind"`
 
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
@@ -1062,7 +1071,7 @@ type PlaceFace struct {
 	Width float64 `json:"width"`
 }
 
-// PlaceFaceKind `mahalla`: KADASTR (decision 0023), a mahalla in its district.
+// PlaceFaceKind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing.
 type PlaceFaceKind string
 
 // PlaceInfo "You were here": what the round teaches.
@@ -1263,7 +1272,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`, `mavzes-<district slug>`.
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1281,18 +1290,21 @@ type QuizCard struct {
 	// Steps 2 for all-districts (the part first, then the district inside it).
 	Steps QuizCardSteps `json:"steps"`
 
-	// Topic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`.
+	// Topic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more.
 	Topic QuizCardTopic `json:"topic"`
 }
 
 // QuizCardSteps 2 for all-districts (the part first, then the district inside it).
 type QuizCardSteps int
 
-// QuizCardTopic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`.
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more.
 type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.
 type QuizItem struct {
+	// Hint A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Hint *Text `json:"hint,omitempty"`
+
 	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`.
 	Id    string `json:"id"`
 	Known bool   `json:"known"`
@@ -2002,6 +2014,9 @@ type ServerInterface interface {
 	// GetPlaceMap A place's children drawn in one frame, for the place map.
 	// (GET /v1/places/{slug}/map)
 	GetPlaceMap(w http.ResponseWriter, r *http.Request, slug Slug, params GetPlaceMapParams)
+	// GetMavzeMap KADASTR: a district's mavzes drawn in one frame (decision 0031).
+	// (GET /v1/places/{slug}/mavzes)
+	GetMavzeMap(w http.ResponseWriter, r *http.Request, slug Slug)
 	// GetPlaceShape A place's simplified boundary as GeoJSON, for the guess map.
 	// (GET /v1/places/{slug}/shape)
 	GetPlaceShape(w http.ResponseWriter, r *http.Request, slug Slug)
@@ -3012,6 +3027,32 @@ func (siw *ServerInterfaceWrapper) GetPlaceMap(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetMavzeMap operation middleware
+func (siw *ServerInterfaceWrapper) GetMavzeMap(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug Slug
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", r.PathValue("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "slug", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMavzeMap(w, r, slug)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPlaceShape operation middleware
 func (siw *ServerInterfaceWrapper) GetPlaceShape(w http.ResponseWriter, r *http.Request) {
 
@@ -3759,6 +3800,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/map", wrapper.GetPlaceMap)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/face", wrapper.GetPlaceFace)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/mahallas", wrapper.GetMahallaMap)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/mavzes", wrapper.GetMavzeMap)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games", wrapper.CreateGame)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/games/{gameId}", wrapper.GetGame)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games/{gameId}/finish", wrapper.FinishGame)

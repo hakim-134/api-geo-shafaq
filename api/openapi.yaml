@@ -594,7 +594,9 @@ paths:
 
         KADASTR (decision 0023): a mahalla's id (`mahalla-<ref>`, as a quiz item names it) is
         a slug here too: its district's mahallas, drawn as `/v1/places/{district}/mahallas`
-        draws them, with it filled (`kind` `mahalla`, `frame` the district).
+        draws them, with it filled (`kind` `mahalla`, `frame` the district). A mavze's id
+        (`mavze-<key>`, decision 0031) likewise: its district's mavzes, as
+        `/v1/places/{district}/mavzes` draws them, with it filled (`kind` `mavze`).
       parameters:
         - $ref: "#/components/parameters/Slug"
       responses:
@@ -616,6 +618,32 @@ paths:
         credits it wherever they are shown. Only districts that have mahallas answer; any
         other place is 404 (Yangi Toshkent has none yet). The same for everyone and it never
         changes, so it is cached a day.
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: The drawing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MahallaMap" }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /v1/places/{slug}/mavzes:
+    get:
+      tags: [maps]
+      operationId: getMavzeMap
+      summary: "KADASTR: a district's mavzes drawn in one frame (decision 0031)."
+      description: |
+        A mavze (Chilonzor-9, Yunusobod-4, Qoraqamish-2/1: the name people use in daily life)
+        is a group of 1–3 whole mahallas. Which mahallas make which mavze comes from the
+        mavze names in OpenStreetMap's house addresses (© OpenStreetMap contributors, ODbL);
+        its shape is its mahallas joined, so it rests on the cadastre's borders (KADASTR,
+        decision 0023). Drawn as `/v1/places/{district}/mahallas` draws mahallas, in the same
+        frame (`at`, width, height); a mavze's shape has `slug` `mavze-<key>` and its `hint`
+        names its mahallas. The district's mahallas in no mavze are in it too, as they are in the
+        mahalla drawing (`mahalla-<ref>`, no `hint`): the district stays whole, and the game
+        draws them as plain ground, not as answers (the quiz asks only its items). Only
+        districts that have mavzes answer; any other place is 404. Cached a day.
       parameters:
         - $ref: "#/components/parameters/Slug"
       responses:
@@ -1317,11 +1345,11 @@ components:
       type: object
       required: [id, topic, area, steps, count, known, levels, level, bests]
       properties:
-        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`." }
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`, `mavzes-<district slug>`." }
         topic:
           type: string
-          enum: [regions, districts, all-districts, mahallas]
-          description: "What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`."
+          enum: [regions, districts, all-districts, mahallas, mavzes]
+          description: "What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more."
         area:
           type: string
           description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas); also the quiz's face.
@@ -1374,6 +1402,13 @@ components:
           type: string
           description: Two steps only. The part of the country it lies in (its shape on the country's drawing); the item is drawn in `/v1/places/{part}/map`.
         known: { type: boolean }
+        hint:
+          $ref: "#/components/schemas/Text"
+          description: >-
+            Decision 0031, the bridge from the name people know to the one they don't: for a
+            mahalla in a mavze, the mavze's name ("Chilonzor-9"); for a mavze, its mahallas
+            ("Qatortol va Cho‘ponota mahallalari"). Absent when there is none. The game shows
+            it while learning (O‘rganish), not in Sinov.
 
     QuizAnswers:
       type: object
@@ -1974,13 +2009,16 @@ components:
       properties:
         slug:
           type: string
-          description: "The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now): the quiz item's id, and its face's slug."
+          description: "The mahalla's id, `mahalla-<ref>` (`ref`: the source's own id, SOATO's for now), or in a mavze drawing the mavze's, `mavze-<key>`: the quiz item's id, and its face's slug."
           example: mahalla-2611012
         d: { type: string, description: The SVG path. }
         label: { $ref: "#/components/schemas/PlaceMapPoint" }
         name:
           $ref: "#/components/schemas/Text"
-          description: "\"Abay mahallasi\", \"махалля Абай\", \"Abay mahalla\"."
+          description: "\"Abay mahallasi\", \"махалля Абай\", \"Abay mahalla\"; in a mavze drawing the mavze's name (\"Chilonzor-9\", \"Чиланзар-9\")."
+        hint:
+          $ref: "#/components/schemas/Text"
+          description: As a quiz item's `hint` (decision 0031); the game shows it beside the name when the shape is tapped. Absent when there is none.
 
     Frame:
       type: object
@@ -2002,8 +2040,8 @@ components:
         slug: { type: string, example: jondor-tumani }
         kind:
           type: string
-          description: "`mahalla`: KADASTR (decision 0023), a mahalla in its district."
-          enum: [country, region, district, city, mahalla]
+          description: "`mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing."
+          enum: [country, region, district, city, mahalla, mavze]
         name: { $ref: "#/components/schemas/Text" }
         frame:
           $ref: "#/components/schemas/PlaceRef"

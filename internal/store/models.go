@@ -140,6 +140,31 @@ type MapSource struct {
 	PanoramaID *int64
 }
 
+type Mavze struct {
+	Key        string
+	DistrictID int64
+	NameUz     string
+	NameRu     string
+	NameEn     string
+}
+
+type MavzeGroup struct {
+	Key        string
+	DistrictID int64
+	NameUz     string
+	NameRu     string
+	NameEn     string
+	AreaKm2    int64
+	MembersUz  interface{}
+	MembersRu  interface{}
+}
+
+type MavzeMahalla struct {
+	Source   string
+	Ref      string
+	MavzeKey string
+}
+
 type MergeOffer struct {
 	TokenHash []byte
 	UserID    uuid.UUID

@@ -266,7 +266,12 @@ func (s *Server) GetPlaceShape(w http.ResponseWriter, r *http.Request, slug stri
 func (s *Server) GetPlaceFace(w http.ResponseWriter, r *http.Request, slug string) {
 	// KADASTR: decision 0023. Mahalla faces share the cached district drawing.
 	if ref, ok := strings.CutPrefix(slug, places.MahallaPrefix); ok {
-		s.mahallaFace(w, r, ref)
+		s.learningFace(w, r, ref, oapi.PlaceFaceKindMahalla)
+		return
+	}
+	// KADASTR: decision 0031. Mavze faces use their district's mavze drawing.
+	if key, ok := strings.CutPrefix(slug, places.MavzePrefix); ok {
+		s.learningFace(w, r, key, oapi.PlaceFaceKindMavze)
 		return
 	}
 	if b, ok := s.faces.get(slug); ok {

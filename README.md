@@ -185,6 +185,8 @@ across quizzes, and keeps their best Sinov score and time for each quiz size. Gu
 moves with the account on sign-in. Quizzes earn no Barg.
 
 KADASTR: Decision 0023 adds a one-step quiz for each imported district and a nine-mahalla Salar quiz inside Qibray. Restart the API after importing or removing mahallas to refresh its in-memory drawings and quiz catalogue.
+KADASTR: Decision 0031 groups whole mahallas by the mavze names in OSM addresses. Run `shafaq-tools mavzes -pbf <extract>` after importing mahallas (`setup` does both together). The district’s `/mavzes` drawing and each `mavze-<key>` face use its mahalla frame. Districts with at least three mavzes also get a quiz. Restart the API to refresh drawings and quizzes.
+KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`.
 KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
 
 ## Streets I miss

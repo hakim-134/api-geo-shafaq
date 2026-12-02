@@ -48,7 +48,12 @@ func (s *Service) quizzes(ctx context.Context) ([]definition, error) {
 		if err != nil {
 			return nil, err
 		}
-		s.definitions = append(defs, mahallaQuizzes(mahallas)...)
+		// KADASTR: decision 0031. Keep each mavze quiz next to its mahallas.
+		mavzes, err := s.q.LearnMavzes(ctx)
+		if err != nil {
+			return nil, err
+		}
+		s.definitions = append(defs, mahallaQuizzes(mahallas, mavzes)...)
 	}
 	return s.definitions, nil
 }

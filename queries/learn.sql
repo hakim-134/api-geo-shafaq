@@ -36,6 +36,17 @@ WHERE excluded.rights > learn_bests.rights
 
 -- name: LearnMahallas :many
 -- KADASTR: decision 0023. Districts in catalogue order, items in ladder order.
-SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2
+SELECT p.slug AS district, m.ref, m.name_uz, m.name_ru, m.area_km2,
+       coalesce(v.name_uz, '')::text AS mavze_uz, coalesce(v.name_ru, '')::text AS mavze_ru,
+       coalesce(v.name_en, '')::text AS mavze_en
 FROM mahallas m JOIN places p ON p.id = m.district_id
+LEFT JOIN mavze_mahallas l USING (source, ref)
+LEFT JOIN mavzes v ON v.key = l.mavze_key
 ORDER BY p.name_uz COLLATE "C", p.slug, m.area_km2 DESC, m.ref;
+
+-- name: LearnMavzes :many
+-- KADASTR: decision 0031. All quiz members, with the biggest first.
+SELECT p.slug AS district, v.key, v.name_uz, v.name_ru, v.name_en,
+       v.members_uz::text[] AS members_uz, v.members_ru::text[] AS members_ru
+FROM mavze_groups v JOIN places p ON p.id = v.district_id
+ORDER BY p.slug, v.area_km2 DESC, v.key;

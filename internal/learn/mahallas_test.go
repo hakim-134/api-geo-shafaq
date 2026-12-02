@@ -12,7 +12,7 @@ import (
 
 func TestMahallaQuizzes(t *testing.T) {
 	base := catalogue(nil)
-	if got := append(slices.Clone(base), mahallaQuizzes(nil)...); !slices.EqualFunc(base, got, func(a, b definition) bool { return a.card.ID == b.card.ID }) {
+	if got := append(slices.Clone(base), mahallaQuizzes(nil, nil)...); !slices.EqualFunc(base, got, func(a, b definition) bool { return a.card.ID == b.card.ID }) {
 		t.Fatal("empty import changed the catalogue")
 	}
 	rows := []store.LearnMahallasRow{{District: "first", Ref: "100", NameUz: "Oybek"}}
@@ -21,7 +21,7 @@ func TestMahallaQuizzes(t *testing.T) {
 		rows = append(rows, store.LearnMahallasRow{District: "qibray-tumani", Ref: fmt.Sprint(i + 1), NameUz: name})
 	}
 	rows = append(rows, store.LearnMahallasRow{District: "last", Ref: "101", NameUz: "Navruz"})
-	defs := append(slices.Clone(base), mahallaQuizzes(rows)...)
+	defs := append(slices.Clone(base), mahallaQuizzes(rows, nil)...)
 	var ids []string
 	for _, d := range defs {
 		ids = append(ids, d.card.ID)
@@ -51,9 +51,38 @@ func TestMahallaQuizzes(t *testing.T) {
 	}
 	// The same name in another district cannot fill the missing Qibray row.
 	rows[1].NameUz = "Replacement"
-	for _, d := range mahallaQuizzes(rows) {
+	for _, d := range mahallaQuizzes(rows, nil) {
 		if d.card.ID == "mahallas-salar" {
 			t.Fatal("incomplete Salar quiz", d)
+		}
+	}
+}
+
+func TestMavzeQuizThresholdAndHints(t *testing.T) {
+	rows := []store.LearnMahallasRow{
+		{District: "a", Ref: "1", NameUz: "Oybek", MavzeUz: "A-1", MavzeRu: "А-1", MavzeEn: "A-1"},
+		{District: "a", Ref: "3", NameUz: "Katta a-1", MavzeUz: "A-1"},
+		{District: "b", Ref: "2"},
+	}
+	var groups []store.LearnMavzesRow
+	for _, district := range []string{"b", "b", "b", "a", "a"} {
+		key := fmt.Sprintf("%s-%d", district, len(groups))
+		groups = append(groups, store.LearnMavzesRow{District: district, Key: key, NameUz: key, MembersUz: []string{"A", "B"}, MembersRu: []string{"А", "Б"}})
+	}
+	defs := mahallaQuizzes(rows, groups)
+	if len(defs) != 3 || defs[0].card.ID != "mahallas-a" || defs[1].card.ID != "mahallas-b" {
+		t.Fatal(defs)
+	}
+	mavzes := defs[2]
+	if mavzes.card.ID != "mavzes-b" || mavzes.card.Topic != "mavzes" || mavzes.card.Area != "b" || !slices.Equal(mavzes.card.Levels, []int{3}) {
+		t.Fatal(mavzes.card)
+	}
+	if defs[0].items[0].Hint == nil || defs[0].items[0].Hint.Ru != "А-1" || defs[0].items[1].Hint != nil || defs[1].items[0].Hint != nil {
+		t.Fatal("mahalla hints")
+	}
+	for i, item := range mavzes.items {
+		if item.ID != "mavze-"+groups[i].Key || item.Hint == nil || item.Hint.Uz != "A va B mahallalari" {
+			t.Fatal(item)
 		}
 	}
 }
