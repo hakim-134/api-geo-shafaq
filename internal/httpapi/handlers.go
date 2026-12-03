@@ -264,6 +264,11 @@ func (s *Server) GetPlaceShape(w http.ResponseWriter, r *http.Request, slug stri
 // GetPlaceFace is a place's face. The same for everyone, and the places don't change while
 // the server runs: each is drawn once, then served from memory and kept by the browser a day.
 func (s *Server) GetPlaceFace(w http.ResponseWriter, r *http.Request, slug string) {
+	if _, ok := places.FindWorldFrame(slug); ok || strings.HasPrefix(slug, "country-") {
+		f, err := s.worldFace(r.Context(), slug)
+		writeWorldDrawing(w, r, f, err)
+		return
+	}
 	// KADASTR: decision 0023. Mahalla faces share the cached district drawing.
 	if ref, ok := strings.CutPrefix(slug, places.MahallaPrefix); ok {
 		s.learningFace(w, r, ref, oapi.PlaceFaceKindMahalla)
@@ -336,6 +341,11 @@ func listMaps(items []game.ListItem) []string {
 // GetPlaceMap draws a place's children for the place map; the same for everyone, so it
 // caches like the shapes.
 func (s *Server) GetPlaceMap(w http.ResponseWriter, r *http.Request, slug string, params oapi.GetPlaceMapParams) {
+	if frame, ok := places.FindWorldFrame(slug); ok {
+		m, err := s.worldMap(r.Context(), frame)
+		writeWorldDrawing(w, r, m, err)
+		return
+	}
 	rows, err := s.q.PlaceMapShapes(r.Context(), store.PlaceMapShapesParams{Slug: slug, Also: []string{}})
 	if err != nil {
 		fail(w, r, err)

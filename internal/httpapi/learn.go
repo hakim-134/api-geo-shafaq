@@ -47,7 +47,8 @@ func (s *Server) GetQuiz(w http.ResponseWriter, r *http.Request, id oapi.QuizId)
 	}
 	out := oapi.Quiz{Card: quizCard(q.Card), Items: make([]oapi.QuizItem, len(q.Items))}
 	for i, item := range q.Items {
-		out.Items[i] = oapi.QuizItem{Id: item.ID, Part: strPtr(item.Part), Name: text(item.Name), Known: item.Known}
+		out.Items[i] = oapi.QuizItem{Id: item.ID, Part: strPtr(item.Part), Name: text(item.Name), Known: item.Known,
+			Place: strPtr(item.Place), Flag: strPtr(item.Flag), Capital: textPtr(item.Capital)}
 		out.Items[i].Hint = textPtr(item.Hint) // KADASTR: decision 0031.
 	}
 	writeJSON(w, http.StatusOK, out)

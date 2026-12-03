@@ -84,6 +84,8 @@ func run() error {
 		Places:  tree,
 		Demo:    demo,
 		Rooms:   rooms,
+		// The world's maps take seconds to draw: draw them before a player asks.
+		WarmWorld: true,
 	})
 
 	go metrics.Serve(ctx, cfg.MetricsAddr)

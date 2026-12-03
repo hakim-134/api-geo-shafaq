@@ -12,10 +12,11 @@ import (
 const country = "uzbekistan"
 
 type Item struct {
-	ID, Part string
-	Name     places.Text
-	Hint     *places.Text // KADASTR: mavze or member mahallas (decision 0031).
-	Known    bool
+	ID, Part, Place, Flag string
+	Capital               *places.Text
+	Name                  places.Text
+	Hint                  *places.Text // KADASTR: mavze or member mahallas (decision 0031).
+	Known                 bool
 }
 
 type Test struct{ Size, Rights, Ms int }
@@ -63,21 +64,11 @@ func catalogue(rows []store.LearnPlacesRow) []definition {
 	}
 	parts := children[country]
 	regions := define("uz-regions", "regions", country, 1, parts)
-	var districts []Item
-	for i := 0; ; i++ {
-		before := len(districts)
-		for _, part := range parts {
-			items := children[part.ID]
-			if i < len(items) {
-				item := items[i]
-				item.Part = part.ID
-				districts = append(districts, item)
-			}
-		}
-		if len(districts) == before {
-			break
-		}
+	partIDs := make([]string, len(parts))
+	for i, part := range parts {
+		partIDs[i] = part.ID
 	}
+	districts := interleave(partIDs, children)
 	out := []definition{regions, define("uz-districts", "all-districts", country, 2, districts)}
 	alphabetical := slices.Clone(parts)
 	slices.SortFunc(alphabetical, func(a, b Item) int {
@@ -87,4 +78,23 @@ func catalogue(rows []store.LearnPlacesRow) []definition {
 		out = append(out, define("uz-"+part.ID, "districts", part.ID, 1, children[part.ID]))
 	}
 	return out
+}
+
+func interleave(parts []string, children map[string][]Item) []Item {
+	var all []Item
+	for i := 0; ; i++ {
+		before := len(all)
+		for _, part := range parts {
+			items := children[part]
+			if i < len(items) {
+				item := items[i]
+				item.Part = part
+				all = append(all, item)
+			}
+		}
+		if len(all) == before {
+			break
+		}
+	}
+	return all
 }

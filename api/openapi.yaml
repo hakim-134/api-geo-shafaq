@@ -560,6 +560,13 @@ paths:
       description: >-
         Web Mercator, the longer side 1000 wide, y down. Names, progress and panorama counts
         are in `/v1/places/{slug}`; this is only the drawing, the same for everyone.
+        The world (P1111 3.4, learning only; these slugs are not places): `dunyo` draws the six
+        continents (`osiyo`, `yevropa`, `afrika`, `shimoliy-amerika`, `janubiy-amerika`,
+        `okeaniya`) in Equal Earth, each the union of its countries, with `ground`; a
+        continent draws its countries (`country-<ISO alpha-2, lower case>`, `country-uz`) in a
+        Lambert azimuthal equal-area projection centred on it, with `ground`. Both: the longer
+        side 1000, y down; every shape has its `name`; a country's `label` is the centre of the
+        largest circle inside it, also for a country too small to see. Cached a day.
       parameters:
         - $ref: "#/components/parameters/Slug"
         - name: mark
@@ -597,6 +604,10 @@ paths:
         draws them, with it filled (`kind` `mahalla`, `frame` the district). A mavze's id
         (`mavze-<key>`, decision 0031) likewise: its district's mavzes, as
         `/v1/places/{district}/mavzes` draws them, with it filled (`kind` `mavze`).
+
+        The world (P1111 3.4): `country-<a2>` is its continent's drawing with it filled (`kind`
+        `country`, `frame` the continent); a continent is the world's drawing with it filled
+        (`kind` `continent`, `frame` `dunyo`); `dunyo` is the world, whole (`kind` `world`).
       parameters:
         - $ref: "#/components/parameters/Slug"
       responses:
@@ -1193,8 +1204,10 @@ paths:
         Uzbekistan's quizzes: `uz-regions` (the country's 14 parts on its map), `uz-<part>` for
         each part (its districts and towns on the part's map: `uz-buxoro-viloyati`,
         `uz-toshkent`), and `uz-districts` (every district and town of the country in two
-        steps: its part on the country's map, then the district inside it). Guests have
-        progress too; it moves with them when they sign in.
+        steps: its part on the country's map, then the district inside it). The world (P1111
+        3.4): `countries-<area>`, `flags-<area>` and `capitals-<area>` for each continent
+        (`osiyo` …) and for `dunyo` (in two steps: the continent on the world's map, then the
+        country inside it). Guests have progress too; it moves with them when they sign in.
       responses:
         "200":
           description: The quizzes
@@ -1338,25 +1351,25 @@ components:
       properties:
         quizzes:
           type: array
-          description: "`uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map."
+          description: "`uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map; KADASTR: the mahalla and mavze quizzes; then the world's: `dunyo`'s three, then each continent's three (countries, flags, capitals)."
           items: { $ref: "#/components/schemas/QuizCard" }
 
     QuizCard:
       type: object
       required: [id, topic, area, steps, count, known, levels, level, bests]
       properties:
-        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`." }
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent)." }
         topic:
           type: string
-          enum: [regions, districts, all-districts, mahallas, mavzes]
+          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals]
           description: "What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village."
         area:
           type: string
-          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas); also the quiz's face.
+          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas, `dunyo` or a continent for the world); also the quiz's face.
         steps:
           type: integer
           enum: [1, 2]
-          description: 2 for all-districts (the part first, then the district inside it).
+          description: 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
         count: { type: integer, description: How many places it asks. }
         known: { type: integer, description: How many of them this player knows. }
         levels:
@@ -1397,8 +1410,21 @@ components:
         name: { $ref: "#/components/schemas/Text" }
         part:
           type: string
-          description: Two steps only. The part of the country it lies in (its shape on the country's drawing); the item is drawn in `/v1/places/{part}/map`.
+          description: Two steps only. The part of the country it lies in (its shape on the country's drawing), or for `dunyo` its continent; the item is drawn in `/v1/places/{part}/map`.
         known: { type: boolean }
+        place:
+          type: string
+          description: >-
+            The shape that stands for it on the drawing, where that is not `id`: a flag
+            (`flag-fr`) and a capital (`capital-fr`) are asked on the country's shape
+            (`country-fr`). A country's id is its shape (`country-fr`), so it has none.
+        flag:
+          type: string
+          description: The world's items. The country's ISO 3166-1 alpha-2 code, lower case; the game draws `/flags/<flag>.svg`.
+          example: fr
+        capital:
+          $ref: "#/components/schemas/Text"
+          description: The world's items. The country's capital; absent for Israel and Palestine, whose capital the game never asks (research/P1111-world.md).
         hint:
           $ref: "#/components/schemas/Text"
           description: >-
@@ -1881,7 +1907,8 @@ components:
         slug: { type: string, example: chilonzor-tumani }
         kind:
           type: string
-          enum: [country, region, district, city]
+          description: "`continent` and `world`: only as the frame of a world face (P1111 3.4)."
+          enum: [country, region, district, city, continent, world]
         name: { $ref: "#/components/schemas/Text" }
         map: { type: string, description: "The place's own map: `place-<slug>`.", example: place-chilonzor-tumani }
 
@@ -1945,6 +1972,14 @@ components:
       type: object
       required: [slug, width, height, shapes, marks]
       properties:
+        ground:
+          type: array
+          description: >-
+            The world's drawings only (P1111 3.4): land drawn plain under the shapes, never a
+            place to tap or ask: on the world, land in no continent's quiz (Greenland, Western
+            Sahara, the dependencies); on a continent, every other piece of land in its frame
+            (the neighbouring continents, territories no country's), clipped to the frame.
+          items: { $ref: "#/components/schemas/PlaceMapGround" }
         slug: { type: string }
         width: { type: number, format: double }
         height: { type: number, format: double }
@@ -1963,6 +1998,15 @@ components:
         slug: { type: string }
         d: { type: string, description: The SVG path. }
         label: { $ref: "#/components/schemas/PlaceMapPoint" }
+        name:
+          $ref: "#/components/schemas/Text"
+          description: The world's drawings only (a continent, a country); a place's name is in its card.
+
+    PlaceMapGround:
+      type: object
+      required: [d]
+      properties:
+        d: { type: string, description: The SVG path, in the drawing's frame. }
 
     PlaceMapPoint:
       type: object
@@ -2037,8 +2081,8 @@ components:
         slug: { type: string, example: jondor-tumani }
         kind:
           type: string
-          description: "`mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing."
-          enum: [country, region, district, city, mahalla, mavze]
+          description: "`mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing. The world (P1111 3.4): `country` for `country-<a2>` in its continent, `continent` in the world, `world` for `dunyo` (whole)."
+          enum: [country, region, district, city, mahalla, mavze, continent, world]
         name: { $ref: "#/components/schemas/Text" }
         frame:
           $ref: "#/components/schemas/PlaceRef"

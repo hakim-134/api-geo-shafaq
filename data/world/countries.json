@@ -1,0 +1,2919 @@
+[
+{
+"a2": "ad",
+"a3": "AND",
+"continent": "yevropa",
+"name": {
+"uz": "Andorra",
+"ru": "Андорра",
+"en": "Andorra"
+},
+"capital": {
+"uz": "Andorra-la-Velya",
+"ru": "Андорра-ла-Велья",
+"en": "Andorra la Vella"
+}
+},
+{
+"a2": "ae",
+"a3": "ARE",
+"continent": "osiyo",
+"name": {
+"uz": "Birlashgan Arab Amirliklari",
+"ru": "Объединённые Арабские Эмираты",
+"en": "United Arab Emirates"
+},
+"capital": {
+"uz": "Abu Dabi",
+"ru": "Абу-Даби",
+"en": "Abu Dhabi"
+}
+},
+{
+"a2": "af",
+"a3": "AFG",
+"continent": "osiyo",
+"name": {
+"uz": "Afg‘oniston",
+"ru": "Афганистан",
+"en": "Afghanistan"
+},
+"capital": {
+"uz": "Qobul",
+"ru": "Кабул",
+"en": "Kabul"
+}
+},
+{
+"a2": "ag",
+"a3": "ATG",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Antigua va Barbuda",
+"ru": "Антигуа и Барбуда",
+"en": "Antigua & Barbuda"
+},
+"capital": {
+"uz": "Sent-Jons",
+"ru": "Сент-Джонс",
+"en": "Saint John's"
+}
+},
+{
+"a2": "al",
+"a3": "ALB",
+"continent": "yevropa",
+"name": {
+"uz": "Albaniya",
+"ru": "Албания",
+"en": "Albania"
+},
+"capital": {
+"uz": "Tirana",
+"ru": "Тирана",
+"en": "Tirana"
+}
+},
+{
+"a2": "am",
+"a3": "ARM",
+"continent": "osiyo",
+"name": {
+"uz": "Armaniston",
+"ru": "Армения",
+"en": "Armenia"
+},
+"capital": {
+"uz": "Yerevan",
+"ru": "Ереван",
+"en": "Yerevan"
+}
+},
+{
+"a2": "ao",
+"a3": "AGO",
+"continent": "afrika",
+"name": {
+"uz": "Angola",
+"ru": "Ангола",
+"en": "Angola"
+},
+"capital": {
+"uz": "Luanda",
+"ru": "Луанда",
+"en": "Luanda"
+}
+},
+{
+"a2": "ar",
+"a3": "ARG",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Argentina",
+"ru": "Аргентина",
+"en": "Argentina"
+},
+"capital": {
+"uz": "Buenos Ayres",
+"ru": "Буэнос-Айрес",
+"en": "Buenos Aires"
+}
+},
+{
+"a2": "at",
+"a3": "AUT",
+"continent": "yevropa",
+"name": {
+"uz": "Avstriya",
+"ru": "Австрия",
+"en": "Austria"
+},
+"capital": {
+"uz": "Vena",
+"ru": "Вена",
+"en": "Vienna"
+}
+},
+{
+"a2": "au",
+"a3": "AUS",
+"continent": "okeaniya",
+"name": {
+"uz": "Avstraliya",
+"ru": "Австралия",
+"en": "Australia"
+},
+"capital": {
+"uz": "Kanberra",
+"ru": "Канберра",
+"en": "Canberra"
+}
+},
+{
+"a2": "az",
+"a3": "AZE",
+"continent": "osiyo",
+"name": {
+"uz": "Ozarbayjon",
+"ru": "Азербайджан",
+"en": "Azerbaijan"
+},
+"capital": {
+"uz": "Boku",
+"ru": "Баку",
+"en": "Baku"
+}
+},
+{
+"a2": "ba",
+"a3": "BIH",
+"continent": "yevropa",
+"name": {
+"uz": "Bosniya va Gertsegovina",
+"ru": "Босния и Герцеговина",
+"en": "Bosnia & Herzegovina"
+},
+"capital": {
+"uz": "Sarayevo",
+"ru": "Сараево",
+"en": "Sarajevo"
+}
+},
+{
+"a2": "bb",
+"a3": "BRB",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Barbados",
+"ru": "Барбадос",
+"en": "Barbados"
+},
+"capital": {
+"uz": "Bridjtaun",
+"ru": "Бриджтаун",
+"en": "Bridgetown"
+}
+},
+{
+"a2": "bd",
+"a3": "BGD",
+"continent": "osiyo",
+"name": {
+"uz": "Bangladesh",
+"ru": "Бангладеш",
+"en": "Bangladesh"
+},
+"capital": {
+"uz": "Dakka",
+"ru": "Дакка",
+"en": "Dhaka"
+}
+},
+{
+"a2": "be",
+"a3": "BEL",
+"continent": "yevropa",
+"name": {
+"uz": "Belgiya",
+"ru": "Бельгия",
+"en": "Belgium"
+},
+"capital": {
+"uz": "Bryussel",
+"ru": "Брюссель",
+"en": "Brussels"
+}
+},
+{
+"a2": "bf",
+"a3": "BFA",
+"continent": "afrika",
+"name": {
+"uz": "Burkina-Faso",
+"ru": "Буркина-Фасо",
+"en": "Burkina Faso"
+},
+"capital": {
+"uz": "Uagadugu",
+"ru": "Уагадугу",
+"en": "Ouagadougou"
+}
+},
+{
+"a2": "bg",
+"a3": "BGR",
+"continent": "yevropa",
+"name": {
+"uz": "Bolgariya",
+"ru": "Болгария",
+"en": "Bulgaria"
+},
+"capital": {
+"uz": "Sofiya",
+"ru": "София",
+"en": "Sofia"
+}
+},
+{
+"a2": "bh",
+"a3": "BHR",
+"continent": "osiyo",
+"name": {
+"uz": "Bahrayn",
+"ru": "Бахрейн",
+"en": "Bahrain"
+},
+"capital": {
+"uz": "Manama",
+"ru": "Манама",
+"en": "Manama"
+}
+},
+{
+"a2": "bi",
+"a3": "BDI",
+"continent": "afrika",
+"name": {
+"uz": "Burundi",
+"ru": "Бурунди",
+"en": "Burundi"
+},
+"capital": {
+"uz": "Gitega",
+"ru": "Гитега",
+"en": "Gitega"
+}
+},
+{
+"a2": "bj",
+"a3": "BEN",
+"continent": "afrika",
+"name": {
+"uz": "Benin",
+"ru": "Бенин",
+"en": "Benin"
+},
+"capital": {
+"uz": "Porto-Novo",
+"ru": "Порто-Ново",
+"en": "Porto-Novo"
+}
+},
+{
+"a2": "bn",
+"a3": "BRN",
+"continent": "osiyo",
+"name": {
+"uz": "Bruney",
+"ru": "Бруней",
+"en": "Brunei"
+},
+"capital": {
+"uz": "Bandar-Seri-Begavan",
+"ru": "Бандар-Сери-Бегаван",
+"en": "Bandar Seri Begawan"
+}
+},
+{
+"a2": "bo",
+"a3": "BOL",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Boliviya",
+"ru": "Боливия",
+"en": "Bolivia"
+},
+"capital": {
+"uz": "Sukre",
+"ru": "Сукре",
+"en": "Sucre"
+}
+},
+{
+"a2": "br",
+"a3": "BRA",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Braziliya",
+"ru": "Бразилия",
+"en": "Brazil"
+},
+"capital": {
+"uz": "Braziliya",
+"ru": "Бразилиа",
+"en": "Brasília"
+}
+},
+{
+"a2": "bs",
+"a3": "BHS",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Bagama orollari",
+"ru": "Багамы",
+"en": "Bahamas"
+},
+"capital": {
+"uz": "Nassau",
+"ru": "Нассау",
+"en": "Nassau"
+}
+},
+{
+"a2": "bt",
+"a3": "BTN",
+"continent": "osiyo",
+"name": {
+"uz": "Butan",
+"ru": "Бутан",
+"en": "Bhutan"
+},
+"capital": {
+"uz": "Tximpxu",
+"ru": "Тхимпху",
+"en": "Thimphu"
+}
+},
+{
+"a2": "bw",
+"a3": "BWA",
+"continent": "afrika",
+"name": {
+"uz": "Botsvana",
+"ru": "Ботсвана",
+"en": "Botswana"
+},
+"capital": {
+"uz": "Gaborone",
+"ru": "Габороне",
+"en": "Gaborone"
+}
+},
+{
+"a2": "by",
+"a3": "BLR",
+"continent": "yevropa",
+"name": {
+"uz": "Belarus",
+"ru": "Беларусь",
+"en": "Belarus"
+},
+"capital": {
+"uz": "Minsk",
+"ru": "Минск",
+"en": "Minsk"
+}
+},
+{
+"a2": "bz",
+"a3": "BLZ",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Beliz",
+"ru": "Белиз",
+"en": "Belize"
+},
+"capital": {
+"uz": "Belmopan",
+"ru": "Бельмопан",
+"en": "Belmopan"
+}
+},
+{
+"a2": "ca",
+"a3": "CAN",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Kanada",
+"ru": "Канада",
+"en": "Canada"
+},
+"capital": {
+"uz": "Ottava",
+"ru": "Оттава",
+"en": "Ottawa"
+}
+},
+{
+"a2": "cd",
+"a3": "COD",
+"continent": "afrika",
+"name": {
+"uz": "Kongo Demokratik Respublikasi",
+"ru": "Демократическая Республика Конго",
+"en": "DR Congo"
+},
+"capital": {
+"uz": "Kinshasa",
+"ru": "Киншаса",
+"en": "Kinshasa"
+}
+},
+{
+"a2": "cf",
+"a3": "CAF",
+"continent": "afrika",
+"name": {
+"uz": "Markaziy Afrika Respublikasi",
+"ru": "Центрально-Африканская Республика",
+"en": "Central African Republic"
+},
+"capital": {
+"uz": "Bangi",
+"ru": "Банги",
+"en": "Bangui"
+}
+},
+{
+"a2": "cg",
+"a3": "COG",
+"continent": "afrika",
+"name": {
+"uz": "Kongo Respublikasi",
+"ru": "Республика Конго",
+"en": "Republic of the Congo"
+},
+"capital": {
+"uz": "Brazzavil",
+"ru": "Браззавиль",
+"en": "Brazzaville"
+}
+},
+{
+"a2": "ch",
+"a3": "CHE",
+"continent": "yevropa",
+"name": {
+"uz": "Shveytsariya",
+"ru": "Швейцария",
+"en": "Switzerland"
+},
+"capital": {
+"uz": "Bern",
+"ru": "Берн",
+"en": "Bern"
+}
+},
+{
+"a2": "ci",
+"a3": "CIV",
+"continent": "afrika",
+"name": {
+"uz": "Kot-d’Ivuar",
+"ru": "Кот-д’Ивуар",
+"en": "Côte d’Ivoire"
+},
+"capital": {
+"uz": "Yamusukro",
+"ru": "Ямусукро",
+"en": "Yamoussoukro"
+}
+},
+{
+"a2": "cl",
+"a3": "CHL",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Chili",
+"ru": "Чили",
+"en": "Chile"
+},
+"capital": {
+"uz": "Santiyago",
+"ru": "Сантьяго",
+"en": "Santiago"
+}
+},
+{
+"a2": "cm",
+"a3": "CMR",
+"continent": "afrika",
+"name": {
+"uz": "Kamerun",
+"ru": "Камерун",
+"en": "Cameroon"
+},
+"capital": {
+"uz": "Yaunde",
+"ru": "Яунде",
+"en": "Yaoundé"
+}
+},
+{
+"a2": "cn",
+"a3": "CHN",
+"continent": "osiyo",
+"name": {
+"uz": "Xitoy",
+"ru": "Китай",
+"en": "China"
+},
+"capital": {
+"uz": "Pekin",
+"ru": "Пекин",
+"en": "Beijing"
+}
+},
+{
+"a2": "co",
+"a3": "COL",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Kolumbiya",
+"ru": "Колумбия",
+"en": "Colombia"
+},
+"capital": {
+"uz": "Bogota",
+"ru": "Богота",
+"en": "Bogotá"
+}
+},
+{
+"a2": "cr",
+"a3": "CRI",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Kosta-Rika",
+"ru": "Коста-Рика",
+"en": "Costa Rica"
+},
+"capital": {
+"uz": "San Xose",
+"ru": "Сан-Хосе",
+"en": "San José"
+}
+},
+{
+"a2": "cu",
+"a3": "CUB",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Kuba",
+"ru": "Куба",
+"en": "Cuba"
+},
+"capital": {
+"uz": "Gavana",
+"ru": "Гавана",
+"en": "Havana"
+}
+},
+{
+"a2": "cv",
+"a3": "CPV",
+"continent": "afrika",
+"name": {
+"uz": "Kabo-Verde",
+"ru": "Кабо-Верде",
+"en": "Cape Verde"
+},
+"capital": {
+"uz": "Praya",
+"ru": "Прая",
+"en": "Praia"
+}
+},
+{
+"a2": "cy",
+"a3": "CYP",
+"continent": "osiyo",
+"name": {
+"uz": "Kipr",
+"ru": "Кипр",
+"en": "Cyprus"
+},
+"capital": {
+"uz": "Nikosiya",
+"ru": "Никосия",
+"en": "Nicosia"
+}
+},
+{
+"a2": "cz",
+"a3": "CZE",
+"continent": "yevropa",
+"name": {
+"uz": "Chexiya",
+"ru": "Чехия",
+"en": "Czechia"
+},
+"capital": {
+"uz": "Praga",
+"ru": "Прага",
+"en": "Prague"
+}
+},
+{
+"a2": "de",
+"a3": "DEU",
+"continent": "yevropa",
+"name": {
+"uz": "Germaniya",
+"ru": "Германия",
+"en": "Germany"
+},
+"capital": {
+"uz": "Berlin",
+"ru": "Берлин",
+"en": "Berlin"
+}
+},
+{
+"a2": "dj",
+"a3": "DJI",
+"continent": "afrika",
+"name": {
+"uz": "Jibuti",
+"ru": "Джибути",
+"en": "Djibouti"
+},
+"capital": {
+"uz": "Jibuti",
+"ru": "Джибути",
+"en": "Djibouti"
+}
+},
+{
+"a2": "dk",
+"a3": "DNK",
+"continent": "yevropa",
+"name": {
+"uz": "Daniya",
+"ru": "Дания",
+"en": "Denmark"
+},
+"capital": {
+"uz": "Kopengagen",
+"ru": "Копенгаген",
+"en": "Copenhagen"
+}
+},
+{
+"a2": "dm",
+"a3": "DMA",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Dominika",
+"ru": "Доминика",
+"en": "Dominica"
+},
+"capital": {
+"uz": "Rozo",
+"ru": "Розо",
+"en": "Roseau"
+}
+},
+{
+"a2": "do",
+"a3": "DOM",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Dominikan Respublikasi",
+"ru": "Доминиканская Республика",
+"en": "Dominican Republic"
+},
+"capital": {
+"uz": "Santo-Domingo",
+"ru": "Санто-Доминго",
+"en": "Santo Domingo"
+}
+},
+{
+"a2": "dz",
+"a3": "DZA",
+"continent": "afrika",
+"name": {
+"uz": "Jazoir",
+"ru": "Алжир",
+"en": "Algeria"
+},
+"capital": {
+"uz": "Jazoir",
+"ru": "Алжир",
+"en": "Algiers"
+}
+},
+{
+"a2": "ec",
+"a3": "ECU",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Ekvador",
+"ru": "Эквадор",
+"en": "Ecuador"
+},
+"capital": {
+"uz": "Kito",
+"ru": "Кито",
+"en": "Quito"
+}
+},
+{
+"a2": "ee",
+"a3": "EST",
+"continent": "yevropa",
+"name": {
+"uz": "Estoniya",
+"ru": "Эстония",
+"en": "Estonia"
+},
+"capital": {
+"uz": "Tallinn",
+"ru": "Таллин",
+"en": "Tallinn"
+}
+},
+{
+"a2": "eg",
+"a3": "EGY",
+"continent": "afrika",
+"name": {
+"uz": "Misr",
+"ru": "Египет",
+"en": "Egypt"
+},
+"capital": {
+"uz": "Qohira",
+"ru": "Каир",
+"en": "Cairo"
+}
+},
+{
+"a2": "er",
+"a3": "ERI",
+"continent": "afrika",
+"name": {
+"uz": "Eritreya",
+"ru": "Эритрея",
+"en": "Eritrea"
+},
+"capital": {
+"uz": "Asmera",
+"ru": "Асмэра",
+"en": "Asmara"
+}
+},
+{
+"a2": "es",
+"a3": "ESP",
+"continent": "yevropa",
+"name": {
+"uz": "Ispaniya",
+"ru": "Испания",
+"en": "Spain"
+},
+"capital": {
+"uz": "Madrid",
+"ru": "Мадрид",
+"en": "Madrid"
+}
+},
+{
+"a2": "et",
+"a3": "ETH",
+"continent": "afrika",
+"name": {
+"uz": "Efiopiya",
+"ru": "Эфиопия",
+"en": "Ethiopia"
+},
+"capital": {
+"uz": "Addis-Abeba",
+"ru": "Аддис-Абеба",
+"en": "Addis Ababa"
+}
+},
+{
+"a2": "fi",
+"a3": "FIN",
+"continent": "yevropa",
+"name": {
+"uz": "Finlandiya",
+"ru": "Финляндия",
+"en": "Finland"
+},
+"capital": {
+"uz": "Helsinki",
+"ru": "Хельсинки",
+"en": "Helsinki"
+}
+},
+{
+"a2": "fj",
+"a3": "FJI",
+"continent": "okeaniya",
+"name": {
+"uz": "Fiji",
+"ru": "Фиджи",
+"en": "Fiji"
+},
+"capital": {
+"uz": "Suva",
+"ru": "Сува",
+"en": "Suva"
+}
+},
+{
+"a2": "fm",
+"a3": "FSM",
+"continent": "okeaniya",
+"name": {
+"uz": "Mikroneziya",
+"ru": "Федеративные Штаты Микронезии",
+"en": "Micronesia"
+},
+"capital": {
+"uz": "Palikir",
+"ru": "Паликир",
+"en": "Palikir"
+}
+},
+{
+"a2": "fr",
+"a3": "FRA",
+"continent": "yevropa",
+"name": {
+"uz": "Fransiya",
+"ru": "Франция",
+"en": "France"
+},
+"capital": {
+"uz": "Parij",
+"ru": "Париж",
+"en": "Paris"
+}
+},
+{
+"a2": "ga",
+"a3": "GAB",
+"continent": "afrika",
+"name": {
+"uz": "Gabon",
+"ru": "Габон",
+"en": "Gabon"
+},
+"capital": {
+"uz": "Librevil",
+"ru": "Либревиль",
+"en": "Libreville"
+}
+},
+{
+"a2": "gb",
+"a3": "GBR",
+"continent": "yevropa",
+"name": {
+"uz": "Buyuk Britaniya",
+"ru": "Великобритания",
+"en": "United Kingdom"
+},
+"capital": {
+"uz": "London",
+"ru": "Лондон",
+"en": "London"
+}
+},
+{
+"a2": "gd",
+"a3": "GRD",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Grenada",
+"ru": "Гренада",
+"en": "Grenada"
+},
+"capital": {
+"uz": "Sent-Jorjes",
+"ru": "Сент-Джорджес",
+"en": "St. George's"
+}
+},
+{
+"a2": "ge",
+"a3": "GEO",
+"continent": "osiyo",
+"name": {
+"uz": "Gruziya",
+"ru": "Грузия",
+"en": "Georgia"
+},
+"capital": {
+"uz": "Tbilisi",
+"ru": "Тбилиси",
+"en": "Tbilisi"
+}
+},
+{
+"a2": "gh",
+"a3": "GHA",
+"continent": "afrika",
+"name": {
+"uz": "Gana",
+"ru": "Гана",
+"en": "Ghana"
+},
+"capital": {
+"uz": "Akkra",
+"ru": "Аккра",
+"en": "Accra"
+}
+},
+{
+"a2": "gm",
+"a3": "GMB",
+"continent": "afrika",
+"name": {
+"uz": "Gambiya",
+"ru": "Гамбия",
+"en": "Gambia"
+},
+"capital": {
+"uz": "Banjul",
+"ru": "Банжул",
+"en": "Banjul"
+}
+},
+{
+"a2": "gn",
+"a3": "GIN",
+"continent": "afrika",
+"name": {
+"uz": "Gvineya",
+"ru": "Гвинея",
+"en": "Guinea"
+},
+"capital": {
+"uz": "Konakri",
+"ru": "Конакри",
+"en": "Conakry"
+}
+},
+{
+"a2": "gq",
+"a3": "GNQ",
+"continent": "afrika",
+"name": {
+"uz": "Ekvatorial Gvineya",
+"ru": "Экваториальная Гвинея",
+"en": "Equatorial Guinea"
+},
+"capital": {
+"uz": "Syudad-de-la-Pas",
+"ru": "Сьюдад-де-ла-Пас",
+"en": "Ciudad de la Paz"
+}
+},
+{
+"a2": "gr",
+"a3": "GRC",
+"continent": "yevropa",
+"name": {
+"uz": "Gretsiya",
+"ru": "Греция",
+"en": "Greece"
+},
+"capital": {
+"uz": "Afina",
+"ru": "Афины",
+"en": "Athens"
+}
+},
+{
+"a2": "gt",
+"a3": "GTM",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Gvatemala",
+"ru": "Гватемала",
+"en": "Guatemala"
+},
+"capital": {
+"uz": "Gvatemala",
+"ru": "Гватемала",
+"en": "Guatemala City"
+}
+},
+{
+"a2": "gw",
+"a3": "GNB",
+"continent": "afrika",
+"name": {
+"uz": "Gvineya-Bisau",
+"ru": "Гвинея-Бисау",
+"en": "Guinea-Bissau"
+},
+"capital": {
+"uz": "Bisau",
+"ru": "Бисау",
+"en": "Bissau"
+}
+},
+{
+"a2": "gy",
+"a3": "GUY",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Gayana",
+"ru": "Гайана",
+"en": "Guyana"
+},
+"capital": {
+"uz": "Jorjtaun",
+"ru": "Джорджтаун",
+"en": "Georgetown"
+}
+},
+{
+"a2": "hn",
+"a3": "HND",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Gonduras",
+"ru": "Гондурас",
+"en": "Honduras"
+},
+"capital": {
+"uz": "Tegusigalpa",
+"ru": "Тегусигальпа",
+"en": "Tegucigalpa"
+}
+},
+{
+"a2": "hr",
+"a3": "HRV",
+"continent": "yevropa",
+"name": {
+"uz": "Xorvatiya",
+"ru": "Хорватия",
+"en": "Croatia"
+},
+"capital": {
+"uz": "Zagreb",
+"ru": "Загреб",
+"en": "Zagreb"
+}
+},
+{
+"a2": "ht",
+"a3": "HTI",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Gaiti",
+"ru": "Гаити",
+"en": "Haiti"
+},
+"capital": {
+"uz": "Port-o-Prens",
+"ru": "Порт-о-Пренс",
+"en": "Port-au-Prince"
+}
+},
+{
+"a2": "hu",
+"a3": "HUN",
+"continent": "yevropa",
+"name": {
+"uz": "Vengriya",
+"ru": "Венгрия",
+"en": "Hungary"
+},
+"capital": {
+"uz": "Budapesht",
+"ru": "Будапешт",
+"en": "Budapest"
+}
+},
+{
+"a2": "id",
+"a3": "IDN",
+"continent": "osiyo",
+"name": {
+"uz": "Indoneziya",
+"ru": "Индонезия",
+"en": "Indonesia"
+},
+"capital": {
+"uz": "Jakarta",
+"ru": "Джакарта",
+"en": "Jakarta"
+}
+},
+{
+"a2": "ie",
+"a3": "IRL",
+"continent": "yevropa",
+"name": {
+"uz": "Irlandiya",
+"ru": "Ирландия",
+"en": "Ireland"
+},
+"capital": {
+"uz": "Dublin",
+"ru": "Дублин",
+"en": "Dublin"
+}
+},
+{
+"a2": "il",
+"a3": "ISR",
+"continent": "osiyo",
+"name": {
+"uz": "Isroil",
+"ru": "Израиль",
+"en": "Israel"
+},
+"capital": null
+},
+{
+"a2": "in",
+"a3": "IND",
+"continent": "osiyo",
+"name": {
+"uz": "Hindiston",
+"ru": "Индия",
+"en": "India"
+},
+"capital": {
+"uz": "Nyu-Dehli",
+"ru": "Нью-Дели",
+"en": "New Delhi"
+}
+},
+{
+"a2": "iq",
+"a3": "IRQ",
+"continent": "osiyo",
+"name": {
+"uz": "Iroq",
+"ru": "Ирак",
+"en": "Iraq"
+},
+"capital": {
+"uz": "Bag‘dod",
+"ru": "Багдад",
+"en": "Baghdad"
+}
+},
+{
+"a2": "ir",
+"a3": "IRN",
+"continent": "osiyo",
+"name": {
+"uz": "Eron",
+"ru": "Иран",
+"en": "Iran"
+},
+"capital": {
+"uz": "Tehron",
+"ru": "Тегеран",
+"en": "Tehran"
+}
+},
+{
+"a2": "is",
+"a3": "ISL",
+"continent": "yevropa",
+"name": {
+"uz": "Islandiya",
+"ru": "Исландия",
+"en": "Iceland"
+},
+"capital": {
+"uz": "Reykyavik",
+"ru": "Рейкьявик",
+"en": "Reykjavík"
+}
+},
+{
+"a2": "it",
+"a3": "ITA",
+"continent": "yevropa",
+"name": {
+"uz": "Italiya",
+"ru": "Италия",
+"en": "Italy"
+},
+"capital": {
+"uz": "Rim",
+"ru": "Рим",
+"en": "Rome"
+}
+},
+{
+"a2": "jm",
+"a3": "JAM",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Yamayka",
+"ru": "Ямайка",
+"en": "Jamaica"
+},
+"capital": {
+"uz": "Kingston",
+"ru": "Кингстон",
+"en": "Kingston"
+}
+},
+{
+"a2": "jo",
+"a3": "JOR",
+"continent": "osiyo",
+"name": {
+"uz": "Iordaniya",
+"ru": "Иордания",
+"en": "Jordan"
+},
+"capital": {
+"uz": "Amman",
+"ru": "Амман",
+"en": "Amman"
+}
+},
+{
+"a2": "jp",
+"a3": "JPN",
+"continent": "osiyo",
+"name": {
+"uz": "Yaponiya",
+"ru": "Япония",
+"en": "Japan"
+},
+"capital": {
+"uz": "Tokio",
+"ru": "Токио",
+"en": "Tokyo"
+}
+},
+{
+"a2": "ke",
+"a3": "KEN",
+"continent": "afrika",
+"name": {
+"uz": "Keniya",
+"ru": "Кения",
+"en": "Kenya"
+},
+"capital": {
+"uz": "Nayrobi",
+"ru": "Найроби",
+"en": "Nairobi"
+}
+},
+{
+"a2": "kg",
+"a3": "KGZ",
+"continent": "osiyo",
+"name": {
+"uz": "Qirg‘iziston",
+"ru": "Киргизия",
+"en": "Kyrgyzstan"
+},
+"capital": {
+"uz": "Bishkek",
+"ru": "Бишкек",
+"en": "Bishkek"
+}
+},
+{
+"a2": "kh",
+"a3": "KHM",
+"continent": "osiyo",
+"name": {
+"uz": "Kambodja",
+"ru": "Камбоджа",
+"en": "Cambodia"
+},
+"capital": {
+"uz": "Pnompen",
+"ru": "Пномпень",
+"en": "Phnom Penh"
+}
+},
+{
+"a2": "ki",
+"a3": "KIR",
+"continent": "okeaniya",
+"name": {
+"uz": "Kiribati",
+"ru": "Кирибати",
+"en": "Kiribati"
+},
+"capital": {
+"uz": "Janubiy Tarava",
+"ru": "Южная Тарава",
+"en": "South Tarawa"
+}
+},
+{
+"a2": "km",
+"a3": "COM",
+"continent": "afrika",
+"name": {
+"uz": "Komor orollari",
+"ru": "Коморы",
+"en": "Comoros"
+},
+"capital": {
+"uz": "Moroni",
+"ru": "Морони",
+"en": "Moroni"
+}
+},
+{
+"a2": "kn",
+"a3": "KNA",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Sent-Kits va Nevis",
+"ru": "Сент-Китс и Невис",
+"en": "St. Kitts & Nevis"
+},
+"capital": {
+"uz": "Baster",
+"ru": "Бастер",
+"en": "Basseterre"
+}
+},
+{
+"a2": "kp",
+"a3": "PRK",
+"continent": "osiyo",
+"name": {
+"uz": "Shimoliy Koreya",
+"ru": "Северная Корея",
+"en": "North Korea"
+},
+"capital": {
+"uz": "Pxenyan",
+"ru": "Пхеньян",
+"en": "Pyongyang"
+}
+},
+{
+"a2": "kr",
+"a3": "KOR",
+"continent": "osiyo",
+"name": {
+"uz": "Janubiy Koreya",
+"ru": "Южная Корея",
+"en": "South Korea"
+},
+"capital": {
+"uz": "Seul",
+"ru": "Сеул",
+"en": "Seoul"
+}
+},
+{
+"a2": "kw",
+"a3": "KWT",
+"continent": "osiyo",
+"name": {
+"uz": "Quvayt",
+"ru": "Кувейт",
+"en": "Kuwait"
+},
+"capital": {
+"uz": "Quvayt",
+"ru": "Эль-Кувейт",
+"en": "Kuwait City"
+}
+},
+{
+"a2": "kz",
+"a3": "KAZ",
+"continent": "osiyo",
+"name": {
+"uz": "Qozog‘iston",
+"ru": "Казахстан",
+"en": "Kazakhstan"
+},
+"capital": {
+"uz": "Ostona",
+"ru": "Астана",
+"en": "Astana"
+}
+},
+{
+"a2": "la",
+"a3": "LAO",
+"continent": "osiyo",
+"name": {
+"uz": "Laos",
+"ru": "Лаос",
+"en": "Laos"
+},
+"capital": {
+"uz": "Ventyan",
+"ru": "Вьентьян",
+"en": "Vientiane"
+}
+},
+{
+"a2": "lb",
+"a3": "LBN",
+"continent": "osiyo",
+"name": {
+"uz": "Livan",
+"ru": "Ливан",
+"en": "Lebanon"
+},
+"capital": {
+"uz": "Bayrut",
+"ru": "Бейрут",
+"en": "Beirut"
+}
+},
+{
+"a2": "lc",
+"a3": "LCA",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Sent-Lyusiya",
+"ru": "Сент-Люсия",
+"en": "St. Lucia"
+},
+"capital": {
+"uz": "Kastri",
+"ru": "Кастри",
+"en": "Castries"
+}
+},
+{
+"a2": "li",
+"a3": "LIE",
+"continent": "yevropa",
+"name": {
+"uz": "Lixtenshteyn",
+"ru": "Лихтенштейн",
+"en": "Liechtenstein"
+},
+"capital": {
+"uz": "Vaduz",
+"ru": "Вадуц",
+"en": "Vaduz"
+}
+},
+{
+"a2": "lk",
+"a3": "LKA",
+"continent": "osiyo",
+"name": {
+"uz": "Shri-Lanka",
+"ru": "Шри-Ланка",
+"en": "Sri Lanka"
+},
+"capital": {
+"uz": "Shri-Jayavardenepura-Kotte",
+"ru": "Шри-Джаяварденепура-Котте",
+"en": "Sri Jayawardenepura Kotte"
+}
+},
+{
+"a2": "lr",
+"a3": "LBR",
+"continent": "afrika",
+"name": {
+"uz": "Liberiya",
+"ru": "Либерия",
+"en": "Liberia"
+},
+"capital": {
+"uz": "Monroviya",
+"ru": "Монровия",
+"en": "Monrovia"
+}
+},
+{
+"a2": "ls",
+"a3": "LSO",
+"continent": "afrika",
+"name": {
+"uz": "Lesoto",
+"ru": "Лесото",
+"en": "Lesotho"
+},
+"capital": {
+"uz": "Maseru",
+"ru": "Масеру",
+"en": "Maseru"
+}
+},
+{
+"a2": "lt",
+"a3": "LTU",
+"continent": "yevropa",
+"name": {
+"uz": "Litva",
+"ru": "Литва",
+"en": "Lithuania"
+},
+"capital": {
+"uz": "Vilnyus",
+"ru": "Вильнюс",
+"en": "Vilnius"
+}
+},
+{
+"a2": "lu",
+"a3": "LUX",
+"continent": "yevropa",
+"name": {
+"uz": "Lyuksemburg",
+"ru": "Люксембург",
+"en": "Luxembourg"
+},
+"capital": {
+"uz": "Lyuksemburg",
+"ru": "Люксембург",
+"en": "Luxembourg"
+}
+},
+{
+"a2": "lv",
+"a3": "LVA",
+"continent": "yevropa",
+"name": {
+"uz": "Latviya",
+"ru": "Латвия",
+"en": "Latvia"
+},
+"capital": {
+"uz": "Riga",
+"ru": "Рига",
+"en": "Riga"
+}
+},
+{
+"a2": "ly",
+"a3": "LBY",
+"continent": "afrika",
+"name": {
+"uz": "Liviya",
+"ru": "Ливия",
+"en": "Libya"
+},
+"capital": {
+"uz": "Tripoli",
+"ru": "Триполи",
+"en": "Tripoli"
+}
+},
+{
+"a2": "ma",
+"a3": "MAR",
+"continent": "afrika",
+"name": {
+"uz": "Marokash",
+"ru": "Марокко",
+"en": "Morocco"
+},
+"capital": {
+"uz": "Rabot",
+"ru": "Рабат",
+"en": "Rabat"
+}
+},
+{
+"a2": "mc",
+"a3": "MCO",
+"continent": "yevropa",
+"name": {
+"uz": "Monako",
+"ru": "Монако",
+"en": "Monaco"
+},
+"capital": {
+"uz": "Monako",
+"ru": "Монако",
+"en": "Monaco"
+}
+},
+{
+"a2": "md",
+"a3": "MDA",
+"continent": "yevropa",
+"name": {
+"uz": "Moldova",
+"ru": "Молдова",
+"en": "Moldova"
+},
+"capital": {
+"uz": "Kishinyov",
+"ru": "Кишинёв",
+"en": "Chișinău"
+}
+},
+{
+"a2": "me",
+"a3": "MNE",
+"continent": "yevropa",
+"name": {
+"uz": "Chernogoriya",
+"ru": "Черногория",
+"en": "Montenegro"
+},
+"capital": {
+"uz": "Podgoritsa",
+"ru": "Подгорица",
+"en": "Podgorica"
+}
+},
+{
+"a2": "mg",
+"a3": "MDG",
+"continent": "afrika",
+"name": {
+"uz": "Madagaskar",
+"ru": "Мадагаскар",
+"en": "Madagascar"
+},
+"capital": {
+"uz": "Antananarivu",
+"ru": "Антананариву",
+"en": "Antananarivo"
+}
+},
+{
+"a2": "mh",
+"a3": "MHL",
+"continent": "okeaniya",
+"name": {
+"uz": "Marshall orollari",
+"ru": "Маршалловы о-ва",
+"en": "Marshall Islands"
+},
+"capital": {
+"uz": "Majuro",
+"ru": "Маджуро",
+"en": "Majuro"
+}
+},
+{
+"a2": "mk",
+"a3": "MKD",
+"continent": "yevropa",
+"name": {
+"uz": "Shimoliy Makedoniya",
+"ru": "Северная Македония",
+"en": "North Macedonia"
+},
+"capital": {
+"uz": "Skopye",
+"ru": "Скопье",
+"en": "Skopje"
+}
+},
+{
+"a2": "ml",
+"a3": "MLI",
+"continent": "afrika",
+"name": {
+"uz": "Mali",
+"ru": "Мали",
+"en": "Mali"
+},
+"capital": {
+"uz": "Bamako",
+"ru": "Бамако",
+"en": "Bamako"
+}
+},
+{
+"a2": "mm",
+"a3": "MMR",
+"continent": "osiyo",
+"name": {
+"uz": "Myanma",
+"ru": "Мьянма",
+"en": "Myanmar"
+},
+"capital": {
+"uz": "Neypido",
+"ru": "Нейпьидо",
+"en": "Naypyidaw"
+}
+},
+{
+"a2": "mn",
+"a3": "MNG",
+"continent": "osiyo",
+"name": {
+"uz": "Mongoliya",
+"ru": "Монголия",
+"en": "Mongolia"
+},
+"capital": {
+"uz": "Ulan-Bator",
+"ru": "Улан-Батор",
+"en": "Ulaanbaatar"
+}
+},
+{
+"a2": "mr",
+"a3": "MRT",
+"continent": "afrika",
+"name": {
+"uz": "Mavritaniya",
+"ru": "Мавритания",
+"en": "Mauritania"
+},
+"capital": {
+"uz": "Nuakshot",
+"ru": "Нуакшот",
+"en": "Nouakchott"
+}
+},
+{
+"a2": "mt",
+"a3": "MLT",
+"continent": "yevropa",
+"name": {
+"uz": "Malta",
+"ru": "Мальта",
+"en": "Malta"
+},
+"capital": {
+"uz": "Valletta",
+"ru": "Валлетта",
+"en": "Valletta"
+}
+},
+{
+"a2": "mu",
+"a3": "MUS",
+"continent": "afrika",
+"name": {
+"uz": "Mavrikiy",
+"ru": "Маврикий",
+"en": "Mauritius"
+},
+"capital": {
+"uz": "Port-Lui",
+"ru": "Порт-Луи",
+"en": "Port Louis"
+}
+},
+{
+"a2": "mv",
+"a3": "MDV",
+"continent": "osiyo",
+"name": {
+"uz": "Maldiv orollari",
+"ru": "Мальдивы",
+"en": "Maldives"
+},
+"capital": {
+"uz": "Male",
+"ru": "Мале",
+"en": "Malé"
+}
+},
+{
+"a2": "mw",
+"a3": "MWI",
+"continent": "afrika",
+"name": {
+"uz": "Malavi",
+"ru": "Малави",
+"en": "Malawi"
+},
+"capital": {
+"uz": "Lilongve",
+"ru": "Лилонгве",
+"en": "Lilongwe"
+}
+},
+{
+"a2": "mx",
+"a3": "MEX",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Meksika",
+"ru": "Мексика",
+"en": "Mexico"
+},
+"capital": {
+"uz": "Mexiko",
+"ru": "Мехико",
+"en": "Mexico City"
+}
+},
+{
+"a2": "my",
+"a3": "MYS",
+"continent": "osiyo",
+"name": {
+"uz": "Malayziya",
+"ru": "Малайзия",
+"en": "Malaysia"
+},
+"capital": {
+"uz": "Kuala Lumpur",
+"ru": "Куала-Лумпур",
+"en": "Kuala Lumpur"
+}
+},
+{
+"a2": "mz",
+"a3": "MOZ",
+"continent": "afrika",
+"name": {
+"uz": "Mozambik",
+"ru": "Мозамбик",
+"en": "Mozambique"
+},
+"capital": {
+"uz": "Maputu",
+"ru": "Мапуту",
+"en": "Maputo"
+}
+},
+{
+"a2": "na",
+"a3": "NAM",
+"continent": "afrika",
+"name": {
+"uz": "Namibiya",
+"ru": "Намибия",
+"en": "Namibia"
+},
+"capital": {
+"uz": "Vindhuk",
+"ru": "Виндхук",
+"en": "Windhoek"
+}
+},
+{
+"a2": "ne",
+"a3": "NER",
+"continent": "afrika",
+"name": {
+"uz": "Niger",
+"ru": "Нигер",
+"en": "Niger"
+},
+"capital": {
+"uz": "Niamey",
+"ru": "Ниамей",
+"en": "Niamey"
+}
+},
+{
+"a2": "ng",
+"a3": "NGA",
+"continent": "afrika",
+"name": {
+"uz": "Nigeriya",
+"ru": "Нигерия",
+"en": "Nigeria"
+},
+"capital": {
+"uz": "Abuja",
+"ru": "Абуджа",
+"en": "Abuja"
+}
+},
+{
+"a2": "ni",
+"a3": "NIC",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Nikaragua",
+"ru": "Никарагуа",
+"en": "Nicaragua"
+},
+"capital": {
+"uz": "Managua",
+"ru": "Манагуа",
+"en": "Managua"
+}
+},
+{
+"a2": "nl",
+"a3": "NLD",
+"continent": "yevropa",
+"name": {
+"uz": "Niderlandiya",
+"ru": "Нидерланды",
+"en": "Netherlands"
+},
+"capital": {
+"uz": "Amsterdam",
+"ru": "Амстердам",
+"en": "Amsterdam"
+}
+},
+{
+"a2": "no",
+"a3": "NOR",
+"continent": "yevropa",
+"name": {
+"uz": "Norvegiya",
+"ru": "Норвегия",
+"en": "Norway"
+},
+"capital": {
+"uz": "Oslo",
+"ru": "Осло",
+"en": "Oslo"
+}
+},
+{
+"a2": "np",
+"a3": "NPL",
+"continent": "osiyo",
+"name": {
+"uz": "Nepal",
+"ru": "Непал",
+"en": "Nepal"
+},
+"capital": {
+"uz": "Katmandu",
+"ru": "Катманду",
+"en": "Kathmandu"
+}
+},
+{
+"a2": "nr",
+"a3": "NRU",
+"continent": "okeaniya",
+"name": {
+"uz": "Nauru",
+"ru": "Науру",
+"en": "Nauru"
+},
+"capital": {
+"uz": "Yaren",
+"ru": "Ярен",
+"en": "Yaren"
+}
+},
+{
+"a2": "nz",
+"a3": "NZL",
+"continent": "okeaniya",
+"name": {
+"uz": "Yangi Zelandiya",
+"ru": "Новая Зеландия",
+"en": "New Zealand"
+},
+"capital": {
+"uz": "Vellington",
+"ru": "Веллингтон",
+"en": "Wellington"
+}
+},
+{
+"a2": "om",
+"a3": "OMN",
+"continent": "osiyo",
+"name": {
+"uz": "Ummon",
+"ru": "Оман",
+"en": "Oman"
+},
+"capital": {
+"uz": "Maskat",
+"ru": "Маскат",
+"en": "Muscat"
+}
+},
+{
+"a2": "pa",
+"a3": "PAN",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Panama",
+"ru": "Панама",
+"en": "Panama"
+},
+"capital": {
+"uz": "Panama",
+"ru": "Панама",
+"en": "Panama City"
+}
+},
+{
+"a2": "pe",
+"a3": "PER",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Peru",
+"ru": "Перу",
+"en": "Peru"
+},
+"capital": {
+"uz": "Lima",
+"ru": "Лима",
+"en": "Lima"
+}
+},
+{
+"a2": "pg",
+"a3": "PNG",
+"continent": "okeaniya",
+"name": {
+"uz": "Papua – Yangi Gvineya",
+"ru": "Папуа — Новая Гвинея",
+"en": "Papua New Guinea"
+},
+"capital": {
+"uz": "Port Morsbi",
+"ru": "Порт-Морсби",
+"en": "Port Moresby"
+}
+},
+{
+"a2": "ph",
+"a3": "PHL",
+"continent": "osiyo",
+"name": {
+"uz": "Filippin",
+"ru": "Филиппины",
+"en": "Philippines"
+},
+"capital": {
+"uz": "Manila",
+"ru": "Манила",
+"en": "Manila"
+}
+},
+{
+"a2": "pk",
+"a3": "PAK",
+"continent": "osiyo",
+"name": {
+"uz": "Pokiston",
+"ru": "Пакистан",
+"en": "Pakistan"
+},
+"capital": {
+"uz": "Islomobod",
+"ru": "Исламабад",
+"en": "Islamabad"
+}
+},
+{
+"a2": "pl",
+"a3": "POL",
+"continent": "yevropa",
+"name": {
+"uz": "Polsha",
+"ru": "Польша",
+"en": "Poland"
+},
+"capital": {
+"uz": "Varshava",
+"ru": "Варшава",
+"en": "Warsaw"
+}
+},
+{
+"a2": "ps",
+"a3": "PSE",
+"continent": "osiyo",
+"name": {
+"uz": "Falastin",
+"ru": "Палестина",
+"en": "Palestine"
+},
+"capital": null
+},
+{
+"a2": "pt",
+"a3": "PRT",
+"continent": "yevropa",
+"name": {
+"uz": "Portugaliya",
+"ru": "Португалия",
+"en": "Portugal"
+},
+"capital": {
+"uz": "Lissabon",
+"ru": "Лиссабон",
+"en": "Lisbon"
+}
+},
+{
+"a2": "pw",
+"a3": "PLW",
+"continent": "okeaniya",
+"name": {
+"uz": "Palau",
+"ru": "Палау",
+"en": "Palau"
+},
+"capital": {
+"uz": "Ngerulmud",
+"ru": "Нгерулмуд",
+"en": "Ngerulmud"
+}
+},
+{
+"a2": "py",
+"a3": "PRY",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Paragvay",
+"ru": "Парагвай",
+"en": "Paraguay"
+},
+"capital": {
+"uz": "Asunsyon",
+"ru": "Асунсьон",
+"en": "Asunción"
+}
+},
+{
+"a2": "qa",
+"a3": "QAT",
+"continent": "osiyo",
+"name": {
+"uz": "Qatar",
+"ru": "Катар",
+"en": "Qatar"
+},
+"capital": {
+"uz": "Doha",
+"ru": "Доха",
+"en": "Doha"
+}
+},
+{
+"a2": "ro",
+"a3": "ROU",
+"continent": "yevropa",
+"name": {
+"uz": "Ruminiya",
+"ru": "Румыния",
+"en": "Romania"
+},
+"capital": {
+"uz": "Buharest",
+"ru": "Бухарест",
+"en": "Bucharest"
+}
+},
+{
+"a2": "rs",
+"a3": "SRB",
+"continent": "yevropa",
+"name": {
+"uz": "Serbiya",
+"ru": "Сербия",
+"en": "Serbia"
+},
+"capital": {
+"uz": "Belgrad",
+"ru": "Белград",
+"en": "Belgrade"
+}
+},
+{
+"a2": "ru",
+"a3": "RUS",
+"continent": "yevropa",
+"name": {
+"uz": "Rossiya",
+"ru": "Россия",
+"en": "Russia"
+},
+"capital": {
+"uz": "Moskva",
+"ru": "Москва",
+"en": "Moscow"
+}
+},
+{
+"a2": "rw",
+"a3": "RWA",
+"continent": "afrika",
+"name": {
+"uz": "Ruanda",
+"ru": "Руанда",
+"en": "Rwanda"
+},
+"capital": {
+"uz": "Kigali",
+"ru": "Кигали",
+"en": "Kigali"
+}
+},
+{
+"a2": "sa",
+"a3": "SAU",
+"continent": "osiyo",
+"name": {
+"uz": "Saudiya Arabistoni",
+"ru": "Саудовская Аравия",
+"en": "Saudi Arabia"
+},
+"capital": {
+"uz": "Ar-Riyod",
+"ru": "Эр-Рияд",
+"en": "Riyadh"
+}
+},
+{
+"a2": "sb",
+"a3": "SLB",
+"continent": "okeaniya",
+"name": {
+"uz": "Solomon orollari",
+"ru": "Соломоновы о-ва",
+"en": "Solomon Islands"
+},
+"capital": {
+"uz": "Xoniara",
+"ru": "Хониара",
+"en": "Honiara"
+}
+},
+{
+"a2": "sc",
+"a3": "SYC",
+"continent": "afrika",
+"name": {
+"uz": "Seyshel orollari",
+"ru": "Сейшельские о-ва",
+"en": "Seychelles"
+},
+"capital": {
+"uz": "Viktoriya",
+"ru": "Виктория",
+"en": "Victoria"
+}
+},
+{
+"a2": "sd",
+"a3": "SDN",
+"continent": "afrika",
+"name": {
+"uz": "Sudan",
+"ru": "Судан",
+"en": "Sudan"
+},
+"capital": {
+"uz": "Xartum",
+"ru": "Хартум",
+"en": "Khartoum"
+}
+},
+{
+"a2": "se",
+"a3": "SWE",
+"continent": "yevropa",
+"name": {
+"uz": "Shvetsiya",
+"ru": "Швеция",
+"en": "Sweden"
+},
+"capital": {
+"uz": "Stokgolm",
+"ru": "Стокгольм",
+"en": "Stockholm"
+}
+},
+{
+"a2": "sg",
+"a3": "SGP",
+"continent": "osiyo",
+"name": {
+"uz": "Singapur",
+"ru": "Сингапур",
+"en": "Singapore"
+},
+"capital": {
+"uz": "Singapur",
+"ru": "Сингапур",
+"en": "Singapore"
+}
+},
+{
+"a2": "si",
+"a3": "SVN",
+"continent": "yevropa",
+"name": {
+"uz": "Sloveniya",
+"ru": "Словения",
+"en": "Slovenia"
+},
+"capital": {
+"uz": "Lyublyana",
+"ru": "Любляна",
+"en": "Ljubljana"
+}
+},
+{
+"a2": "sk",
+"a3": "SVK",
+"continent": "yevropa",
+"name": {
+"uz": "Slovakiya",
+"ru": "Словакия",
+"en": "Slovakia"
+},
+"capital": {
+"uz": "Bratislava",
+"ru": "Братислава",
+"en": "Bratislava"
+}
+},
+{
+"a2": "sl",
+"a3": "SLE",
+"continent": "afrika",
+"name": {
+"uz": "Syerra-Leone",
+"ru": "Сьерра-Леоне",
+"en": "Sierra Leone"
+},
+"capital": {
+"uz": "Fritaun",
+"ru": "Фритаун",
+"en": "Freetown"
+}
+},
+{
+"a2": "sm",
+"a3": "SMR",
+"continent": "yevropa",
+"name": {
+"uz": "San-Marino",
+"ru": "Сан-Марино",
+"en": "San Marino"
+},
+"capital": {
+"uz": "San-Marino",
+"ru": "Сан-Марино",
+"en": "San Marino"
+}
+},
+{
+"a2": "sn",
+"a3": "SEN",
+"continent": "afrika",
+"name": {
+"uz": "Senegal",
+"ru": "Сенегал",
+"en": "Senegal"
+},
+"capital": {
+"uz": "Dakar",
+"ru": "Дакар",
+"en": "Dakar"
+}
+},
+{
+"a2": "so",
+"a3": "SOM",
+"continent": "afrika",
+"name": {
+"uz": "Somali",
+"ru": "Сомали",
+"en": "Somalia"
+},
+"capital": {
+"uz": "Mogadisho",
+"ru": "Могадишо",
+"en": "Mogadishu"
+}
+},
+{
+"a2": "sr",
+"a3": "SUR",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Surinam",
+"ru": "Суринам",
+"en": "Suriname"
+},
+"capital": {
+"uz": "Paramaribo",
+"ru": "Парамарибо",
+"en": "Paramaribo"
+}
+},
+{
+"a2": "ss",
+"a3": "SSD",
+"continent": "afrika",
+"name": {
+"uz": "Janubiy Sudan",
+"ru": "Южный Судан",
+"en": "South Sudan"
+},
+"capital": {
+"uz": "Juba",
+"ru": "Джуба",
+"en": "Juba"
+}
+},
+{
+"a2": "st",
+"a3": "STP",
+"continent": "afrika",
+"name": {
+"uz": "San-Tome va Prinsipi",
+"ru": "Сан-Томе и Принсипи",
+"en": "São Tomé & Príncipe"
+},
+"capital": {
+"uz": "San-Tome",
+"ru": "Сан-Томе",
+"en": "São Tomé"
+}
+},
+{
+"a2": "sv",
+"a3": "SLV",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Salvador",
+"ru": "Сальвадор",
+"en": "El Salvador"
+},
+"capital": {
+"uz": "San-Salvador",
+"ru": "Сан-Сальвадор",
+"en": "San Salvador"
+}
+},
+{
+"a2": "sy",
+"a3": "SYR",
+"continent": "osiyo",
+"name": {
+"uz": "Suriya",
+"ru": "Сирия",
+"en": "Syria"
+},
+"capital": {
+"uz": "Damashq",
+"ru": "Дамаск",
+"en": "Damascus"
+}
+},
+{
+"a2": "sz",
+"a3": "SWZ",
+"continent": "afrika",
+"name": {
+"uz": "Esvatini",
+"ru": "Эсватини",
+"en": "Eswatini"
+},
+"capital": {
+"uz": "Mbabane",
+"ru": "Мбабане",
+"en": "Mbabane"
+}
+},
+{
+"a2": "td",
+"a3": "TCD",
+"continent": "afrika",
+"name": {
+"uz": "Chad",
+"ru": "Чад",
+"en": "Chad"
+},
+"capital": {
+"uz": "Njamena",
+"ru": "Нджамена",
+"en": "N'Djamena"
+}
+},
+{
+"a2": "tg",
+"a3": "TGO",
+"continent": "afrika",
+"name": {
+"uz": "Togo",
+"ru": "Того",
+"en": "Togo"
+},
+"capital": {
+"uz": "Lome",
+"ru": "Ломе",
+"en": "Lomé"
+}
+},
+{
+"a2": "th",
+"a3": "THA",
+"continent": "osiyo",
+"name": {
+"uz": "Tailand",
+"ru": "Таиланд",
+"en": "Thailand"
+},
+"capital": {
+"uz": "Bangkok",
+"ru": "Бангкок",
+"en": "Bangkok"
+}
+},
+{
+"a2": "tj",
+"a3": "TJK",
+"continent": "osiyo",
+"name": {
+"uz": "Tojikiston",
+"ru": "Таджикистан",
+"en": "Tajikistan"
+},
+"capital": {
+"uz": "Dushanbe",
+"ru": "Душанбе",
+"en": "Dushanbe"
+}
+},
+{
+"a2": "tl",
+"a3": "TLS",
+"continent": "osiyo",
+"name": {
+"uz": "Sharqiy Timor",
+"ru": "Восточный Тимор",
+"en": "Timor-Leste"
+},
+"capital": {
+"uz": "Dili",
+"ru": "Дили",
+"en": "Dili"
+}
+},
+{
+"a2": "tm",
+"a3": "TKM",
+"continent": "osiyo",
+"name": {
+"uz": "Turkmaniston",
+"ru": "Туркменистан",
+"en": "Turkmenistan"
+},
+"capital": {
+"uz": "Ashxobod",
+"ru": "Ашхабад",
+"en": "Ashgabat"
+}
+},
+{
+"a2": "tn",
+"a3": "TUN",
+"continent": "afrika",
+"name": {
+"uz": "Tunis",
+"ru": "Тунис",
+"en": "Tunisia"
+},
+"capital": {
+"uz": "Tunis",
+"ru": "Тунис",
+"en": "Tunis"
+}
+},
+{
+"a2": "to",
+"a3": "TON",
+"continent": "okeaniya",
+"name": {
+"uz": "Tonga",
+"ru": "Тонга",
+"en": "Tonga"
+},
+"capital": {
+"uz": "Nukualofa",
+"ru": "Нукуалофа",
+"en": "Nukuʻalofa"
+}
+},
+{
+"a2": "tr",
+"a3": "TUR",
+"continent": "osiyo",
+"name": {
+"uz": "Turkiya",
+"ru": "Турция",
+"en": "Türkiye"
+},
+"capital": {
+"uz": "Anqara",
+"ru": "Анкара",
+"en": "Ankara"
+}
+},
+{
+"a2": "tt",
+"a3": "TTO",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Trinidad va Tobago",
+"ru": "Тринидад и Тобаго",
+"en": "Trinidad & Tobago"
+},
+"capital": {
+"uz": "Port-of-Speyn",
+"ru": "Порт-оф-Спейн",
+"en": "Port of Spain"
+}
+},
+{
+"a2": "tv",
+"a3": "TUV",
+"continent": "okeaniya",
+"name": {
+"uz": "Tuvalu",
+"ru": "Тувалу",
+"en": "Tuvalu"
+},
+"capital": {
+"uz": "Funafuti",
+"ru": "Фунафути",
+"en": "Funafuti"
+}
+},
+{
+"a2": "tz",
+"a3": "TZA",
+"continent": "afrika",
+"name": {
+"uz": "Tanzaniya",
+"ru": "Танзания",
+"en": "Tanzania"
+},
+"capital": {
+"uz": "Dodoma",
+"ru": "Додома",
+"en": "Dodoma"
+}
+},
+{
+"a2": "ua",
+"a3": "UKR",
+"continent": "yevropa",
+"name": {
+"uz": "Ukraina",
+"ru": "Украина",
+"en": "Ukraine"
+},
+"capital": {
+"uz": "Kiyev",
+"ru": "Киев",
+"en": "Kyiv"
+}
+},
+{
+"a2": "ug",
+"a3": "UGA",
+"continent": "afrika",
+"name": {
+"uz": "Uganda",
+"ru": "Уганда",
+"en": "Uganda"
+},
+"capital": {
+"uz": "Kampala",
+"ru": "Кампала",
+"en": "Kampala"
+}
+},
+{
+"a2": "us",
+"a3": "USA",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Amerika Qo‘shma Shtatlari",
+"ru": "США",
+"en": "United States"
+},
+"capital": {
+"uz": "Vashington",
+"ru": "Вашингтон",
+"en": "Washington, D.C."
+}
+},
+{
+"a2": "uy",
+"a3": "URY",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Urugvay",
+"ru": "Уругвай",
+"en": "Uruguay"
+},
+"capital": {
+"uz": "Montevideo",
+"ru": "Монтевидео",
+"en": "Montevideo"
+}
+},
+{
+"a2": "uz",
+"a3": "UZB",
+"continent": "osiyo",
+"name": {
+"uz": "O‘zbekiston",
+"ru": "Узбекистан",
+"en": "Uzbekistan"
+},
+"capital": {
+"uz": "Toshkent",
+"ru": "Ташкент",
+"en": "Tashkent"
+}
+},
+{
+"a2": "va",
+"a3": "VAT",
+"continent": "yevropa",
+"name": {
+"uz": "Vatikan",
+"ru": "Ватикан",
+"en": "Vatican City"
+},
+"capital": {
+"uz": "Vatikan",
+"ru": "Ватикан",
+"en": "Vatican City"
+}
+},
+{
+"a2": "vc",
+"a3": "VCT",
+"continent": "shimoliy-amerika",
+"name": {
+"uz": "Sent-Vinsent va Grenadin",
+"ru": "Сент-Винсент и Гренадины",
+"en": "St. Vincent & Grenadines"
+},
+"capital": {
+"uz": "Kingstaun",
+"ru": "Кингстаун",
+"en": "Kingstown"
+}
+},
+{
+"a2": "ve",
+"a3": "VEN",
+"continent": "janubiy-amerika",
+"name": {
+"uz": "Venesuela",
+"ru": "Венесуэла",
+"en": "Venezuela"
+},
+"capital": {
+"uz": "Karakas",
+"ru": "Каракас",
+"en": "Caracas"
+}
+},
+{
+"a2": "vn",
+"a3": "VNM",
+"continent": "osiyo",
+"name": {
+"uz": "Vyetnam",
+"ru": "Вьетнам",
+"en": "Vietnam"
+},
+"capital": {
+"uz": "Xanoy",
+"ru": "Ханой",
+"en": "Hanoi"
+}
+},
+{
+"a2": "vu",
+"a3": "VUT",
+"continent": "okeaniya",
+"name": {
+"uz": "Vanuatu",
+"ru": "Вануату",
+"en": "Vanuatu"
+},
+"capital": {
+"uz": "Port-Vila",
+"ru": "Порт-Вила",
+"en": "Port Vila"
+}
+},
+{
+"a2": "ws",
+"a3": "WSM",
+"continent": "okeaniya",
+"name": {
+"uz": "Samoa",
+"ru": "Самоа",
+"en": "Samoa"
+},
+"capital": {
+"uz": "Apia",
+"ru": "Апиа",
+"en": "Apia"
+}
+},
+{
+"a2": "ye",
+"a3": "YEM",
+"continent": "osiyo",
+"name": {
+"uz": "Yaman",
+"ru": "Йемен",
+"en": "Yemen"
+},
+"capital": {
+"uz": "San’o",
+"ru": "Сана",
+"en": "Sanaa"
+}
+},
+{
+"a2": "za",
+"a3": "ZAF",
+"continent": "afrika",
+"name": {
+"uz": "Janubiy Afrika Respublikasi",
+"ru": "Южно-Африканская Республика",
+"en": "South Africa"
+},
+"capital": {
+"uz": "Pretoriya",
+"ru": "Претория",
+"en": "Pretoria"
+}
+},
+{
+"a2": "zm",
+"a3": "ZMB",
+"continent": "afrika",
+"name": {
+"uz": "Zambiya",
+"ru": "Замбия",
+"en": "Zambia"
+},
+"capital": {
+"uz": "Lusaka",
+"ru": "Лусака",
+"en": "Lusaka"
+}
+},
+{
+"a2": "zw",
+"a3": "ZWE",
+"continent": "afrika",
+"name": {
+"uz": "Zimbabve",
+"ru": "Зимбабве",
+"en": "Zimbabwe"
+},
+"capital": {
+"uz": "Xarare",
+"ru": "Хараре",
+"en": "Harare"
+}
+}
+]

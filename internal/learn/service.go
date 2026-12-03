@@ -21,10 +21,10 @@ var (
 )
 
 type Service struct {
-	pool        *pgxpool.Pool
-	q           *store.Queries
-	mu          sync.Mutex
-	definitions []definition
+	pool         *pgxpool.Pool
+	q            *store.Queries
+	mu           sync.Mutex
+	local, world []definition
 }
 
 func New(pool *pgxpool.Pool) *Service {
@@ -34,28 +34,45 @@ func New(pool *pgxpool.Pool) *Service {
 func (s *Service) quizzes(ctx context.Context) ([]definition, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.definitions == nil {
-		rows, err := s.q.LearnPlaces(ctx)
-		if err != nil {
-			return nil, err
-		}
-		defs := catalogue(rows)
-		if len(rows) == 0 {
-			return defs, nil // the places aren't imported yet: ask again next time
-		}
-		// KADASTR: decision 0023. Restart after an import to rebuild the catalogue.
-		mahallas, err := s.q.LearnMahallas(ctx)
-		if err != nil {
-			return nil, err
-		}
-		// KADASTR: decision 0031. Keep each mavze quiz next to its mahallas.
-		mavzes, err := s.q.LearnMavzes(ctx)
-		if err != nil {
-			return nil, err
-		}
-		s.definitions = append(defs, mahallaQuizzes(mahallas, mavzes)...)
+	local, err := s.localQuizzes(ctx)
+	if err != nil {
+		return nil, err
 	}
-	return s.definitions, nil
+	if s.world == nil {
+		countries, err := s.q.WorldCountries(ctx)
+		if err != nil {
+			return nil, err
+		}
+		s.world = worldQuizzes(countries)
+	}
+	return slices.Concat(local, s.world), nil
+}
+
+// Called with the catalogue lock held. Each dataset may be imported first.
+func (s *Service) localQuizzes(ctx context.Context) ([]definition, error) {
+	if s.local != nil {
+		return s.local, nil
+	}
+	rows, err := s.q.LearnPlaces(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defs := catalogue(rows)
+	if len(rows) == 0 {
+		return defs, nil // retry until the place tree is imported
+	}
+	// KADASTR: decision 0023. Restart after an import to rebuild the catalogue.
+	mahallas, err := s.q.LearnMahallas(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// KADASTR: decision 0031. Keep each mavze quiz next to its mahallas.
+	mavzes, err := s.q.LearnMavzes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	s.local = append(defs, mahallaQuizzes(mahallas, mavzes)...)
+	return s.local, nil
 }
 
 func (s *Service) find(ctx context.Context, id string) (definition, error) {

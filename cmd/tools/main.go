@@ -2,6 +2,7 @@
 //
 //	shafaq-tools migrate                      schema up to date (goose + River)
 //	shafaq-tools places -pbf uzbekistan.osm.pbf   places from an OSM extract
+//	shafaq-tools world                        countries and plain land for learning
 //	shafaq-tools border -mahallas <path>       KADASTR: redraw the two districts' border and re-tag panoramas
 //	shafaq-tools mahallas [-mahallas <path>]   KADASTR: import district mahallas (decision 0023)
 //	shafaq-tools mavzes                       KADASTR: group mahallas into data/mavzes/mavzes.tsv's mavzes (decision 0031)
@@ -43,7 +44,7 @@ import (
 func main() {
 	if len(os.Args) < 2 {
 		// KADASTR: border is the optional mahalla redraw (decision 0023).
-		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|border|mahallas|mavzes|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|world|border|mahallas|mavzes|v0|demo|maps|tag|stats|google|setup|reports|ban|unban> [flags]")
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]
@@ -93,6 +94,8 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) err
 			return errors.New("-pbf is required")
 		}
 		return places.Import(ctx, pool, pbf)
+	case "world":
+		return places.ImportWorld(ctx, pool)
 	case "border": // KADASTR: apply decision 0023 and refresh panorama memberships.
 		if err := places.RedrawBorder(ctx, pool, mahallas); err != nil {
 			return err
@@ -113,7 +116,7 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) err
 	case "stats":
 		return stats(ctx, q)
 	case "setup":
-		for _, step := range []string{"migrate", "places", "border", "mahallas", "mavzes", "v0", "demo", "maps", "stats"} {
+		for _, step := range []string{"migrate", "places", "world", "border", "mahallas", "mavzes", "v0", "demo", "maps", "stats"} {
 			// KADASTR: apply decision 0023 after the OSM import when the file is present.
 			if step == "border" || step == "mahallas" || step == "mavzes" {
 				if info, err := os.Stat(mahallas); err != nil || !info.Mode().IsRegular() {

@@ -16,3 +16,6 @@ var V0 embed.FS
 //
 //go:embed mavzes/mavzes.tsv
 var Mavzes string
+
+//go:embed world/*.topojson world/countries.json
+var World embed.FS

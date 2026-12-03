@@ -50,6 +50,7 @@ type Server struct {
 
 	livePages pageCount
 	mapCache  mapCache
+	world     worldCache
 	faces     faceCache
 	mahallas  sync.Map // KADASTR: decision 0023. District slug and face kind to *mahallaDrawing.
 
@@ -70,6 +71,8 @@ type Deps struct {
 	Places  *places.Cache
 	Demo    provider.Demo
 	Rooms   *room.Hub
+	// WarmWorld draws the world's maps in the background at start (the first takes seconds).
+	WarmWorld bool
 }
 
 // New builds the API's handler: the generated routes, wrapped in the middleware.
@@ -86,6 +89,9 @@ func New(d Deps) http.Handler {
 	}
 	origins := Origins(d.Config.WebOrigins)
 	s.origins = origins
+	if d.WarmWorld {
+		go s.warmWorld()
+	}
 	if s.rooms != nil {
 		s.rooms.Encode = s.encodeRoom
 	}

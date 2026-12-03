@@ -297,3 +297,16 @@ type User struct {
 	BanReason  string
 	Prefs      json.RawMessage
 }
+
+type WorldFeature struct {
+	ID        string
+	Kind      string
+	Continent string
+	NameUz    string
+	NameRu    string
+	NameEn    string
+	CapitalUz string
+	CapitalRu string
+	CapitalEn string
+	Geom      interface{}
+}

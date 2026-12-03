@@ -209,18 +209,22 @@ func (e PlaceCardKind) Valid() bool {
 
 // Defines values for PlaceFaceKind.
 const (
-	PlaceFaceKindCity     PlaceFaceKind = "city"
-	PlaceFaceKindCountry  PlaceFaceKind = "country"
-	PlaceFaceKindDistrict PlaceFaceKind = "district"
-	PlaceFaceKindMahalla  PlaceFaceKind = "mahalla"
-	PlaceFaceKindMavze    PlaceFaceKind = "mavze"
-	PlaceFaceKindRegion   PlaceFaceKind = "region"
+	PlaceFaceKindCity      PlaceFaceKind = "city"
+	PlaceFaceKindContinent PlaceFaceKind = "continent"
+	PlaceFaceKindCountry   PlaceFaceKind = "country"
+	PlaceFaceKindDistrict  PlaceFaceKind = "district"
+	PlaceFaceKindMahalla   PlaceFaceKind = "mahalla"
+	PlaceFaceKindMavze     PlaceFaceKind = "mavze"
+	PlaceFaceKindRegion    PlaceFaceKind = "region"
+	PlaceFaceKindWorld     PlaceFaceKind = "world"
 )
 
 // Valid indicates whether the value is a known member of the PlaceFaceKind enum.
 func (e PlaceFaceKind) Valid() bool {
 	switch e {
 	case PlaceFaceKindCity:
+		return true
+	case PlaceFaceKindContinent:
 		return true
 	case PlaceFaceKindCountry:
 		return true
@@ -232,6 +236,8 @@ func (e PlaceFaceKind) Valid() bool {
 		return true
 	case PlaceFaceKindRegion:
 		return true
+	case PlaceFaceKindWorld:
+		return true
 	default:
 		return false
 	}
@@ -239,10 +245,12 @@ func (e PlaceFaceKind) Valid() bool {
 
 // Defines values for PlaceRefKind.
 const (
-	PlaceRefKindCity     PlaceRefKind = "city"
-	PlaceRefKindCountry  PlaceRefKind = "country"
-	PlaceRefKindDistrict PlaceRefKind = "district"
-	PlaceRefKindRegion   PlaceRefKind = "region"
+	PlaceRefKindCity      PlaceRefKind = "city"
+	PlaceRefKindContinent PlaceRefKind = "continent"
+	PlaceRefKindCountry   PlaceRefKind = "country"
+	PlaceRefKindDistrict  PlaceRefKind = "district"
+	PlaceRefKindRegion    PlaceRefKind = "region"
+	PlaceRefKindWorld     PlaceRefKind = "world"
 )
 
 // Valid indicates whether the value is a known member of the PlaceRefKind enum.
@@ -250,11 +258,15 @@ func (e PlaceRefKind) Valid() bool {
 	switch e {
 	case PlaceRefKindCity:
 		return true
+	case PlaceRefKindContinent:
+		return true
 	case PlaceRefKindCountry:
 		return true
 	case PlaceRefKindDistrict:
 		return true
 	case PlaceRefKindRegion:
+		return true
+	case PlaceRefKindWorld:
 		return true
 	default:
 		return false
@@ -327,7 +339,10 @@ func (e QuizCardSteps) Valid() bool {
 // Defines values for QuizCardTopic.
 const (
 	AllDistricts QuizCardTopic = "all-districts"
+	Capitals     QuizCardTopic = "capitals"
+	Countries    QuizCardTopic = "countries"
 	Districts    QuizCardTopic = "districts"
+	Flags        QuizCardTopic = "flags"
 	Mahallas     QuizCardTopic = "mahallas"
 	Mavzes       QuizCardTopic = "mavzes"
 	Regions      QuizCardTopic = "regions"
@@ -338,7 +353,13 @@ func (e QuizCardTopic) Valid() bool {
 	switch e {
 	case AllDistricts:
 		return true
+	case Capitals:
+		return true
+	case Countries:
+		return true
 	case Districts:
+		return true
+	case Flags:
 		return true
 	case Mahallas:
 		return true
@@ -1056,7 +1077,7 @@ type PlaceFace struct {
 	Frame  PlaceRef `json:"frame"`
 	Height float64  `json:"height"`
 
-	// Kind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing.
+	// Kind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing. The world (P1111 3.4): `country` for `country-<a2>` in its continent, `continent` in the world, `world` for `dunyo` (whole).
 	Kind PlaceFaceKind `json:"kind"`
 
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
@@ -1071,7 +1092,7 @@ type PlaceFace struct {
 	Width float64 `json:"width"`
 }
 
-// PlaceFaceKind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing.
+// PlaceFaceKind `mahalla`: KADASTR (decision 0023), a mahalla in its district. `mavze`: KADASTR (decision 0031), a mavze in its district's mavze drawing. The world (P1111 3.4): `country` for `country-<a2>` in its continent, `continent` in the world, `world` for `dunyo` (whole).
 type PlaceFaceKind string
 
 // PlaceInfo "You were here": what the round teaches.
@@ -1097,13 +1118,21 @@ type PlaceInfo struct {
 
 // PlaceMap defines model for PlaceMap.
 type PlaceMap struct {
-	Height float64 `json:"height"`
+	// Ground The world's drawings only (P1111 3.4): land drawn plain under the shapes, never a place to tap or ask: on the world, land in no continent's quiz (Greenland, Western Sahara, the dependencies); on a continent, every other piece of land in its frame (the neighbouring continents, territories no country's), clipped to the frame.
+	Ground *[]PlaceMapGround `json:"ground,omitempty"`
+	Height float64           `json:"height"`
 
 	// Marks The places asked for with `mark`, as points.
 	Marks  []PlaceMapPoint `json:"marks"`
 	Shapes []PlaceMapShape `json:"shapes"`
 	Slug   string          `json:"slug"`
 	Width  float64         `json:"width"`
+}
+
+// PlaceMapGround defines model for PlaceMapGround.
+type PlaceMapGround struct {
+	// D The SVG path
+	D string `json:"d"`
 }
 
 // PlaceMapPoint A point well inside a place (the centre of its largest inscribed circle).
@@ -1122,11 +1151,15 @@ type PlaceMapShape struct {
 
 	// Label A point well inside a place (the centre of its largest inscribed circle).
 	Label PlaceMapPoint `json:"label"`
-	Slug  string        `json:"slug"`
+
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name *Text  `json:"name,omitempty"`
+	Slug string `json:"slug"`
 }
 
 // PlaceRef A place, by name. On a map, the map's one place (or its parent).
 type PlaceRef struct {
+	// Kind `continent` and `world`: only as the frame of a world face (P1111 3.4).
 	Kind PlaceRefKind `json:"kind"`
 
 	// Map The place's own map: `place-<slug>`.
@@ -1141,7 +1174,7 @@ type PlaceRef struct {
 	Slug string `json:"slug"`
 }
 
-// PlaceRefKind defines model for PlaceRef.Kind.
+// PlaceRefKind `continent` and `world`: only as the frame of a world face (P1111 3.4).
 type PlaceRefKind string
 
 // PlaceShape defines model for PlaceShape.
@@ -1263,7 +1296,7 @@ type QuizBest struct {
 
 // QuizCard defines model for QuizCard.
 type QuizCard struct {
-	// Area The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas); also the quiz's face.
+	// Area The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas, `dunyo` or a continent for the world); also the quiz's face.
 	Area string `json:"area"`
 
 	// Bests The player's best Sinov at each level size played.
@@ -1272,7 +1305,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent).
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1284,14 +1317,14 @@ type QuizCard struct {
 	// Levels The ladder, easy first. Each level is the first N places of `items`; the last is all of them (5, 10, 20, 50, 100 where smaller than `count`, then `count`).
 	Levels []int `json:"levels"`
 
-	// Steps 2 for all-districts (the part first, then the district inside it).
+	// Steps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 	Steps QuizCardSteps `json:"steps"`
 
 	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village.
 	Topic QuizCardTopic `json:"topic"`
 }
 
-// QuizCardSteps 2 for all-districts (the part first, then the district inside it).
+// QuizCardSteps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 type QuizCardSteps int
 
 // QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village.
@@ -1299,6 +1332,14 @@ type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.
 type QuizItem struct {
+	// Capital A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Capital *Text `json:"capital,omitempty"`
+
+	// Flag The world's items. The country's ISO 3166-1 alpha-2 code, lower case; the game draws `/flags/<flag>.svg`.
+	//
+	// Example: fr
+	Flag *string `json:"flag,omitempty"`
+
 	// Hint A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Hint *Text `json:"hint,omitempty"`
 
@@ -1309,13 +1350,16 @@ type QuizItem struct {
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Name Text `json:"name"`
 
-	// Part Two steps only. The part of the country it lies in (its shape on the country's drawing); the item is drawn in `/v1/places/{part}/map`.
+	// Part Two steps only. The part of the country it lies in (its shape on the country's drawing), or for `dunyo` its continent; the item is drawn in `/v1/places/{part}/map`.
 	Part *string `json:"part,omitempty"`
+
+	// Place The shape that stands for it on the drawing, where that is not `id`: a flag (`flag-fr`) and a capital (`capital-fr`) are asked on the country's shape (`country-fr`). A country's id is its shape (`country-fr`), so it has none.
+	Place *string `json:"place,omitempty"`
 }
 
 // QuizList defines model for QuizList.
 type QuizList struct {
-	// Quizzes `uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map.
+	// Quizzes `uz-regions`, `uz-districts`, then each part's quiz in the order of the country's map; KADASTR: the mahalla and mavze quizzes; then the world's: `dunyo`'s three, then each continent's three (countries, flags, capitals).
 	Quizzes []QuizCard `json:"quizzes"`
 }
 

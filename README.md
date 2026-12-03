@@ -16,7 +16,7 @@ owner's laptop those are the machine's shared `postgres` and `redis` containers 
 ```bash
 cp .envrc.example .envrc && direnv allow    # PGPASSWORD: the Postgres password
 make up        # the database shafaq_lcl with PostGIS, in the `postgres` container
-make setup     # downloads the OSM extract, then places, the panorama library and the maps
+make setup     # downloads the OSM extract, then places, the world atlas, the panorama library and the maps
 make run       # the API on :8131
 make smoke     # plays a whole demo game against it
 ```
@@ -40,7 +40,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `cmd/api` | the HTTP API |
 | `cmd/worker` | background jobs (River, in Postgres): Yandex usage warning, cleanup; the players' Telegram bot |
 | `cmd/roomsim` | plays a live room with many players against a running API (`go run ./cmd/roomsim`); redeploy meanwhile and the room should just finish |
-| `cmd/tools` | `migrate`, `places`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `ban`, `unban` (moderation) |
+| `cmd/tools` | `migrate`, `places`, `world`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `ban`, `unban` (moderation) |
 | `internal/game` | solo games: round picking, the clock, hints, scoring; challenges (`challenge.go`): fixed panoramas, one try each, a leaderboard |
 | `internal/card` | draws a challenge's picture for link previews (`card.png`), in the game's fonts |
 | `internal/room` | live rooms: the room in memory, saved to Valkey after every change; each player's rounds saved as their own game |
@@ -189,6 +189,29 @@ KADASTR: Decision 0023 adds a one-step quiz for each imported district, Qibray�
 KADASTR: Decision 0031 groups whole mahallas into mavzes: any name people use between tuman and mahalla (a kvartal, a massiv, a daha, an old part of the city, in Qibray a shaharcha or village such as Salar). The list is `data/mavzes/mavzes.tsv`, in git because it holds names only, no borders: `#` comments, then the tab-separated header `district mahalla mavze_uz mavze_ru kind source`, one row per mahalla (`mahalla` is its `name_uz`, an empty `mavze_ru` is the Uzbek name, `kind` is kvartal, mavze, massiv, daha, area, shaharcha or qishloq, `source` is a note). `shafaq-tools mavzes` replaces every mavze with the file’s in one transaction, run after importing mahallas (`setup` does both together). Each district groups its own mahallas by mavze name. The key is the name slug (`salar`) unless the name slug occurs in several districts, in which case each key adds the district slug with its trailing `-tumani` removed (`chorsu-olmazor`, `chorsu-shayhontohur`). A row whose mahalla isn’t found in its district is logged and skipped. The district’s `/mavzes` drawing and each `mavze-<key>` face use its mahalla frame. Districts with at least three mavzes also get a quiz. Restart the API to refresh drawings and quizzes.
 KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`; remove `data/mavzes/`.
 KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
+
+### World atlas
+
+`shafaq-tools world` replaces the countries and plain land from `data/world/` in one
+transaction. `setup` runs it just after `places`. Restart the API after replacing an existing atlas to refresh
+the in-memory drawings and quiz catalogue. The atlas is for learning only.
+
+At `GET /v1/places/{slug}/map`, `dunyo` draws the six continents. Each continent
+(`osiyo`, `yevropa`, `afrika`, `shimoliy-amerika`, `janubiy-amerika`, `okeaniya`)
+draws its countries, with neighbouring land as plain ground. The shapes have names in
+Uzbek, Russian and English, and even the smallest countries have a label point.
+At `/v1/places/{slug}/face`, `country-uz` and the other `country-<a2>` slugs show
+the country in its continent, a continent shows its place in the world, and `dunyo`
+shows the whole world. Drawings cache for a day. On `dunyo` a continent is its countries'
+pieces inside its frame (and each country's largest piece, so Russia's mainland is Europe's);
+far pieces such as French Guiana are plain ground. The API draws all seven at start
+(`WarmWorld`), so no player waits the seconds the first drawing takes.
+
+Importing the atlas adds 21 quizzes after the Uzbekistan quizzes. Each continent has
+`countries-<area>`, `flags-<area>` and `capitals-<area>`, ordered by country area.
+The three `dunyo` quizzes take continents in turn and ask in two steps, continent then
+country. Country and flag quizzes cover 195 countries. Capital quizzes cover 193,
+omitting Israel and Palestine. An answer counts across quizzes asking the same item ID.
 
 ## Streets I miss
 
