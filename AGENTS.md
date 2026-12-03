@@ -54,6 +54,8 @@ to keep playing, real numbers only.
   filled in (place-in-parent), never a sign or a banner.
 - **One map, one behaviour.** A tap on a map zooms in, in place; a map never leads to
   another page with another map.
+- **Every map of borders zooms** (pinch, drag, wheel), names show only where they fit (never
+  in a quiz), and a page with a map never scrolls up and down: the map takes the room left.
 
 ## How to finish a task
 
