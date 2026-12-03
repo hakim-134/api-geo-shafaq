@@ -146,6 +146,7 @@ type Mavze struct {
 	NameUz     string
 	NameRu     string
 	NameEn     string
+	Kind       string
 }
 
 type MavzeGroup struct {

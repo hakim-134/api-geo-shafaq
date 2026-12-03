@@ -1,0 +1,403 @@
+# KADASTR: decision 0031. What people call the place of each mahalla, between tuman and mahalla:
+# a kvartal or mavze, a massiv, a daha, an old part of the city, a shaharcha or a village.
+# One row per mahalla that has one; mahallas whose own name is the place, or with none, are left out.
+# Researched 2026-12-02/03 from OpenStreetMap house addresses (© OpenStreetMap contributors), mahalla
+# committees' addresses, district pages and listings; the owner corrects it by hand. source: the evidence.
+district	mahalla	mavze_uz	mavze_ru	kind	source
+bektemir-tumani	Husayn Boyqaro	Bektemir	Бектемир	area	dict: grew from Bektemir qo‘rg‘on; district centre
+bektemir-tumani	Gulbog‘	Bo‘zauchi	Бузаучи	qishloq	OSM village + hamlet Bo‘zauchi
+bektemir-tumani	Nurliyo‘l	Mehnatobod	Мехнатабад	qishloq	OSM village + hamlet Mehnatobod; road name
+bektemir-tumani	Musaffo	Oltintopgan	Олтинтопган	mavze	tiny (0.03 km²); only street is Oltintopgan ko‘chasi
+bektemir-tumani	Sohil	Qipchoq	Кипчак	qishloq	OSM village Qipchoq, hamlet Hoja 1
+bektemir-tumani	Nurafshon	Qo‘yliq	Куйлюк	area	dict: "also called Qo‘yliqota mahallasi"; Qo‘yliq bazaar; metro Qo‘yliq
+bektemir-tumani	Abay	Suvsoz	Водник	mavze	dict (Suvsoz in Abay); OSM "Водник" shop
+bektemir-tumani	Chashma	Suvsoz	Водник	mavze	dict: split from Abay, borders Suvsoz-1
+bektemir-tumani	Mirishkor	Suvsoz	Водник	mavze	dict (Suvsoz in Mirishkor); addr "Bektemir (Suvchi)" ×11
+bektemir-tumani	Zilola	Suvsoz	Водник	mavze	addr "Bektemir (Suvchi)" ×29; dict
+bektemir-tumani	Iqbol	Suvsoz-1	Водник-1	mavze	dict; OSM "Suvsoz-1 (Vodnik)"; addr "Suvsoz-1"
+bektemir-tumani	Rohat	Suvsoz-2	Водник-2	mavze	OSM "Suvsoz-2 (Vodnik)"; "Suvsoz 2-dahasi"; dict
+chilonzor-tumani	Katta Chilonzor-1	Chilonzor-1	Чиланзар-1	kvartal	addr ×79; top.uz committee Chilanzar-1
+chilonzor-tumani	Ko‘tarma	Chilonzor-10	Чиланзар-10	kvartal	addr ×66; top.uz committee Chilanzar-10
+chilonzor-tumani	Fidokor	Chilonzor-16	Чиланзар-16	kvartal	addr ×29
+chilonzor-tumani	Zarqo‘rg‘on	Chilonzor-16	Чиланзар-16	kvartal	addr ×27; top.uz committee Chilanzar-16
+chilonzor-tumani	Botirma	Chilonzor-17	Чиланзар-17	kvartal	addr ×44; top.uz committee Chilanzar-17
+chilonzor-tumani	Mehrjon	Chilonzor-18	Чиланзар-18	kvartal	addr ×30; top.uz committee Chilanzar-18
+chilonzor-tumani	Kichik Xirmontepa	Chilonzor-19	Чиланзар-19	kvartal	addr ×43
+chilonzor-tumani	Shuhrat	Chilonzor-19	Чиланзар-19	kvartal	addr ×36
+chilonzor-tumani	Xirmontepa	Chilonzor-19	Чиланзар-19	kvartal	addr ×37; top.uz committee Chilanzar-19
+chilonzor-tumani	Katta Chilonzor-2	Chilonzor-2	Чиланзар-2	kvartal	addr ×102
+chilonzor-tumani	Katta Xirmontepa	Chilonzor-20	Чиланзар-20	kvartal	addr ×48; top.uz committee Chilanzar-20
+chilonzor-tumani	Yakkatut	Chilonzor-20	Чиланзар-20	kvartal	addr ×57; top.uz committee Chilanzar-20
+chilonzor-tumani	Bo‘rijar	Chilonzor-20A	Чиланзар-20А	kvartal	addr ×23; top.uz committee Chilanzar-20A
+chilonzor-tumani	Katta Chilonzor-3	Chilonzor-3	Чиланзар-3	kvartal	addr ×97; top.uz committee Chilanzar-3
+chilonzor-tumani	Beshchinor	Chilonzor-5	Чиланзар-5	kvartal	addr ×47
+chilonzor-tumani	Ko‘rkam	Chilonzor-5	Чиланзар-5	kvartal	addr ×30; OSM Chilonzor-5
+chilonzor-tumani	Dilobod	Chilonzor-6	Чиланзар-6	kvartal	addr ×38; top.uz committee Chilanzar-6
+chilonzor-tumani	Xalqlar Do‘stligi	Chilonzor-6	Чиланзар-6	kvartal	addr ×25; top.uz committee Chilanzar-6
+chilonzor-tumani	Bog‘zor	Chilonzor-7	Чиланзар-7	kvartal	addr ×42; top.uz committee Chilanzar-7
+chilonzor-tumani	Chilonzor-Oqtepa	Chilonzor-7	Чиланзар-7	kvartal	addr ×35; top.uz committee "м-в Чиланзар-7"
+chilonzor-tumani	Diyor	Chilonzor-8	Чиланзар-8	kvartal	addr ×59
+chilonzor-tumani	Nafosat	Chilonzor-8	Чиланзар-8	kvartal	addr ×44; top.uz committee Chilanzar-8
+chilonzor-tumani	Cho‘ponota	Chilonzor-9	Чиланзар-9	kvartal	addr ×26 "Chilonzor 9 kvartal" (+×11 "G9"); top.uz committee Chilanzar-9
+chilonzor-tumani	Qatortol	Chilonzor-9	Чиланзар-9	kvartal	addr ×61; goldenpages committee Chilonzor-9 mavzesi
+chilonzor-tumani	Katta Navbahor	Chilonzor-C	Чиланзар-Ц	kvartal	addr ×55 "Chilonzor C mavzesi"; olx "Ц квартал"
+chilonzor-tumani	Navbahor	Chilonzor-C	Чиланзар-Ц	kvartal	addr ×35; top.uz committee "м-в Чиланзар-Ц"
+chilonzor-tumani	Do‘mbirobod	Do‘mbirobod	Домбрабад	area	olx ×30; top.uz committee "4-й Домбрабад пр."; OSM
+chilonzor-tumani	Katta Do‘mbirobod	Do‘mbirobod	Домбрабад	area	olx ×30 "Домбрабад"; top.uz committee "Катта Домбрабад"
+chilonzor-tumani	Bahoriston	Guliston	Гулистан	massiv	addr ×32 "Guliston mavzesi"; wiki uz/ru (Guliston massivi)
+chilonzor-tumani	Guliston	Guliston	Гулистан	massiv	addr ×53 "Guliston mavzesi"; wiki; olx "Алгоритм Гулистон"
+chilonzor-tumani	Beshqo‘rg‘on	Ippodrom	Ипподром	area	OSM locality Ippodrom; olx "Чиланзар Ипподром"; wiki (Tashkent hippodrome)
+chilonzor-tumani	Katta Olmazor	Olmazor	Алмазар	daha	addr ×28 "Olmazor daxasi"; top.uz committee "м-в Алмазар"; name clashes with Olmazor tumani/metro
+chilonzor-tumani	Sharaf	Qizil Sharq	Кизил Шарк	massiv	top.uz committee "м-в Кизил Шарк, 28А"; olx
+chilonzor-tumani	Sharq	Qizil Sharq	Кизил Шарк	massiv	olx ×20 "Алгоритм Кизил Шарк"; OSM "Sharq"
+chilonzor-tumani	Sharq Tongi	Qizil Sharq	Кизил Шарк	massiv	olx "Кизил Шарк"; between Sharq and Sharaf
+chilonzor-tumani	Katta Qozirabot	Qozirobod	Козиробод	area	olx "Козиробод"; top.uz committee "ул. Катта Козиробод"
+chilonzor-tumani	Qozirabot	Qozirobod	Козиробод	area	olx ×10+ "Козиробод" (Bunyodkor stadium, Cho‘ponota st.); OSM Katta Qozirobod
+mirobod-tumani	Yangizamon	Bolgarka	Болгарка	area	osm place "Yangizamon (Bolgarka)"; unconfirmed on web
+mirobod-tumani	Afrosiyob	C-7	Ц-7	kvartal	osm area "Markaz-7" 67%; olx
+mirobod-tumani	Sharof Rashidov	C-7	Ц-7	kvartal	osm area "Markaz-7" 27% + place point; olx "Ц-7 (ЦУМ, 110-школа)"
+mirobod-tumani	Abdulla Avloniy	Gospital	Госпитальный	daha	official: Gospital daha is in this mahalla; osm area 80%; addr ×2; Mirobod (ex-Gospitalniy) bazaar
+mirobod-tumani	Lolazor	Gospital	Госпитальный	daha	osm area "Gospitalniy" 94%
+mirobod-tumani	Yangi Mirobod	Mirobod	Мирабад	area	official: split from Mirobod mahalla; knowledge
+mirobod-tumani	Chinor	Qo‘yliq-1	Куйлюк-1	daha	addr ×47; osm area 85%; official
+mirobod-tumani	Parvona	Qo‘yliq-1	Куйлюк-1	daha	addr ×1; osm area 38%; official: Qo‘yliq dahas are in Parvona
+mirobod-tumani	Ziyonur	Qo‘yliq-2	Куйлюк-2	daha	addr ×29; osm area 100%; official
+mirobod-tumani	Yuksalish	Qo‘yliq-3	Куйлюк-3	daha	addr ×20; osm area 98%; official
+mirobod-tumani	Tolariq	Qo‘yliq-4	Куйлюк-4	daha	addr ×38; osm area 100%; official
+mirobod-tumani	Yangi Qo‘yliq	Qo‘yliq-4	Куйлюк-4	daha	addr ×47; osm area 89%; official: "Qo‘yliq-4 dahasi o‘rni"
+mirobod-tumani	Istiqlolobod	Sariko‘l	Сарыкулька	area	osm place "Sarikulka" + Sariko‘l square inside; official: between Eski Sariko‘l and Sariko‘l streets
+mirobod-tumani	Banokatiy	Tezikovka	Тезиковка	area	osm area "Tezikovka" 44%
+mirobod-tumani	Baynalmilal	Tezikovka	Тезиковка	area	osm place point "Tezikovka" inside; polygon itself lies just south
+mirobod-tumani	Birodarlik	Tezikovka	Тезиковка	area	osm area 97%
+mirobod-tumani	Navro‘z	Tezikovka	Тезиковка	area	osm area 98%
+mirobod-tumani	Temiryo‘lchilar	Tezikovka	Тезиковка	area	osm area "Tezikovka" 97%; olx "старая Тезиковка"
+mirobod-tumani	Zaminobod	Tezikovka	Тезиковка	area	osm area 93%
+mirobod-tumani	Salor	Vokzal	Вокзал	area	osm "Privokzalnaya maydoni" inside; metro Toshkent 0.5km; knowledge
+mirzo-ulugbek-tumani	Ahmad Yugnakiy	Ahmad Yugnakiy	Ахмад Югнаки	daha	addr ×29; OSM 'Ahmad Yugnakiy (Solnechniy)'; committee
+mirzo-ulugbek-tumani	Al-Forobiy	Ahmad Yugnakiy	Ахмад Югнаки	daha	addr ×29; committee 'м-в Ахмада Югнаки, 33А'
+mirzo-ulugbek-tumani	Beshkapa	Ahmad Yugnakiy	Ахмад Югнаки	daha	no addresses inside; committee 'ул. Калтатой, м-в Ахмад Югнаки, 10А'; wraps round the daha
+mirzo-ulugbek-tumani	Olimlar	Akademgorodok	Академгородок	massiv	committee 'ул. Муминова 5А'; directory 'м-в Академгородок, ул. Муминова'; wiki ru; olx
+mirzo-ulugbek-tumani	Nur	Buyuk Ipak yo‘li (C-1)	Буюк Ипак Йули (Ц-1)	kvartal	addr ×32 'Buyuk Ipak Yo‘li (C-1) daxasi'; committee 'м-в Буюк Ипак Йули'
+mirzo-ulugbek-tumani	Oqibat	Buyuk Ipak yo‘li (C-1)	Буюк Ипак Йули (Ц-1)	kvartal	addr ×25; OSM; committee 'м-в Буюк Ипак йули, 14'
+mirzo-ulugbek-tumani	Shahrisabz	Buyuk Ipak yo‘li (C-1)	Буюк Ипак Йули (Ц-1)	kvartal	addr ×19; committee 'м-в Буюк Ипак Йули, 3А'
+mirzo-ulugbek-tumani	Bo‘z	Buz-1	Буз-1	massiv	addr ×19 'Buz-1 daxasi'; OSM 'Buz-1 (Cherdantseva)'
+mirzo-ulugbek-tumani	Bahor	Buz-2	Буз-2	massiv	addr ×35 'Buz 2 daxasi'; OSM 'Buz-2 (Cherdantseva)'; also an Akademgorodok point inside
+mirzo-ulugbek-tumani	Chingeldi	Chingeldi	Чингельды	qishloq	OSM village Chingeldi + hamlets Aranchi, Tutamgali
+mirzo-ulugbek-tumani	Iqtidor	Chingeldi	Чингельды	qishloq	OSM hamlet 'Chingildi' inside
+mirzo-ulugbek-tumani	Asaka	Darxon	Дархан	area	olx 'Дархан улица Асака'; OSM 'Ellipse Garden Darhan TJM'
+mirzo-ulugbek-tumani	Darxon	Darxon	Дархан	area	olx ×50+ 'Дархан'; Pushkin metro; OSM 'sobiq Pushkin maydoni'
+mirzo-ulugbek-tumani	Hamid Olimjon	Darxon	Дархан	area	olx 'Дархан, метро Хамид Алимджан', 'Новомосковская Дархан' many; addr ×9 'Irrigator daxasi'
+mirzo-ulugbek-tumani	Lashkarbegi	Darxon	Дархан	area	olx 'ЖК Akay City Дархан'; OSM 'Hamid Olimjon maydoni', 'Irrigator dahasi'
+mirzo-ulugbek-tumani	Mirzakalon Ismoiliy	Darxon	Дархан	area	OSM 'Darkhan Avenue TJM'; olx 'Дархан Авеню'
+mirzo-ulugbek-tumani	Oqqo‘rg‘on	Darxon	Дархан	area	between Darxon and Hamid Olimjon; olx 'Дархан ... Кори Ниязий'; Oqqo‘rg‘on is also an old name
+mirzo-ulugbek-tumani	Oydin	Darxon	Дархан	area	OSM locality 'Дархан' inside; olx 'Дархан' area
+mirzo-ulugbek-tumani	Kamolot	Feruza-1	Феруза-1	massiv	addr ×31 'Feruza 1 daxasi'
+mirzo-ulugbek-tumani	Yangi Kamolot	Feruza-1	Феруза-1	massiv	addr ×33 'Feruza 1 daxasi'; OSM Feruza-1
+mirzo-ulugbek-tumani	Katta Yalang‘ochota	Feruza-2	Феруза-2	massiv	addr ×32 'Feruza 2 daxasi'; OSM Feruza-2
+mirzo-ulugbek-tumani	Shalola	Feruza-2	Феруза-2	massiv	addr ×20; OSM residential Feruza-2
+mirzo-ulugbek-tumani	Feruza	Feruza-3	Феруза-3	massiv	addr ×28; OSM Feruza-3; committee 'м-в Феруза'
+mirzo-ulugbek-tumani	Jasorat	Harbiylar shaharchasi	Военный городок	shaharcha	OSM residential 'Harbiylar shaharchasi' only
+mirzo-ulugbek-tumani	Ko‘hna Mevazor	Mevazor	Мевазор	area	olx 'Мевазор махалла, Карасу-6'; own name
+mirzo-ulugbek-tumani	Olmachi	Olmachi	Олмачи	area	own old name; shared with Yangi Olmachi
+mirzo-ulugbek-tumani	Yangi Olmachi	Olmachi	Олмачи	area	old name shared with Olmachi
+mirzo-ulugbek-tumani	Mustaqillik	Oloy (C-2)	Алай (Ц-2)	kvartal	addr ×20 'Oloy (C-2) daxasi'; committee 'м-в Олой'; OSM
+mirzo-ulugbek-tumani	Katta Oltintepa	Oltintepa	Олтинтепа	area	old name shared with Oltintepa; committee 'ул. Олтинтепа'
+mirzo-ulugbek-tumani	Oltintepa	Oltintepa	Олтинтепа	area	own old name; shared with Katta Oltintepa
+mirzo-ulugbek-tumani	Turon	Parkent	Паркентский	area	OSM 'Parkent dahasi'; addr ×3 'Parkent mavzesi'; committee ул. Паркентская
+mirzo-ulugbek-tumani	Chimyon	Qorasuv-1	Карасу-1	massiv	addr ×34; committee 'м-в Карасу-1, 36'
+mirzo-ulugbek-tumani	Sultoniya	Qorasuv-1	Карасу-1	massiv	addr ×42 'Карасу 1 массив'; OSM Qorasuv-1; committee 'м-в Карасу-1'
+mirzo-ulugbek-tumani	Alisher Navoiy	Qorasuv-2	Карасу-2	massiv	addr ×29; OSM Qorasuv-2
+mirzo-ulugbek-tumani	Shukur Burhonov	Qorasuv-2	Карасу-2	massiv	addr ×17 'Карасу 2 массив'
+mirzo-ulugbek-tumani	Katta Qorasuv	Qorasuv-3	Карасу-3	massiv	OSM Qorasuv-3; committee 'м-в Карасу-3, 17А'
+mirzo-ulugbek-tumani	Gulsanam	Qorasuv-4	Карасу-4	massiv	addr ×17 'Qorasuv 4 daxasi'; OSM Qorasuv-4
+mirzo-ulugbek-tumani	Avayxon	Qorasuv-5	Карасу-5	massiv	OSM Qorasuv-5 point inside; olx also 'Qorasuv-6 Avayxon ko‘chasi'
+mirzo-ulugbek-tumani	Minglola	Qorasuv-6	Карасу-6	massiv	committee 'м-в Карасу-6, 20'; next to OSM Qorasuv-6
+mirzo-ulugbek-tumani	Yangi Avayxon	Qorasuv-6	Карасу-6	massiv	OSM Qorasuv-6; committee 'м-в Карасу-6, 5'
+mirzo-ulugbek-tumani	Gulzorobod	Svobodniy	Свободный	area	OSM hamlet 'Svobodniy' inside only
+mirzo-ulugbek-tumani	Traktorsozlar	TTZ-1	ТТЗ-1	massiv	committee 'м-в ТТЗ-1, 46А'; next to OSM TTZ-1; wiki 'Traktorsozlar shaharchasi'
+mirzo-ulugbek-tumani	Yuzrabot	TTZ-1	ТТЗ-1	massiv	OSM TTZ-1; committee 'м-в ТТЗ-1, 7А'
+mirzo-ulugbek-tumani	Ahillik	TTZ-2	ТТЗ-2	massiv	committee 'м-в ТТЗ-2, 61'
+mirzo-ulugbek-tumani	Uyg‘onish	TTZ-2	ТТЗ-2	massiv	OSM TTZ-2 point and area inside
+mirzo-ulugbek-tumani	Azamat	TTZ-4	ТТЗ-4	massiv	addr ×50 'ТТЗ 4 массив'; OSM TTZ-4; committee 'м-в ТТЗ-4'
+mirzo-ulugbek-tumani	Alisherobod	To‘qaytepa	Тукайтепа	qishloq	OSM village 'To‘qaytepa' inside
+mirzo-ulugbek-tumani	Geologlar	Xumoyun	Хумаюн	daha	addr ×1 'Xumayun daxasi'; committee by the Neurosurgery centre (Xumoyun st, knowledge)
+mirzo-ulugbek-tumani	Humoyun	Xumoyun	Хумаюн	daha	addr ×105 'Xumayun daxasi'; OSM 'Xumayun (Yasniy)'; committee 'м-в Хумоюн'
+mirzo-ulugbek-tumani	Bog‘imaydon	Yalang‘och	Ялангач	daha	addr ×32 'Yalang‘och daxasi'
+mirzo-ulugbek-tumani	Habib Abdullayev	Yalang‘och	Ялангач	daha	addr ×21 'Yalang‘och daxasi'; committee 'м-в Ялангач, 30А'
+mirzo-ulugbek-tumani	Shahriobod	Yalang‘och	Ялангач	daha	addr ×43 'Yalang‘och daxasi'; OSM 'Yalang‘och (Visokovoltniy)'; committee 'м-в Ялангач, 122'
+olmazor-tumani	Chustiy	Beruniy-1	Беруни-1	kvartal	addr Беруни 1 микрорайон ×36; OSM Beruniy 1 dahasi; goldenpages м-в Беруни-Б1
+olmazor-tumani	Quyosh	Beruniy-3	Беруни-3	kvartal	OSM Beruniy 3 dahasi; goldenpages м-в Беруни-Б3
+olmazor-tumani	Shon-Shuhrat	Beshqo‘rg‘on-1	Бешкурган-1	kvartal	addr Beshqo‘rg‘on 1 ×21; goldenpages м-в Бешкурган-1
+olmazor-tumani	Chamanbog‘	Beshqo‘rg‘on-3	Бешкурган-3	kvartal	addr Beshqo‘rg‘on 3 ×12; goldenpages м-в Бешкурган-3
+olmazor-tumani	Yoshlik	Beshqo‘rg‘on-3	Бешкурган-3	kvartal	addr Beshqo‘rg‘on 3 ×8, 2 ×6; goldenpages м-в Бешкурган-3
+olmazor-tumani	Mustaqil Yurt	Beshqo‘rg‘on-4	Бешкурган-4	kvartal	addr Beshqo‘rg‘on 2 ×12, 4 ×11; goldenpages м-в Бешкурган-4 (spans -2 and -4)
+olmazor-tumani	Hofiz Ko‘hakiy	Chorsu	Чорсу	area	Eski Juva square inside; Chorsu metro 0.6km
+olmazor-tumani	Elparvar	Chuqursoy	Чукурсай	area	OSM Chuqursoy neighbourhood inside
+olmazor-tumani	Gulzor	Chuqursoy	Чукурсай	area	committee пр-д 2-й Чукурсай; next to Ibrohimota
+olmazor-tumani	Ibrohimota	Chuqursoy	Чукурсай	area	addr Чукурсай ×36; OSM residential Chuqursoy; committee ул. Чукурсай
+olmazor-tumani	Abu Bakr Shoshiy	Hazrati Imom	Хазрати Имам	area	named after the saint of Hazrati Imom; 0.4km W of the complex
+olmazor-tumani	Hastimom	Hazrati Imom	Хазрати Имам	area	Hazrati Imom complex inside (OSM/Nominatim); Hastimom = Hazrati Imom
+olmazor-tumani	Hazrati Imom	Hazrati Imom	Хазрати Имам	area	own name; Hazrati Imom complex 0.3km
+olmazor-tumani	Jiydali	Olimpiya	Олимпия	massiv	goldenpages м-в Олимпия, 4Б; OSM residential "Medgorodok" also inside
+olmazor-tumani	Olimpiya	Olimpiya	Олимпия	massiv	OSM Olimpiya dahasi; goldenpages м-в Олимпия; addr Chimbay massivi ×6
+olmazor-tumani	Oltinsoy	Qoraqamish-1/1	Каракамыш-1/1	kvartal	goldenpages м-в Каракамыш-1/1; addr 1/2 ×21, 1/1 ×10 (spans both)
+olmazor-tumani	Islomota	Qoraqamish-1/2	Каракамыш-1/2	kvartal	addr Qorakamish 1/2 ×11; goldenpages м-в Каракамыш-1/2
+olmazor-tumani	Qichqiriq	Qoraqamish-1/3	Каракамыш-1/3	kvartal	OSM Qorakamish 1/3; goldenpages м-в Каракамыш-1/3
+olmazor-tumani	Chuqursoy	Qoraqamish-1/4	Каракамыш-1/4	kvartal	addr Qoraqamish 1/4 ×25; goldenpages м-в Каракамыш-1/4 (not the Chuqursoy area)
+olmazor-tumani	Gulsaroy	Qoraqamish-1/4	Каракамыш-1/4	kvartal	addr Qoraqamish 1/4 ×33; goldenpages м-в Каракамыш-1/4
+olmazor-tumani	Bo‘stonobod	Qoraqamish-2/1	Каракамыш-2/1	kvartal	addr Qoraqamish 2/1 ×47; goldenpages м-в Каракамыш-2/1
+olmazor-tumani	Istiqbol	Qoraqamish-2/1	Каракамыш-2/1	kvartal	addr Qoraqamish 2/1 ×31; goldenpages м-в Каракамыш-2/1
+olmazor-tumani	Paxta	Qoraqamish-2/2	Каракамыш-2/2	kvartal	OSM quarter Qorakamish 2/2 inside
+olmazor-tumani	Umid	Qoraqamish-2/3	Каракамыш-2/3	kvartal	addr Кора-Камиш 2/3 ×47; goldenpages м-в Каракамыш-2/3
+olmazor-tumani	Yangi Toshkent	Qoraqamish-2/3	Каракамыш-2/3	kvartal	OSM residential Qoraqamish 2/3 dahasi inside
+olmazor-tumani	G‘alaba	Qoraqamish-2/4	Каракамыш-2/4	kvartal	addr Кора-Камыш 2/4 ×26
+olmazor-tumani	Tabassum	Qoraqamish-2/4	Каракамыш-2/4	kvartal	addr Кора-Камыш 2/4 ×30; goldenpages м-в Каракамыш-2/4
+olmazor-tumani	Tepaguzar	Qoraqamish-2/4	Каракамыш-2/4	kvartal	addr Кора-Камыш 2/4 ×41; goldenpages м-в Каракамыш-2/4
+olmazor-tumani	Shodiyona	Qoraqamish-2/5	Каракамыш-2/5	kvartal	addr Qoraqamish 2/5 ×26; goldenpages м-в Каракамыш-2/5
+olmazor-tumani	Sebzor	Sebzor (C-17/18)	Себзар (Ц-17/18)	kvartal	addr Sebzor daxasi ×30; OSM Sebzor (C-17/C-18); goldenpages м-в Себзар; olx "Ц-17/18 Себзар"
+olmazor-tumani	Yangi Sebzor	Sebzor (C-17/18)	Себзар (Ц-17/18)	kvartal	addr Sebzor daxasi ×18; goldenpages м-в Себзар
+olmazor-tumani	Yuqori Sebzor	Sebzor (C-17/18)	Себзар (Ц-17/18)	kvartal	addr Sebzor daxasi ×30; goldenpages м-в Себзар
+olmazor-tumani	Shifokorlar	Shifokorlar shaharchasi	Медгородок	shaharcha	addr TashGosMI Shifokorlar ×28; goldenpages "м-в Шифокорлар (Медгородок)"
+olmazor-tumani	Miskin	Shimoliy Olmazor	Северный Алмазар	area	OSM Shimoliy Olmazor; olx "Северный Алмазар"; Jomiy square inside
+olmazor-tumani	Universitet	Talabalar shaharchasi	Вузгородок	shaharcha	university campus by Beruniy metro; knowledge
+olmazor-tumani	Ziyo	Talabalar shaharchasi	Вузгородок	shaharcha	committee ул. Талабалар; next to Ziyokor
+olmazor-tumani	Ziyokor	Talabalar shaharchasi	Вузгородок	shaharcha	OSM Talabalar shaharchasi; TDTU inside; olx "ВУЗ-городок, метро Беруний"
+olmazor-tumani	Xislat	Xo‘jayev dahasi	Ходжаев	daha	addr Xodjayev daxasi ×11; OSM Hodjayev dahasi; (next to Medgorodok)
+qibray-tumani	Yangi Arg‘in	Arg‘in	Аргын	qishloq	OSM village Argin ×2; Arg‘in in 2009 shaharcha list
+qibray-tumani	Alisher Navoiy	Baytqo‘rg‘on	Байткурган	qishloq	OSM village Baytqo‘rg‘on; shops named Baytqo‘rg‘on
+qibray-tumani	Ilg‘or	Birlik	Бирлик	qishloq	OSM hamlet Birlik ×2
+qibray-tumani	Navbahor	Eskiqo‘rg‘on	Эскикурган	qishloq	OSM village + landuse Eskiqo‘rg‘on
+qibray-tumani	Yangi Avlod	Gagarin	Гагарин	qishloq	OSM hamlet Gagarin ×2
+qibray-tumani	Parvoz	Gulzor	Гулзор	qishloq	OSM village + landuse Gulzor
+qibray-tumani	Olmazor	Jaloyir	Джалаир	qishloq	OSM village Jalair + hamlet Jalayr
+qibray-tumani	Haydarobod	Kattasuv	Каттасу	qishloq	OSM village Kattasuv ×2; addr city=Kattasu
+qibray-tumani	Yangi Hayot	Madaniyat	Маданият	shaharcha	addr city=Маданият ×6; OSM village Madaniyat; 2009 shaharcha list
+qibray-tumani	Yonariq	Madaniyat	Маданият	shaharcha	OSM landuse "Madaniyat"
+qibray-tumani	Madaniyat	Mustaqillik	Мустакиллик	shaharcha	OSM village "Mustaqillik" ×2 inside; 2009 shaharcha list
+qibray-tumani	Istiqbol	Nalazor	Налазор	qishloq	OSM village + hamlet Nalazor
+qibray-tumani	Beruniy	Qibray	Кибрай	shaharcha	OSM town Qibray point; OSM "Qibray"
+qibray-tumani	G‘afur G‘ulom	Qibray	Кибрай	shaharcha	in the town centre (state services centre); A.Navoiy ko‘chasi
+qibray-tumani	Iftixor	Qibray	Кибрай	shaharcha	address "Qibray shaharchasi Iftixor mahallasi"; OSM "Qibray"
+qibray-tumani	Sohibkor	Qibray	Кибрай	shaharcha	address "Qibray shaharchasi Sohibkor mahallasi"; OSM "Magarach"
+qibray-tumani	Yangiobod	Qibray	Кибрай	shaharcha	address "Qibray shaharchasi, Yangiobod MFY"; OSM town Qibray
+qibray-tumani	Zebiniso	Qibray	Кибрай	shaharcha	addr city=Qibray ×9; hokimiyat "Qibray shaharchasi, Zebuniso ko‘chasi 1"
+qibray-tumani	Sharq	Qirg‘izovul	Киргизаул	qishloq	OSM village Qirg‘izovul
+qibray-tumani	Shalola	Qizil Shalola	Кизил Шалола	qishloq	OSM village + hamlet; addr hamlet=Qizil shalola
+qibray-tumani	Mustaqillik	Qodiriya	Кадырья	qishloq	OSM village + landuse; GES Qodiriya mahalla merged in (2025)
+qibray-tumani	Birlik	Qodirlik	Кадырлик	qishloq	OSM village + hamlet Qodirlik
+qibray-tumani	Ahillik	Salar	Салар	shaharcha	council 2025; addr Salar ×12
+qibray-tumani	Bobur	Salar	Салар	shaharcha	council 2025; addr Salar ×6
+qibray-tumani	Bunyodkor	Salar	Салар	shaharcha	council 2025; "городок Салар, Бунёдкор МФЙ"
+qibray-tumani	Farovon	Salar	Салар	shaharcha	council 2025; addr Salar ×1 but "поселок Ташгрэс" ×10
+qibray-tumani	Fayzobod	Salar	Салар	shaharcha	council 2025; addr Salar ×10; OSM town Salar
+qibray-tumani	Ma’rifat	Salar	Салар	shaharcha	council 2025
+qibray-tumani	Navruz	Salar	Салар	shaharcha	council 2025; OSM village "Yalangach" inside
+qibray-tumani	Oybek	Salar	Салар	shaharcha	council 2025; OSM village Salar; addr Salar ×3
+qibray-tumani	O‘nqo‘rg‘on	Salar	Салар	shaharcha	council 2025 (Salar nine); OSM village O‘nqo‘rg‘on
+qibray-tumani	Taraqqiy	Taraqqiyot	Тараккиёт	shaharcha	OSM village Taraqqiyot ×2; Taraqqiyot in the 2011 shaharcha list
+qibray-tumani	Mirzo Ulug‘bek	TashGRES	ТашГРЭС	massiv	OSM place "TashGRES"; TashGRES ko‘chasi
+qibray-tumani	Tinchlik	Yalang‘och	Ялангач	daha	OSM village Yalang‘och
+sergeli-tumani	Uchuvchilar	Aviagorodok	Авиагородок	shaharcha	addr "Uchuvchilar shaharchasi" ×20; OSM Aviagorodok; dict "Aviashaharcha"
+sergeli-tumani	Jo‘nariq	Choshtepa	Чоштепа	area	streets Choshtepa ×4; dict (Choshtepa-1 tor ko‘chasi); metro Choshtepa 1.0 km
+sergeli-tumani	Daryobo‘yi	Eski Sergeli	Старый Сергели	qishloq	OSM neighbourhood + landuse "Eski Sergeli"; olx "Старые Сергели"
+sergeli-tumani	Eski Jaloyir	Jaloyir	Джалаир	qishloq	dict (old name Jaloyir); Jaloir street
+sergeli-tumani	Kengmakon	Qozoqovul	Казахаул	qishloq	OSM village Qazaqaul; olx "Хонобод Козохкаул"
+sergeli-tumani	Madaniyat	Qo‘yliq-5	Куйлюк-5	mavze	addr ×31; OSM "Qo‘yliq 5-mavze"; dict
+sergeli-tumani	Xalqobod	Qo‘yliq-5	Куйлюк-5	mavze	addr ×35; OSM Qo‘yliq-5; dict
+sergeli-tumani	Shukrona	Qo‘yliq-6	Куйлюк-6	mavze	addr ×20; OSM Qo‘yliq-6; dict
+sergeli-tumani	Birdamlik	Qo‘yliq-7	Куйлюк-7	mavze	addr ×10; OSM Qo‘yliq-7; dict
+sergeli-tumani	Ko‘hna Qumariq	Qumariq	Кумарик	qishloq	dict (old name Qumariq); OSM Yangi/Ko‘hna Qumariq; olx
+sergeli-tumani	Ziyolilar	Qumariq	Кумарик	qishloq	OSM village "Ko‘hna Qumariq" inside; old name Fayzli
+sergeli-tumani	Farog‘atli	Quruvchilar	Строитель	daha	addr "Quruvchilar dahasi" ×25; dict
+sergeli-tumani	Quruvchilar	Quruvchilar	Строитель	daha	addr "Quruvchilar dahasi" ×18; dict "Quruvchi dahasi"; olx "массив Строитель"; metro
+sergeli-tumani	Ittifoq	Sergeli-2	Сергели-2	kvartal	addr ×27; OSM Sergeli-2
+sergeli-tumani	Nilufar	Sergeli-2	Сергели-2	kvartal	addr ×27 (Sergeli-1 ×8); OSM Sergeli-2
+sergeli-tumani	Sofdil	Sergeli-2	Сергели-2	kvartal	addr ×7 (east edge only); dict puts part in "O‘zgarish dahasi"
+sergeli-tumani	Nurhayot	Sergeli-3	Сергели-3	kvartal	addr ×42; OSM Sergeli-3
+sergeli-tumani	Qipchoq	Sergeli-4	Сергели-4	kvartal	addr ×16; OSM Sergeli-4 "Переезд"
+sergeli-tumani	Saxovat	Sergeli-4	Сергели-4	kvartal	addr ×25
+sergeli-tumani	Habibiy	Sergeli-5	Сергели-5	kvartal	addr ×30; OSM Sergeli-5
+sergeli-tumani	O‘zgarish	Sergeli-5	Сергели-5	kvartal	addr ×46; OSM Sergeli-5
+sergeli-tumani	Mehrigiyo	Sergeli-6	Сергели-6	kvartal	addr ×34; OSM Sergeli-6
+sergeli-tumani	Bunyodobod	Sergeli-6A	Сергели-6А	kvartal	addr "Sirg‘ali 6A" ×9; OSM "Sergeli-6А dahasi"
+sergeli-tumani	Yangi Bunyodobod	Sergeli-6A	Сергели-6А	kvartal	addr "Sirg‘ali 6A" ×12; OSM Sergeli-6A
+sergeli-tumani	Madadkor	Sergeli-7	Сергели-7	kvartal	addr ×61; OSM Sergeli-7
+sergeli-tumani	Ziynat	Sergeli-7	Сергели-7	kvartal	addr ×45
+sergeli-tumani	Sohibqiron	Sergeli-8	Сергели-8	kvartal	addr ×16
+sergeli-tumani	Yangi Sergeli	Sergeli-8	Сергели-8	kvartal	addr ×45; OSM Sergeli-8
+sergeli-tumani	Ezgulik	Sergeli-8A	Сергели-8А	kvartal	addr ×28; OSM Sergeli-8А
+sergeli-tumani	Izzatli	Xonobod	Ханабад	qishloq	olx "Хонобод … Иззатли махалла"; OSM Xonobod + Kirgizaul
+sergeli-tumani	Sadoqat	Xonobod	Ханабад	qishloq	dict (Xonobod ko‘chasi, Xonobod-4 tor); olx (Qushbegi in Xonobod)
+sergeli-tumani	Sultonobod	Xonobod	Ханабад	qishloq	olx ×2 "Хонобод, Султонобод"; OSM Yangi Turmish
+sergeli-tumani	Xonobodtepa	Xonobod	Ханабад	qishloq	addr city=Xonobod; Xonobod streets; dict
+sergeli-tumani	Xontepa	Xonobod	Ханабад	qishloq	OSM village Xonobod; metro Xonobod 0.3 km; Xonobod ko‘chasi
+shayhontohur-tumani	Beltepa	Beltepa	Белтепа	massiv	own name; OSM Beltepa mahallasi; next to Yangi Beltepa (м-в Белтепа)
+shayhontohur-tumani	Yangi Beltepa	Beltepa	Белтепа	massiv	addr Бел-Тепа ×9; OSM Beltepa dahasi; goldenpages м-в Белтепа
+shayhontohur-tumani	Yangi Kamolon	Beshyog‘och	Бешагач	massiv	addr Beshyog‘och daxasi ×20; OSM Beshyog‘och dahasi; goldenpages м-в Бешагач
+shayhontohur-tumani	Bog‘ko‘cha	Bog‘ko‘cha (C-27)	Богкуча (Ц-27)	kvartal	addr Bog‘ko‘cha (C-27) ×24; goldenpages м-в Богкуча (бывш. Ц-27)
+shayhontohur-tumani	Labzak	C-12	Ц-12	kvartal	OSM C-12; goldenpages "ул. Лабзак, м-в Ц-12"; olx "Ц-12 ул Лабзак"; people also say Labzak
+shayhontohur-tumani	Chorsu	Chorsu	Чорсу	area	addr Chorsu mavzesi ×24, Чорсу квартал ×1; OSM
+shayhontohur-tumani	Gulbozor	Chorsu	Чорсу	area	Chorsu bazaar + Chorsu metro inside (OSM); knowledge
+shayhontohur-tumani	Gulobod	Gulobod (C-26)	Гулабад (Ц-26)	kvartal	addr Gulobod (C-26) ×39; goldenpages м-в Гульабад (бывш. Ц-26)
+shayhontohur-tumani	Obinazir	Gulobod (C-26)	Гулабад (Ц-26)	kvartal	addr Gulobod (C-26) ×15; OSM Gulobod (C-26)
+shayhontohur-tumani	Sarxumdon	Gulobod (C-26)	Гулабад (Ц-26)	kvartal	addr Gulobod (C-26) ×33; goldenpages м-в Гульабад
+shayhontohur-tumani	Ibn Sino	Ibn Sino-1	Ибн Сино-1	massiv	addr Abu Ali ibn Sino-1 ×36; goldenpages м-в Ибн Сино-1; olx
+shayhontohur-tumani	Shodlik	Ibn Sino-2	Ибн Сино-2	massiv	addr Abu Ali ibn Sino-2 ×29; goldenpages м-в Ибн Сино-2
+shayhontohur-tumani	Janggoh	Jangoh (C-15)	Джангох (Ц-15)	kvartal	addr Жангох (Ц-15) ×53; goldenpages м-в Джангох (бывш. Ц-15)
+shayhontohur-tumani	Eski Jarariq	Jarariq	Жар-Арык	massiv	own name (old Jarariq); committee ул. Джарарык; OSM residential "Abu Ali Ibn Sino-1"
+shayhontohur-tumani	Katta Jarariq	Jarariq	Жар-Арык	massiv	addr Jarariq mavzesi ×10; goldenpages м-в Джарарык
+shayhontohur-tumani	Yangi Jarariq	Jarariq	Жар-Арык	massiv	addr Jarariq mavzesi ×7; goldenpages м-в Джарарык
+shayhontohur-tumani	Ko‘kcha	Ko‘kcha	Кукча	daha	own name; OSM Ko‘kcha residential; historic daha; knowledge
+shayhontohur-tumani	Yangishahar	Ko‘kcha	Кукча	daha	OSM locality Ko‘kcha inside; committee on Ko‘kcha Darvoza st
+shayhontohur-tumani	Shayxontohur	Labzak (C-13)	Лабзак (Ц-13)	kvartal	addr Labzak (C-13) ×64; goldenpages м-в Лабзак (бывш. Ц-13)
+shayhontohur-tumani	Charxnovza	Oqtepa	Актепа	massiv	addr Актепа микрорайон ×25; goldenpages "ул. Захарык, м-в Актепа"; olx "Октепа"
+shayhontohur-tumani	Katta Oqtepa	Oqtepa	Актепа	massiv	own name; next to Charxnovza (м-в Актепа)
+shayhontohur-tumani	Olim Xo‘jayev	Oqtepa	Актепа	massiv	OSM "Oq Tepa" point inside; next to Charxnovza
+shayhontohur-tumani	Chaqar	Qoratosh	Караташ	massiv	addr Qoratosh daxasi ×36; goldenpages "ул. Фурката, м-в Караташ"
+shayhontohur-tumani	Qoratosh	Qoratosh	Караташ	massiv	addr Qoratosh daxasi ×43; goldenpages м-в Караташ
+shayhontohur-tumani	Olmazor	Tashkent City	Ташкент Сити	area	Tashkent City Gardens/Boulevard inside (OSM); polygon overlaps Tashkent City
+shayhontohur-tumani	O‘qchi	Tashkent City	Ташкент Сити	area	Tashkent City business centre inside (OSM); olx "ЖК Ташкент Сити"
+shayhontohur-tumani	Xadra	Xadra (C-14)	Хадра (Ц-14)	kvartal	addr Xadra (C-14) ×71; goldenpages м-в Хадра (бывш. Ц-14)
+uchtepa-tumani	Qo‘rg‘ontepa	Chilonzor-11	Чиланзар-11	kvartal	addr ×45; top.uz committee Chilanzar-11
+uchtepa-tumani	Tepaqo‘rg‘on	Chilonzor-11	Чиланзар-11	kvartal	addr ×37
+uchtepa-tumani	Xuroson	Chilonzor-12	Чиланзар-12	kvartal	addr ×48
+uchtepa-tumani	Zargarlik	Chilonzor-12	Чиланзар-12	kvartal	addr ×40
+uchtepa-tumani	Ko‘hna Cho‘ponota	Chilonzor-13	Чиланзар-13	kvartal	addr ×7; top.uz committee Chilanzar-13
+uchtepa-tumani	Bog‘iston	Chilonzor-14	Чиланзар-14	kvartal	addr ×55; top.uz committee Chilanzar-14
+uchtepa-tumani	Bog‘obod	Chilonzor-15	Чиланзар-15	kvartal	OSM neighbourhood Chilonzor-15 (no addr)
+uchtepa-tumani	Birlik	Chilonzor-21	Чиланзар-21	kvartal	addr ×58; top.uz committee Chilanzar-21
+uchtepa-tumani	Nayman	Chilonzor-22	Чиланзар-22	kvartal	addr ×41; top.uz committee Chilanzar-22
+uchtepa-tumani	Farhod	Chilonzor-23	Чиланзар-23	kvartal	addr ×45
+uchtepa-tumani	Tinchlikobod	Chilonzor-23	Чиланзар-23	kvartal	addr ×38; top.uz committee Chilanzar-23
+uchtepa-tumani	Vatan	Chilonzor-24	Чиланзар-24	kvartal	addr ×32 "Chilonzor 24 mavzesi Vatan"
+uchtepa-tumani	Vatanparvar	Chilonzor-24	Чиланзар-24	kvartal	addr ×38
+uchtepa-tumani	Hamdo‘st	Chilonzor-25	Чиланзар-25	kvartal	addr ×19; OSM Chilonzor-25
+uchtepa-tumani	Nurobod	Chilonzor-25	Чиланзар-25	kvartal	addr ×27; top.uz committee Chilanzar-25
+uchtepa-tumani	Shirin	Chilonzor-26	Чиланзар-26	kvartal	addr ×51 "Chilonzor 26 mavzesi Shirin"; top.uz committee Chilanzar-26
+uchtepa-tumani	Alixonto‘ra Sog‘uniy	Chilonzor-30	Чиланзар-30	kvartal	addr ×28; top.uz committee Chilanzar-30; OSM locality Algoritm
+uchtepa-tumani	Diydor	Chilonzor-30	Чиланзар-30	kvartal	addr ×29; olx "Алгоритм-30"
+uchtepa-tumani	Diyorobod	Chilonzor-31	Чиланзар-31	kvartal	addr ×14; OSM Chilonzor-31
+uchtepa-tumani	Yangiyo‘l	Chilonzor-31	Чиланзар-31	kvartal	addr ×18; olx "Алгоритм-31 (Учтепа)"
+uchtepa-tumani	Guzar	Chilonzor-G9A	Чиланзар-Г9А	kvartal	addr ×56 "Chilonzor G 9A"; olx ×100+ "Г9А" (Farhod bozori)
+uchtepa-tumani	Katta Cho‘ponota	Cho‘ponota	Чупан-Ата	area	no addr; Cho‘ponota complex/hill (wiki); knowledge
+uchtepa-tumani	Ko‘ksaroy	O‘rikzor	Урикзар	massiv	OSM residential "O‘rikzor" inside; next to O‘rikzor
+uchtepa-tumani	O‘rikzor	O‘rikzor	Урикзар	massiv	OSM village O‘rikzor; wiki (O‘rikzor massivi); olx "O‘rikzor mahalla"
+yakkasaroy-tumani	Armug‘on	Boshliq	Башлык	massiv	addr Boshliq daxasi ×29; OSM Boshliq; goldenpages м-в Башлык
+yakkasaroy-tumani	Boshliq	Boshliq	Башлык	massiv	addr Boshliq daxasi ×33; goldenpages м-в Башлык; wiki
+yakkasaroy-tumani	Dilbuloq	Qushbegi	Кушбеги	massiv	addr Qushbegi ×20; OSM residential Qushbegi; committee ул. Кушбеги
+yakkasaroy-tumani	Qushbegi	Qushbegi	Кушбеги	massiv	addr Qushbegi ×22; goldenpages м-в Кушбеги; wiki
+yakkasaroy-tumani	Hamid Sulaymonov	Sapyornaya	Сапёрная	area	OSM locality Sapyornaya inside; knowledge
+yakkasaroy-tumani	Shohjahon	Sotsgorodok	Соцгородок	area	OSM locality "Socgorod (Askiya)" inside; knowledge
+yakkasaroy-tumani	To‘qimachi	Tekstil	Текстиль	area	OSM "Tekstil" most; olx "Текстильный мост"; textile combine
+yangi-hayot-tumani	Choshtepa	Choshtepa	Чоштепа	area	OSM; metro Choshtepa; knowledge
+yangi-hayot-tumani	Yangi Choshtepa	Choshtepa	Чоштепа	area	OSM "Yangi Choshtepa"; metro Choshtepa 0.8km; olx "coshtepa"
+yangi-hayot-tumani	Do‘stlik	Do‘stlik-1	Дустлик-1	kvartal	addr ×26 "Do‘stlik 1 daxasi"; olx "Yangihayot Dostlik 1"
+yangi-hayot-tumani	Charog‘on	Do‘stlik-2	Дустлик-2	kvartal	addr ×13 "Do‘stlik 2 daxasi"; OSM Do‘stlik 2 dahasi
+yangi-hayot-tumani	Zarbdor	Do‘stlik-2	Дустлик-2	kvartal	addr ×21 "Do‘stlik 2"
+yangi-hayot-tumani	Yangi Gulzor	Gulzor	Гулзор	qishloq	olx "Gulzor mahallasida", "Гулзор домлари"; OSM village Qo‘qonovul inside
+yangi-hayot-tumani	Fayzli	Qipchoq	Кипчак	qishloq	OSM "Yangi Qipchoq mahallasi" inside; olx "qipchoq"
+yangi-hayot-tumani	Navqiron	Sergeli-1	Сергели-1	kvartal	addr ×41 "Sirg‘ali 1 daxasi"; OSM Sergeli-1
+yangi-hayot-tumani	Yangiturmush	Sergeli-3A	Сергели-3А	kvartal	addr ×20 "Сергели 3а"; OSM Sergeli-3A
+yangi-hayot-tumani	Tashabbus	Sergeli-5A	Сергели-5А	kvartal	addr ×29 "Sirg‘ali 5a"; OSM Sergeli-5A; olx "Янги хаёт 5А" (official now Yangihayot-1 mavzesi)
+yangi-hayot-tumani	Yangi Umid	Sergeli-5A	Сергели-5А	kvartal	addr ×26 "Sirg‘ali 5a daxasi"
+yangi-hayot-tumani	Humo	Sergeli-7A	Сергели-7А	kvartal	OSM Sergeli-7A; olx "Сергели 7А, метро Yangihayot"
+yangi-hayot-tumani	Oriyat	Sergeli-8	Сергели-8	kvartal	goldenpages committee "Yangixayot-2 mavzesi (sobiq 8-chi qurilish hududi)"; spot.uz "Sergeli-8 turar joy mavzesi" in Yan
+yangi-hayot-tumani	Yangihayot	Sergeli-9	Сергели-9	mavze	OSM Sergeli-9 ×2; olx "Сергели/Янги хаёт 9 худуд"; but goldenpages puts its committee in "Yangixayot-2 (sobiq 8-chi quri
+yangi-hayot-tumani	Marhamat	Sergeli-9A	Сергели-9А	mavze	OSM Sergeli-9A only
+yangi-hayot-tumani	Al-Farg‘oniy	Sputnik	Спутник	massiv	addr Sputnik 3 ×76, 4 ×35, 7 ×15, 10 ×5; kun.uz/spot.uz "Yo‘ldosh (Sputnik) mavzesi"
+yangi-hayot-tumani	Chorbog‘	Sputnik	Спутник	massiv	addr Sputnik 2 ×60, 6 ×36, 2C ×14
+yangi-hayot-tumani	Viqor	Sputnik	Спутник	massiv	addr Sputnik 1 ×68, 5 ×44, 1C ×5
+yangi-hayot-tumani	Yorqinhayot	Sputnik	Спутник	massiv	addr Sputnik 16 ×28, 17 ×17; goldenpages committee "Yo‘ldosh-16 dahasi"; olx "Янги хаёт Спутник 16"
+yangi-hayot-tumani	Yo‘ldosh	Sputnik	Спутник	massiv	addr Sputnik 9 ×66, 8 ×63, 12 ×24, 3C ×8; wooden houses being demolished since 11.2024 (kun.uz)
+yangi-hayot-tumani	Xo‘ja Uchqun	Uchqun	Учкун	qishloq	OSM village Uchqun inside
+yashnobod-tumani	Qalqon	58a harbiy shaharcha	58а военный городок	shaharcha	osm place "58a Harbiy shaharchasi"; official: mostly military families
+yashnobod-tumani	Bog‘bon	Arg‘in	Аргын	qishloq	osm village "Arg‘in" point inside; osm area "Nurmuhammedov" 6%
+yashnobod-tumani	Fidoyilar	Aviagorodok-22	Авиагородок-22	daha	addr ×22 "Aviagorodok-22 dahasi"; osm area "Uchuvchilar-22 dahasi"
+yashnobod-tumani	Dilbog‘	Aviasozlar-1	Авиасозлар-1	mavze	addr ×36; osm area 74%
+yashnobod-tumani	Iltifot	Aviasozlar-1	Авиасозлар-1	mavze	addr ×10 Aviasozlar-1; but osm area 91% "Harbiylar shaharchasi 58" (military town)
+yashnobod-tumani	Parvoz	Aviasozlar-1	Авиасозлар-1	mavze	addr ×57; osm area 72%; official; Kadisheva bazaar here
+yashnobod-tumani	Barkamol	Aviasozlar-2	Авиасозлар-2	mavze	addr ×30; osm area 93%
+yashnobod-tumani	Beshariq	Aviasozlar-2	Авиасозлар-2	mavze	addr ×26; osm area 98%
+yashnobod-tumani	Aviasozlar	Aviasozlar-3	Авиасозлар-3	mavze	addr ×21; osm area 79%; official
+yashnobod-tumani	Fazogir	Aviasozlar-3	Авиасозлар-3	mavze	addr ×21; osm area 75%
+yashnobod-tumani	Navro‘zobod	Aviasozlar-4	Авиасозлар-4	mavze	addr ×42; osm area 78%; official
+yashnobod-tumani	Yashnobod	Aviasozlar-4	Авиасозлар-4	mavze	addr ×26; osm area 34%
+yashnobod-tumani	Birlashgan	Kadisheva	Кадышева	area	olx: "махалля Бирлашган, ор. рынок Кадышева"; bazaar on its edge
+yashnobod-tumani	Nodira	Kadisheva	Кадышева	area	osm area "Kadisheva" 96%; olx "Кадышева"
+yashnobod-tumani	Shohimardon	Kadisheva	Кадышева	area	osm area "Kadisheva" 98%; olx
+yashnobod-tumani	Xosiyatli	Kadisheva	Кадышева	area	osm Kadisheva 13%, Aviasozlar-2 7%, addr ×9 Aviasozlar-2; mostly private houses
+yashnobod-tumani	O‘qchi-Olmazor	Obod Makon	Обод Макон	daha	osm area 86% "Obod Makon dahasi"; official names "So‘lim" mavze (2023) here
+yashnobod-tumani	O‘rtamasjid	Ohangrabo	Аханграбо (Панельный)	massiv	osm area 23% + place point
+yashnobod-tumani	Uysozlar	Ohangrabo	Аханграбо (Панельный)	massiv	osm area 55%; olx "массив Аханграбо (Панельный)"; spot.uz
+yashnobod-tumani	Hilol	O‘tkir	Уткир	qishloq	osm village "O‘tkir" inside; ex-Qibray
+yashnobod-tumani	Do‘stobod	Parkent	Паркентский	area	official mavze "Parkent-Siolkovskiy" in this mahalla; Parkent TJM names; knowledge
+yashnobod-tumani	Maʼrifat	Pulemas	Шумиловский городок	area	osm place "Pulemas (Shumilov gorodok)" inside; olx "Шумиловский городок" near Do‘stlik
+yashnobod-tumani	Shirinobod	Pulemas	Шумиловский городок	area	official: mahalla was named "Pulemas" 1988–2000; osm area "Pulemas"
+yashnobod-tumani	Katta Qo‘yliq	Qo‘yliq markaz	Куйлюк-центр	mavze	addr ×16 "Qo‘yliq markaz mavzesi"; osm area "Qo‘yliq markaz 2"
+yashnobod-tumani	Qo‘yliqobod	Qo‘yliq markaz	Куйлюк-центр	mavze	osm area "Qo‘yliq markaz 3" over much of it; next to Katta Qo‘yliq
+yashnobod-tumani	Istiqlol	Riyoziy	Риёзи (Чизельный)	mavze	addr ×29; osm area 81%; official: Parkent-Riyoziy mavze is in Istiqlol
+yashnobod-tumani	Semurg‘	Riyoziy	Риёзи (Чизельный)	mavze	addr ×39 "Rioziy mavzesi"; osm area 53%; official Parkent-Riyoziy; olx "массив Чизельный"
+yashnobod-tumani	Cho‘lpon	Toshselmash	Ташсельмаш	mavze	osm locality "Ташсельмаш" inside; metro Mashinasozlar (ex-Tashselmash) 0.7km; olx
+yashnobod-tumani	Mashinasozlar	Toshselmash	Ташсельмаш	mavze	addr ×14 "Tashselmash daxasi"; osm area; official mavze; olx
+yashnobod-tumani	Mohirlar	Tuzel	Тузель (посёлок)	qishloq	osm area "Tuzel" + village Teshaboyg‘uzor (Tuzel); web: Qibray SSG/pos. Tuzel; ex-Qibray 2021
+yashnobod-tumani	Amir Temur	Tuzel-1	Тузель-1	daha	addr ×10 "Тузель 1 массив"; osm area 6%; official: multi-storey houses
+yashnobod-tumani	Tuzel	Tuzel-1	Тузель-1	daha	addr ×41; osm area 63%; official Tuzel dahasi
+yashnobod-tumani	Tong	Tuzel-2	Тузель-2	daha	addr ×33; osm area 74%
+yashnobod-tumani	Vatandosh	Tuzel-2	Тузель-2	daha	addr ×30; osm area 87%
+yashnobod-tumani	Al-Buxoriy	Tuzel-3	Тузель-3	daha	addr ×17; osm area 36%
+yashnobod-tumani	Mohinur	Tuzel-3	Тузель-3	daha	addr ×16 Tuzel-3, ×8 Tuzel-4; osm area 70% Tuzel-3, 21% Tuzel-4
+yashnobod-tumani	Behizor	Yangiobod	Янгиабад	daha	osm area 99%
+yashnobod-tumani	Katta Yangiobod	Yangiobod	Янгиабад	daha	osm area 99%; official: "Yangiobod aholi maskani"
+yashnobod-tumani	Oydinko‘l	Yangiobod	Янгиабад	daha	osm area "Yangiobod dahasi" 97%; olx
+yashnobod-tumani	Shohsanam	Yangiobod	Янгиабад	daha	osm area 82%
+yashnobod-tumani	Tarnovboshi	Yangiobod	Янгиабад	daha	osm area 83% + place point
+yashnobod-tumani	Yanginur	Yangiobod	Янгиабад	daha	osm area 100%
+yashnobod-tumani	Yangiqo‘rg‘on	Yangiobod	Янгиабад	daha	osm area 41%; Yangiobod flea market here; metro Yangiobod 0.5km
+yunusobod-tumani	Bodomzor	Bodomzor	Бадамзар	area	olx ×35 'Бодомзор/Бадамзар' (houses and flats); own name; metro
+yunusobod-tumani	Shayx Shibliy	Bodomzor	Бадамзар	area	Bodomzor metro 0.4 km; olx 'Бодомзор' flats by the metro
+yunusobod-tumani	Xiyobontepa	Bodomzor	Бадамзар	area	OSM 'Bodomzor mahallasi' point inside; olx 'Бодомзор' area
+yunusobod-tumani	Yangitarnov	Bodomzor	Бадамзар	area	OSM residential 'Bodomzor' inside; olx
+yunusobod-tumani	Hamkorobod	Hasanboy	Хасанбой	massiv	wiki ru zone 5; west edge next to Katta Hasanboy; knowledge
+yunusobod-tumani	Hasanboy	Hasanboy	Хасанбой	massiv	olx ×30+ 'Хасанбой'; wiki ru
+yunusobod-tumani	Islomobod	Hasanboy	Хасанбой	massiv	wiki ru zone 5 'массив Хасанбай'; between Hasanboy and Yunusobod-9/10; knowledge
+yunusobod-tumani	Katta Hasanboy	Hasanboy	Хасанбой	massiv	olx 'Юнусобод Катта Хасанбой'; wiki ru
+yunusobod-tumani	Sharq Haqiqati	Hasanboy	Хасанбой	massiv	wiki ru (massiv Hasanboy zone); news lists it with Hasanboy, Katta Hasanboy
+yunusobod-tumani	Tiklanish	Hasanboy	Хасанбой	massiv	olx 'Хасанбой Тикланиш махалла' ×3
+yunusobod-tumani	Matonat	Kiyot (C-5)	Киёт (Ц-5)	kvartal	addr ×77 'Киёт (Ц-5) массив'; committee 'м-в Киёт'; olx 'Ц-5' many
+yunusobod-tumani	Minor	Minor (C-6)	Минор (Ц-6)	kvartal	addr ×78 'Minor (C-6) daxasi'; OSM; olx 'Ц-6 метро Минор'
+yunusobod-tumani	Buyuk Turon	Oloy (C-2)	Алай (Ц-2)	kvartal	addr ×6; OSM residential 'Oloy (C-2) dahasi'; olx 'Алайский'
+yunusobod-tumani	Otchopar-1	Otchopar	Отчопар	area	mahalla names Otchopar-1/2; OSM
+yunusobod-tumani	Otchopar-2	Otchopar	Отчопар	area	mahalla names Otchopar-1/2; committee on ул. Эски Отчопар
+yunusobod-tumani	Qashqar	Qashg‘ar (C-4)	Кашгар (Ц-4)	kvartal	addr ×57; committee 'м-в Кашгар'; OSM
+yunusobod-tumani	Posira	TashGRES	ТашГРЭС	massiv	OSM 'TashGRES dahasi'; directory addrs 'м-в ТашГРЭС, ул. Богишамол' (Yunusobod)
+yunusobod-tumani	Shahriston	Yunusobod-1	Юнусабад-1	kvartal	addr ×5; OSM Yunusobod-1
+yunusobod-tumani	Uchqahramon	Yunusobod-10	Юнусабад-10	kvartal	addr ×24; OSM Yunusobod-10
+yunusobod-tumani	Bog‘ieram	Yunusobod-11	Юнусабад-11	kvartal	addr ×31 'Юнусабад 11 квартал'
+yunusobod-tumani	Bog‘ishamol	Yunusobod-11	Юнусабад-11	kvartal	addr ×35; OSM Yunusobod-11
+yunusobod-tumani	Barhayot	Yunusobod-12	Юнусабад-12	kvartal	addr ×35
+yunusobod-tumani	Kulolqo‘rg‘on	Yunusobod-12	Юнусабад-12	kvartal	OSM Yunusobod-12 inside; addr ×1
+yunusobod-tumani	Ahilobod	Yunusobod-13	Юнусабад-13	kvartal	addr ×47; OSM Yunusobod-13
+yunusobod-tumani	Yangibog‘	Yunusobod-13	Юнусабад-13	kvartal	addr ×43
+yunusobod-tumani	Sevinch	Yunusobod-14	Юнусабад-14	kvartal	addr ×31 (Yunusobod-13 ×6)
+yunusobod-tumani	Yunusota	Yunusobod-14	Юнусабад-14	kvartal	addr ×35; OSM Yunusobod-14
+yunusobod-tumani	Ahmad Donish	Yunusobod-15	Юнусабад-15	kvartal	addr ×31; committee 'м-в Юнусабад-15'
+yunusobod-tumani	Muruvvat	Yunusobod-15	Юнусабад-15	kvartal	addr ×29
+yunusobod-tumani	O‘zbekiston Mustaqilligi	Yunusobod-15	Юнусабад-15	kvartal	addr ×21; committee 'м-в Юнусабад-15'
+yunusobod-tumani	Halqabog‘	Yunusobod-16	Юнусабад-16	kvartal	addr ×19; OSM Yunusobod-16
+yunusobod-tumani	Qadrdon	Yunusobod-17	Юнусабад-17	kvartal	addr ×31; committee 'м-в Юнусабад-17'
+yunusobod-tumani	Beg‘ubor	Yunusobod-18	Юнусабад-18	kvartal	addr ×35; committee 'м-в Юнусабад-18'
+yunusobod-tumani	Mehnatobod	Yunusobod-18	Юнусабад-18	kvartal	addr ×28
+yunusobod-tumani	Shoshtepa	Yunusobod-19	Юнусабад-19	kvartal	addr ×22; OSM Yunusobod-19
+yunusobod-tumani	Uvaysiy	Yunusobod-19	Юнусабад-19	kvartal	addr ×21
+yunusobod-tumani	Yurtobod	Yunusobod-19	Юнусабад-19	kvartal	addr ×13
+yunusobod-tumani	Husniobod	Yunusobod-2	Юнусабад-2	kvartal	addr ×49; OSM Yunusobod-2
+yunusobod-tumani	Akbarobod	Yunusobod-3	Юнусабад-3	kvartal	addr ×29; committee 'кв-л Юнусабад-3'
+yunusobod-tumani	Yunusobod	Yunusobod-3	Юнусабад-3	kvartal	addr ×1; one directory gives committee 'м-в Юнусабад-3, 2', another 'пр-д 4-й Эльнур'
+yunusobod-tumani	Adolat	Yunusobod-4	Юнусабад-4	kvartal	addr ×55
+yunusobod-tumani	Billur	Yunusobod-4	Юнусабад-4	kvartal	addr ×40; committee 'м-в Юнусабад-4'
+yunusobod-tumani	Qo‘shchinor	Yunusobod-5	Юнусабад-5	kvartal	addr ×40; committee 'м-в Юнусабад-5'
+yunusobod-tumani	Turkiston	Yunusobod-6	Юнусабад-6	kvartal	addr ×48; OSM Yunusobod-6
+yunusobod-tumani	Astrobod	Yunusobod-7	Юнусабад-7	kvartal	addr ×63; committee 'м-в Юнусабад-7'
+yunusobod-tumani	Mingchinor	Yunusobod-8	Юнусабад-8	kvartal	addr ×35; committee 'м-в Юнусабад-8'
+yunusobod-tumani	Nurmakon	Yunusobod-8	Юнусабад-8	kvartal	addr ×28
+yunusobod-tumani	Sobirobod	Yunusobod-9	Юнусабад-9	kvartal	addr ×46; OSM Yunusobod-9

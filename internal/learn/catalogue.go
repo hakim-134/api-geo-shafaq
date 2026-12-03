@@ -21,7 +21,6 @@ type Item struct {
 type Test struct{ Size, Rights, Ms int }
 
 type Card struct {
-	Name                       *places.Text // KADASTR: decision 0023 gives the Salar quiz its own name.
 	ID, Topic, Area            string
 	Steps, Count, Known, Level int
 	Levels                     []int

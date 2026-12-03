@@ -1,156 +1,215 @@
-// KADASTR: find the mavzes that Tashkent house addresses use (decision 0031).
+// KADASTR: the mavzes of data/mavzes/mavzes.tsv grouping whole mahallas, and the hints
+// linking the two (decision 0031).
 package places
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"log/slog"
+	"slices"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/paulmach/osm"
 
-	"github.com/hakim-134/api-geo-shafaq/queries/imports"
+	"github.com/hakim-134/api-geo-shafaq/data"
+	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
-type mavzePoint struct {
-	name     mavzeName
-	lon, lat float64
+const MavzePrefix = "mavze-"
+
+const mavzeHeader = "district\tmahalla\tmavze_uz\tmavze_ru\tkind\tsource"
+
+var mavzeKinds = []string{"kvartal", "mavze", "massiv", "daha", "area", "shaharcha", "qishloq"}
+
+// A mavze groups a district's mahallas under one name, in file order.
+type mavze struct {
+	district, key, uz, ru, kind string
+	rows                        []mavzeRow
 }
 
-// Resolve relations, ways and then nodes, retaining just the geometry of
-// recognized addresses. Every tagged object contributes at most one vote.
-func readMavzePoints(ctx context.Context, path string) ([]mavzePoint, error) {
-	type address struct {
-		name mavzeName
-		ways []osm.WayID
-	}
-	var addresses []address
-	ways := make(map[osm.WayID]osm.WayNodes)
-	err := scan(ctx, path, func(o osm.Object) {
-		r := o.(*osm.Relation)
-		name, ok := normalizeMavze(r.Tags.Find("addr:place"))
-		if !ok {
-			return
-		}
-		a := address{name: name}
-		for _, m := range r.Members {
-			if m.Type == osm.TypeWay && (m.Role == "outer" || m.Role == "") {
-				id := osm.WayID(m.Ref)
-				a.ways = append(a.ways, id)
-				ways[id] = nil
-			}
-		}
-		addresses = append(addresses, a)
-	}, false, false, true)
-	if err != nil {
-		return nil, err
-	}
+type mavzeRow struct {
+	line    int
+	mahalla string
+}
 
-	type coord struct{ lon, lat float64 }
-	nodes := make(map[osm.NodeID]coord)
-	err = scan(ctx, path, func(o osm.Object) {
-		w := o.(*osm.Way)
-		name, tagged := normalizeMavze(w.Tags.Find("addr:place"))
-		if tagged {
-			addresses = append(addresses, address{name, []osm.WayID{w.ID}})
-		}
-		if _, wanted := ways[w.ID]; !wanted && !tagged {
-			return
-		}
-		ways[w.ID] = w.Nodes
-		for _, n := range w.Nodes {
-			nodes[n.ID] = coord{}
-		}
-	}, false, true, false)
-	if err != nil {
-		return nil, err
-	}
+// mahallaKey finds a district's mahalla by name, whichever marks its o‘ and g‘ are written
+// with, and whether or not its stray SOATO marks are cleaned yet.
+type mahallaKey struct{ district, name string }
 
-	var points []mavzePoint
-	add := func(name mavzeName, lon, lat float64) {
-		if lon >= 69.12 && lon <= 69.43 && lat >= 41.17 && lat <= 41.40 {
-			points = append(points, mavzePoint{name, lon, lat})
+func mahallaKeyOf(district, name string) mahallaKey {
+	return mahallaKey{district, CleanUz(cleanMahallaName(name))}
+}
+
+// parseMavzes reads one row per mahalla. Within a district, rows for a name slug must
+// agree on spelling and kind. An empty mavze_ru takes another group member's, else the Uzbek name.
+func parseMavzes(file string) ([]*mavze, error) {
+	var out []*mavze
+	type mavzeGroup struct{ district, slug string }
+	groups := make(map[mavzeGroup]*mavze)
+	districtCount := make(map[string]int)
+	seen := make(map[mahallaKey]int)
+	header := false
+	for i, line := range strings.Split(file, "\n") {
+		n := i + 1
+		line = strings.TrimSuffix(line, "\r")
+		if strings.TrimSpace(line) == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if !header {
+			if line != mavzeHeader {
+				return nil, fmt.Errorf("line %d: header %q, want %q", n, line, mavzeHeader)
+			}
+			header = true
+			continue
+		}
+		f := strings.Split(line, "\t")
+		if len(f) != 6 {
+			return nil, fmt.Errorf("line %d: %d columns, want 6", n, len(f))
+		}
+		for j := range f {
+			f[j] = strings.TrimSpace(f[j])
+		}
+		district, mahalla, uz, ru, kind := f[0], f[1], f[2], f[3], f[4]
+		key := Slug(uz)
+		if district == "" || mahalla == "" || key == "" {
+			return nil, fmt.Errorf("line %d: district, mahalla and mavze_uz are required", n)
+		}
+		if !slices.Contains(mavzeKinds, kind) {
+			return nil, fmt.Errorf("line %d: kind %q is not one of %s", n, kind, strings.Join(mavzeKinds, ", "))
+		}
+		if first, ok := seen[mahallaKeyOf(district, mahalla)]; ok {
+			return nil, fmt.Errorf("line %d: %s in %s already has its mavze on line %d", n, mahalla, district, first)
+		}
+		seen[mahallaKeyOf(district, mahalla)] = n
+		group := mavzeGroup{district, key}
+		m := groups[group]
+		if m == nil {
+			m = &mavze{district: district, key: key, uz: uz, kind: kind}
+			groups[group] = m
+			districtCount[key]++
+			out = append(out, m)
+		}
+		if uz != m.uz || kind != m.kind || ru != "" && m.ru != "" && ru != m.ru {
+			return nil, fmt.Errorf("line %d: %q %q %s differs from line %d's %q %q %s, the same mavze",
+				n, uz, ru, kind, m.rows[0].line, m.uz, m.ru, m.kind)
+		}
+		m.ru = cmp.Or(m.ru, ru)
+		m.rows = append(m.rows, mavzeRow{n, mahalla})
+	}
+	if !header {
+		return nil, fmt.Errorf("no header line %q", mavzeHeader)
+	}
+	for _, m := range out {
+		if districtCount[m.key] > 1 {
+			m.key += "-" + strings.TrimSuffix(m.district, "-tumani")
+		}
+		m.ru = cmp.Or(m.ru, m.uz)
+	}
+	return out, nil
+}
+
+type linkedMavze struct {
+	*mavze
+	districtID int64
+	mahallas   []store.MahallaNamesRow
+}
+
+// linkMavzes finds each mahalla in its mavze's district. Unmatched or ambiguous rows are
+// skipped with a warning. A mavze with no matched mahallas is left out.
+func linkMavzes(mavzes []*mavze, mahallas []store.MahallaNamesRow) (out []linkedMavze, skipped int) {
+	byName := make(map[mahallaKey][]store.MahallaNamesRow)
+	for _, m := range mahallas {
+		k := mahallaKeyOf(m.District, m.NameUz)
+		byName[k] = append(byName[k], m)
+	}
+	for _, v := range mavzes {
+		l := linkedMavze{mavze: v}
+		for _, r := range v.rows {
+			found := byName[mahallaKeyOf(v.district, r.mahalla)]
+			if len(found) != 1 {
+				slog.Warn("mavzes: row skipped, no single mahalla of that name",
+					"line", r.line, "district", v.district, "mahalla", r.mahalla, "mavze", v.uz, "matches", len(found))
+				skipped++
+				continue
+			}
+			l.mahallas = append(l.mahallas, found[0])
+		}
+		if len(l.mahallas) > 0 {
+			l.districtID = l.mahallas[0].DistrictID
+			out = append(out, l)
 		}
 	}
-	err = scan(ctx, path, func(o osm.Object) {
-		n := o.(*osm.Node)
-		if _, wanted := nodes[n.ID]; wanted {
-			nodes[n.ID] = coord{n.Lon, n.Lat}
-		}
-		if name, ok := normalizeMavze(n.Tags.Find("addr:place")); ok {
-			add(name, n.Lon, n.Lat)
-		}
-	}, true, false, false)
+	return out, skipped
+}
+
+// ImportMavzes replaces every mavze and link with those of data/mavzes/mavzes.tsv.
+func ImportMavzes(ctx context.Context, pool *pgxpool.Pool) error {
+	return importMavzes(ctx, pool, data.Mavzes)
+}
+
+func importMavzes(ctx context.Context, pool *pgxpool.Pool, file string) error {
+	mavzes, err := parseMavzes(file)
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("mavzes.tsv: %w", err)
 	}
-	for _, a := range addresses {
-		var sum coord
-		var count int
-		complete := true
-		for _, id := range a.ways {
-			ring := ways[id]
-			if len(ring) < 2 {
-				complete = false
-				break
+	var linked []linkedMavze
+	var links, skipped int
+	err = pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
+		// The mahallas stay as they are while named, and two imports never mix.
+		_, err := tx.Exec(ctx, "LOCK TABLE mahallas IN SHARE MODE; LOCK TABLE mavzes IN SHARE ROW EXCLUSIVE MODE")
+		if err != nil {
+			return err
+		}
+		q := store.New(tx)
+		if err := q.DeleteMavzes(ctx); err != nil {
+			return err
+		}
+		mahallas, err := q.MahallaNames(ctx)
+		if err != nil {
+			return err
+		}
+		linked, skipped = linkMavzes(mavzes, mahallas)
+		for _, v := range linked {
+			err := q.InsertMavze(ctx, store.InsertMavzeParams{
+				Key: v.key, DistrictID: v.districtID, NameUz: v.uz, NameRu: v.ru, NameEn: v.uz, Kind: v.kind,
+			})
+			if err != nil {
+				return fmt.Errorf("%s: %w", v.uz, err)
 			}
-			if ring[0].ID == ring[len(ring)-1].ID {
-				ring = ring[:len(ring)-1]
-			}
-			for _, node := range ring {
-				pt := nodes[node.ID]
-				if pt == (coord{}) {
-					complete = false
-					break
+			for _, m := range v.mahallas {
+				err := q.InsertMavzeMahalla(ctx, store.InsertMavzeMahallaParams{MavzeKey: v.key, Source: m.Source, Ref: m.Ref})
+				if err != nil {
+					return fmt.Errorf("%s, %s: %w", v.uz, m.NameUz, err)
 				}
-				sum.lon += pt.lon
-				sum.lat += pt.lat
-				count++
+				links++
 			}
 		}
-		if complete && count > 0 {
-			add(a.name, sum.lon/float64(count), sum.lat/float64(count))
-		}
-	}
-	return points, nil
-}
-
-func ImportMavzes(ctx context.Context, pool *pgxpool.Pool, path string) error {
-	if path == "" {
-		return fmt.Errorf("mavzes: -pbf is required")
-	}
-	points, err := readMavzePoints(ctx, path)
-	if err != nil {
-		return fmt.Errorf("mavzes: read addresses: %w", err)
-	}
-	return replaceMavzes(ctx, pool, points)
-}
-
-func replaceMavzes(ctx context.Context, pool *pgxpool.Pool, points []mavzePoint) error {
-	var groups, links int
-	err := pgx.BeginFunc(ctx, pool, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, imports.StageMavzes); err != nil {
-			return err
-		}
-		rows := pgx.CopyFromSlice(len(points), func(i int) ([]any, error) {
-			p := points[i]
-			return []any{p.name.key, p.name.Uz, p.name.Ru, p.name.En, p.lon, p.lat}, nil
-		})
-		columns := []string{"key", "name_uz", "name_ru", "name_en", "lon", "lat"}
-		_, err := tx.CopyFrom(ctx, pgx.Identifier{"pg_temp", "mavze_points"}, columns, rows)
-		if err != nil {
-			return err
-		}
-		_, err = tx.Exec(ctx, imports.PrepareMavzeAssignment)
-		if err != nil {
-			return err
-		}
-		return tx.QueryRow(ctx, imports.AssignMavzes).Scan(&groups, &links)
+		return nil
 	})
 	if err != nil {
-		return fmt.Errorf("mavzes: replace groups: %w", err)
+		return fmt.Errorf("mavzes: %w", err)
 	}
-	slog.Info("mavzes imported", "mavzes", groups, "mahallas_linked", links)
+	slog.Info("mavzes imported", "mavzes", len(linked), "mahallas_linked", links, "rows_skipped", skipped)
 	return nil
+}
+
+func MavzeNameHint(mahallaUz, uz, ru, en string) *Text {
+	if uz == "" || strings.Contains(strings.ToLower(mahallaUz), strings.ToLower(uz)) {
+		return nil
+	}
+	t := NewText(uz, ru, en)
+	return &t
+}
+
+func MavzeMemberHint(uz, ru []string) *Text {
+	if len(uz) == 1 {
+		t := MahallaName(uz[0], ru[0])
+		return &t
+	}
+	join := func(names []string, and string) string {
+		return strings.Join(names[:len(names)-1], ", ") + and + names[len(names)-1]
+	}
+	return &Text{Uz: join(uz, " va ") + " mahallalari", Ru: "махалли " + join(ru, " и "), En: join(uz, " and ") + " mahallas"}
 }

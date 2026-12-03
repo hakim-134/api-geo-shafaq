@@ -7,6 +7,9 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -21,6 +24,20 @@ func MahallaName(uz, ru string) Text {
 		ru = uz
 	}
 	return Text{Uz: uz + " mahallasi", Ru: "махалля " + ru, En: uz + " mahalla"}
+}
+
+// cleanMahallaName drops the stray quotes, dots and spaces some SOATO names start or end
+// with ("”. Charog‘on"), keeping the mark of a closing o‘ or g‘ (Gulbog‘).
+func cleanMahallaName(s string) string {
+	stray := func(r rune) bool {
+		return r == '.' || unicode.IsSpace(r) || strings.ContainsRune("\"'`‘’“”«»„ʻʼ", r)
+	}
+	s = strings.TrimLeftFunc(s, stray)
+	name := strings.TrimRightFunc(s, stray)
+	if last, _ := utf8.DecodeLastRuneInString(name); strings.HasPrefix(s[len(name):], "‘") && strings.ContainsRune("oOgG", last) {
+		name += "‘"
+	}
+	return name
 }
 
 func ImportMahallas(ctx context.Context, pool *pgxpool.Pool, path string) error {
@@ -63,6 +80,7 @@ func ImportMahallas(ctx context.Context, pool *pgxpool.Pool, path string) error 
 		}
 		for i, f := range file.Features {
 			p := f.Properties
+			p.Name, p.Cyrillic = cleanMahallaName(p.Name), cleanMahallaName(p.Cyrillic)
 			if p.Source != source || p.ID <= 0 || p.Name == "" || p.Area == nil {
 				return fmt.Errorf("mahallas: incomplete properties or mixed sources on feature %d", i+1)
 			}

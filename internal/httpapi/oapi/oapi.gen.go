@@ -1272,7 +1272,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mahallas-salar`, `mavzes-<district slug>`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`.
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1284,20 +1284,17 @@ type QuizCard struct {
 	// Levels The ladder, easy first. Each level is the first N places of `items`; the last is all of them (5, 10, 20, 50, 100 where smaller than `count`, then `count`).
 	Levels []int `json:"levels"`
 
-	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
-	Name *Text `json:"name,omitempty"`
-
 	// Steps 2 for all-districts (the part first, then the district inside it).
 	Steps QuizCardSteps `json:"steps"`
 
-	// Topic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more.
+	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village.
 	Topic QuizCardTopic `json:"topic"`
 }
 
 // QuizCardSteps 2 for all-districts (the part first, then the district inside it).
 type QuizCardSteps int
 
-// QuizCardTopic What it asks, for the game to name it (with `area`'s name, or `name`). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more.
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village.
 type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.

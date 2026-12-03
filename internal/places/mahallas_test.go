@@ -57,3 +57,21 @@ func TestIntegrationImportMahallas(t *testing.T) {
 	}
 	check("3,old")
 }
+
+func TestCleanMahallaName(t *testing.T) {
+	for in, want := range map[string]string{
+		"”. Chig‘atoy-Oqtepa": "Chig‘atoy-Oqtepa",
+		"‘”. Hamdo‘st":        "Hamdo‘st",
+		"”. Charog‘on":        "Charog‘on",
+		" «Bunyodkor». ":      "Bunyodkor",
+		"Gulbog‘":             "Gulbog‘",
+		"“Yangibog‘”.":        "Yangibog‘",
+		"Ma’rifat":            "Ma’rifat",
+		"Чоштепа":             "Чоштепа",
+		"”. ":                 "",
+	} {
+		if got := cleanMahallaName(in); got != want {
+			t.Errorf("cleanMahallaName(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

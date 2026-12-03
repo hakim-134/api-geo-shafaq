@@ -55,6 +55,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `internal/httpapi` | handlers for the generated routes, CORS, the write check, metrics |
 | `internal/store` | sqlc output; never edit by hand |
 | `data/v0` | v0's panorama pools, the seed of the library |
+| `data/mavzes` | KADASTR: `mavzes.tsv`, the mavze of each Tashkent and Qibray mahalla, researched by hand (decision 0031) |
 
 KADASTR: `shafaq-tools border -mahallas <path>` redraws the Mirzo Ulug‘bek / Yashnobod border from the cadastre’s mahallas (decision 0023) and re-tags every panorama. `setup` uses the file named by `KADASTR_MAHALLAS` when present.
 To restore OpenStreetMap’s line, run `shafaq-tools places -pbf <extract>`, then `shafaq-tools tag`. Unset `KADASTR_MAHALLAS` to keep that line on future setup runs.
@@ -184,9 +185,9 @@ each session. The server supplies the level order, remembers the places each pla
 across quizzes, and keeps their best Sinov score and time for each quiz size. Guest progress
 moves with the account on sign-in. Quizzes earn no Barg.
 
-KADASTR: Decision 0023 adds a one-step quiz for each imported district and a nine-mahalla Salar quiz inside Qibray. Restart the API after importing or removing mahallas to refresh its in-memory drawings and quiz catalogue.
-KADASTR: Decision 0031 groups whole mahallas by the mavze names in OSM addresses. Run `shafaq-tools mavzes -pbf <extract>` after importing mahallas (`setup` does both together). The district’s `/mavzes` drawing and each `mavze-<key>` face use its mahalla frame. Districts with at least three mavzes also get a quiz. Restart the API to refresh drawings and quizzes.
-KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`.
+KADASTR: Decision 0023 adds a one-step quiz for each imported district, Qibray’s included. `shafaq-tools mahallas` strips the stray quotes and dots some SOATO names start with. Restart the API after importing or removing mahallas to refresh its in-memory drawings and quiz catalogue.
+KADASTR: Decision 0031 groups whole mahallas into mavzes: any name people use between tuman and mahalla (a kvartal, a massiv, a daha, an old part of the city, in Qibray a shaharcha or village such as Salar). The list is `data/mavzes/mavzes.tsv`, in git because it holds names only, no borders: `#` comments, then the tab-separated header `district mahalla mavze_uz mavze_ru kind source`, one row per mahalla (`mahalla` is its `name_uz`, an empty `mavze_ru` is the Uzbek name, `kind` is kvartal, mavze, massiv, daha, area, shaharcha or qishloq, `source` is a note). `shafaq-tools mavzes` replaces every mavze with the file’s in one transaction, run after importing mahallas (`setup` does both together). Each district groups its own mahallas by mavze name. The key is the name slug (`salar`) unless the name slug occurs in several districts, in which case each key adds the district slug with its trailing `-tumani` removed (`chorsu-olmazor`, `chorsu-shayhontohur`). A row whose mahalla isn’t found in its district is logged and skipped. The district’s `/mavzes` drawing and each `mavze-<key>` face use its mahalla frame. Districts with at least three mavzes also get a quiz. Restart the API to refresh drawings and quizzes.
+KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`; remove `data/mavzes/`.
 KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
 
 ## Streets I miss

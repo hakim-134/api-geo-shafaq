@@ -12,8 +12,6 @@ func quizCard(c learn.Card) oapi.QuizCard {
 		Id: c.ID, Topic: oapi.QuizCardTopic(c.Topic), Area: c.Area, Steps: oapi.QuizCardSteps(c.Steps),
 		Count: c.Count, Known: c.Known, Levels: c.Levels, Level: c.Level, Bests: make([]oapi.QuizBest, len(c.Bests)),
 	}
-	// KADASTR: decision 0023. Salar has its own name within Qibray.
-	out.Name = textPtr(c.Name)
 	for i, b := range c.Bests {
 		out.Bests[i] = oapi.QuizBest{Size: b.Size, Rights: b.Rights, Ms: b.Ms}
 	}

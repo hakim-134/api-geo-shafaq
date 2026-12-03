@@ -4,7 +4,7 @@
 //	shafaq-tools places -pbf uzbekistan.osm.pbf   places from an OSM extract
 //	shafaq-tools border -mahallas <path>       KADASTR: redraw the two districts' border and re-tag panoramas
 //	shafaq-tools mahallas [-mahallas <path>]   KADASTR: import district mahallas (decision 0023)
-//	shafaq-tools mavzes -pbf <extract>         KADASTR: group mahallas by OSM address (decision 0031)
+//	shafaq-tools mavzes                       KADASTR: group mahallas into data/mavzes/mavzes.tsv's mavzes (decision 0031)
 //	shafaq-tools v0                           v0's panorama pools into the library
 //	shafaq-tools demo                         a demo twin of every Yandex panorama
 //	shafaq-tools maps                         the official maps
@@ -101,7 +101,7 @@ func run(ctx context.Context, pool *pgxpool.Pool, cmd, pbf, mahallas string) err
 	case "mahallas": // KADASTR: decision 0023.
 		return places.ImportMahallas(ctx, pool, mahallas)
 	case "mavzes": // KADASTR: decision 0031.
-		return places.ImportMavzes(ctx, pool, pbf)
+		return places.ImportMavzes(ctx, pool)
 	case "v0":
 		return library.ImportV0(ctx, pool)
 	case "demo":

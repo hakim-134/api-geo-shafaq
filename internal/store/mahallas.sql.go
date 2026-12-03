@@ -19,6 +19,16 @@ func (q *Queries) DeleteMahallaSource(ctx context.Context, source string) error 
 	return err
 }
 
+const deleteMavzes = `-- name: DeleteMavzes :exec
+DELETE FROM mavzes
+`
+
+// KADASTR: decision 0031. The import replaces every mavze; their links go with them.
+func (q *Queries) DeleteMavzes(ctx context.Context) error {
+	_, err := q.db.Exec(ctx, deleteMavzes)
+	return err
+}
+
 const insertMahalla = `-- name: InsertMahalla :execrows
 INSERT INTO mahallas (source, ref, district_id, name_uz, name_ru, geom, area_km2)
 SELECT $1, $2, p.id, $3, $4, shape.g, $5
@@ -55,6 +65,49 @@ func (q *Queries) InsertMahalla(ctx context.Context, arg InsertMahallaParams) (i
 	return result.RowsAffected(), nil
 }
 
+const insertMavze = `-- name: InsertMavze :exec
+INSERT INTO mavzes (key, district_id, name_uz, name_ru, name_en, kind)
+VALUES ($1, $2, $3, $4, $5, $6)
+`
+
+type InsertMavzeParams struct {
+	Key        string
+	DistrictID int64
+	NameUz     string
+	NameRu     string
+	NameEn     string
+	Kind       string
+}
+
+// KADASTR: decision 0031.
+func (q *Queries) InsertMavze(ctx context.Context, arg InsertMavzeParams) error {
+	_, err := q.db.Exec(ctx, insertMavze,
+		arg.Key,
+		arg.DistrictID,
+		arg.NameUz,
+		arg.NameRu,
+		arg.NameEn,
+		arg.Kind,
+	)
+	return err
+}
+
+const insertMavzeMahalla = `-- name: InsertMavzeMahalla :exec
+INSERT INTO mavze_mahallas (mavze_key, source, ref) VALUES ($1, $2, $3)
+`
+
+type InsertMavzeMahallaParams struct {
+	MavzeKey string
+	Source   string
+	Ref      string
+}
+
+// KADASTR: decision 0031.
+func (q *Queries) InsertMavzeMahalla(ctx context.Context, arg InsertMavzeMahallaParams) error {
+	_, err := q.db.Exec(ctx, insertMavzeMahalla, arg.MavzeKey, arg.Source, arg.Ref)
+	return err
+}
+
 const mahallaDistrict = `-- name: MahallaDistrict :one
 SELECT p.slug FROM mahallas m JOIN places p ON p.id = m.district_id WHERE m.ref = $1
 `
@@ -65,6 +118,47 @@ func (q *Queries) MahallaDistrict(ctx context.Context, ref string) (string, erro
 	var slug string
 	err := row.Scan(&slug)
 	return slug, err
+}
+
+const mahallaNames = `-- name: MahallaNames :many
+SELECT p.slug AS district, m.name_uz, m.source, m.ref, m.district_id
+FROM mahallas m JOIN places p ON p.id = m.district_id
+ORDER BY p.slug, m.name_uz, m.ref
+`
+
+type MahallaNamesRow struct {
+	District   string
+	NameUz     string
+	Source     string
+	Ref        string
+	DistrictID int64
+}
+
+// KADASTR: decision 0031. What a row of mavzes.tsv names: a district's mahalla.
+func (q *Queries) MahallaNames(ctx context.Context) ([]MahallaNamesRow, error) {
+	rows, err := q.db.Query(ctx, mahallaNames)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []MahallaNamesRow{}
+	for rows.Next() {
+		var i MahallaNamesRow
+		if err := rows.Scan(
+			&i.District,
+			&i.NameUz,
+			&i.Source,
+			&i.Ref,
+			&i.DistrictID,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const mahallaParent = `-- name: MahallaParent :one

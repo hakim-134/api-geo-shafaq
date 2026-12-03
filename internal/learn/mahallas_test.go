@@ -16,45 +16,33 @@ func TestMahallaQuizzes(t *testing.T) {
 		t.Fatal("empty import changed the catalogue")
 	}
 	rows := []store.LearnMahallasRow{{District: "first", Ref: "100", NameUz: "Oybek"}}
-	// Input is in the query's area order. One Qibray row is outside Salar.
+	// Input is in the query's area order. Salar's mahallas are some of Qibray's.
 	for i, name := range []string{"Oybek", "Farovon", "Ma’rifat", "Bobur", "Other", "Bunyodkor", "Ahillik", "Fayzobod", "O‘nqo‘rg‘on", "Navruz"} {
-		rows = append(rows, store.LearnMahallasRow{District: "qibray-tumani", Ref: fmt.Sprint(i + 1), NameUz: name})
+		rows = append(rows, store.LearnMahallasRow{District: "qibray-tumani", Ref: fmt.Sprint(i + 1), NameUz: name, MavzeUz: "Salar", MavzeRu: "Салар", MavzeEn: "Salar"})
 	}
 	rows = append(rows, store.LearnMahallasRow{District: "last", Ref: "101", NameUz: "Navruz"})
-	defs := append(slices.Clone(base), mahallaQuizzes(rows, nil)...)
+	var mavzes []store.LearnMavzesRow
+	for _, key := range []string{"salar", "dormon", "tuyabogiz"} {
+		mavzes = append(mavzes, store.LearnMavzesRow{District: "qibray-tumani", Key: key, NameUz: key, MembersUz: []string{"A"}, MembersRu: []string{"А"}})
+	}
+	defs := append(slices.Clone(base), mahallaQuizzes(rows, mavzes)...)
 	var ids []string
 	for _, d := range defs {
 		ids = append(ids, d.card.ID)
 	}
-	if !slices.Equal(ids, []string{"uz-regions", "uz-districts", "mahallas-first", "mahallas-qibray-tumani", "mahallas-salar", "mahallas-last"}) {
+	// Qibray is a district like the city's: no quiz of Salar's own.
+	if !slices.Equal(ids, []string{"uz-regions", "uz-districts", "mahallas-first", "mahallas-qibray-tumani", "mavzes-qibray-tumani", "mahallas-last"}) {
 		t.Fatal(ids)
 	}
-	q, salar := defs[3], defs[4]
-	if q.card.Name != nil || q.card.Area != "qibray-tumani" || len(q.items) != 10 || !slices.Equal(q.card.Levels, []int{5, 10}) {
+	q, v := defs[3], defs[4]
+	if q.card.Area != "qibray-tumani" || len(q.items) != 10 || !slices.Equal(q.card.Levels, []int{5, 10}) {
 		t.Fatal(q)
 	}
-	if salar.card.Topic != "mahallas" || salar.card.Steps != 1 || salar.card.Area != q.card.Area || salar.card.Name == nil || *salar.card.Name != places.NewText("Salar", "Салар", "Salar") || !slices.Equal(salar.card.Levels, []int{5, 9}) {
-		t.Fatal(salar.card)
+	if q.items[0].Name != (places.Text{Uz: "Oybek mahallasi", Ru: "махалля Oybek", En: "Oybek mahalla"}) || q.items[0].Hint == nil || q.items[0].Hint.Ru != "Салар" {
+		t.Fatal(q.items[0])
 	}
-	var items []string
-	for _, item := range salar.items {
-		items = append(items, item.ID)
-	}
-	if !slices.Equal(items, []string{"mahalla-1", "mahalla-2", "mahalla-3", "mahalla-4", "mahalla-6", "mahalla-7", "mahalla-8", "mahalla-9", "mahalla-10"}) {
-		t.Fatal(items)
-	}
-	if salar.items[0].Name != (places.Text{Uz: "Oybek mahallasi", Ru: "махалля Oybek", En: "Oybek mahalla"}) {
-		t.Fatal(salar.items[0])
-	}
-	if salar.validate([]Answer{{Item: "mahalla-1", Right: true}}, &Test{Size: 9, Rights: 9, Ms: 100}) != nil || salar.validate([]Answer{{Item: "mahalla-5"}}, nil) == nil {
-		t.Fatal("answer validation did not respect Salar membership")
-	}
-	// The same name in another district cannot fill the missing Qibray row.
-	rows[1].NameUz = "Replacement"
-	for _, d := range mahallaQuizzes(rows, nil) {
-		if d.card.ID == "mahallas-salar" {
-			t.Fatal("incomplete Salar quiz", d)
-		}
+	if v.card.Topic != "mavzes" || v.card.Area != "qibray-tumani" || len(v.items) != 3 || v.items[0].ID != "mavze-salar" {
+		t.Fatal(v)
 	}
 }
 

@@ -97,6 +97,25 @@ FROM items s JOIN shapes shape USING (is_mavze, key) CROSS JOIN frame f
 CROSS JOIN LATERAL (SELECT (ST_MaximumInscribedCircle(CASE WHEN s.is_mavze THEN shape.g ELSE s.g END)).center AS c) m
 ORDER BY s.is_mavze DESC, s.area_km2 DESC, s.key;
 
+-- name: DeleteMavzes :exec
+-- KADASTR: decision 0031. The import replaces every mavze; their links go with them.
+DELETE FROM mavzes;
+
+-- name: MahallaNames :many
+-- KADASTR: decision 0031. What a row of mavzes.tsv names: a district's mahalla.
+SELECT p.slug AS district, m.name_uz, m.source, m.ref, m.district_id
+FROM mahallas m JOIN places p ON p.id = m.district_id
+ORDER BY p.slug, m.name_uz, m.ref;
+
+-- name: InsertMavze :exec
+-- KADASTR: decision 0031.
+INSERT INTO mavzes (key, district_id, name_uz, name_ru, name_en, kind)
+VALUES (@key, @district_id, @name_uz, @name_ru, @name_en, @kind);
+
+-- name: InsertMavzeMahalla :exec
+-- KADASTR: decision 0031.
+INSERT INTO mavze_mahallas (mavze_key, source, ref) VALUES (@mavze_key, @source, @ref);
+
 -- name: MavzeDistrict :one
 -- KADASTR: a mavze face uses the drawing of its majority district.
 SELECT p.slug FROM mavzes v JOIN places p ON p.id = v.district_id WHERE v.key = @key;
