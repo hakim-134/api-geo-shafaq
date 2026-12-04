@@ -52,6 +52,7 @@ type Server struct {
 	mapCache  mapCache
 	world     worldCache
 	faces     faceCache
+	buses     busDrawing
 	mahallas  sync.Map // KADASTR: decision 0023. District slug and face kind to *mahallaDrawing.
 
 	cookieName   string
@@ -73,13 +74,14 @@ type Deps struct {
 	Rooms   *room.Hub
 	// WarmWorld draws the world's maps in the background at start (the first takes seconds).
 	WarmWorld bool
+	// Buses are Tashkent's routes; nil means the embedded data/buses/buses.json.
+	Buses []places.BusRoute
 }
 
 // New builds the API's handler: the generated routes, wrapped in the middleware.
 func New(d Deps) http.Handler {
 	s := &Server{
-		learn: learn.New(d.DB),
-		db:    d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
+		db: d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
 		catalog: d.Catalog, places: d.Places, demo: d.Demo, limit: kv.Limiter{C: d.Valkey}, version: d.Config.Version,
 		cookieName: "sg_session", cookieSecure: d.Config.CookieSecure, cookieDomain: d.Config.CookieDomain,
 		sessionTTL: d.Config.SessionTTL, trustProxy: d.Config.TrustProxy,
@@ -87,6 +89,11 @@ func New(d Deps) http.Handler {
 		google: &auth.Google{ClientID: d.Config.GoogleClientID},
 		rooms:  d.Rooms, publicURL: d.Config.PublicURL,
 	}
+	s.buses.routes = d.Buses
+	if s.buses.routes == nil {
+		s.buses.routes = places.Buses()
+	}
+	s.learn = learn.New(d.DB, s.buses.routes)
 	origins := Origins(d.Config.WebOrigins)
 	s.origins = origins
 	if d.WarmWorld {

@@ -55,7 +55,7 @@ to keep playing, real numbers only.
 - **One map, one behaviour.** A tap on a map zooms in, in place; a map never leads to
   another page with another map.
 - **Every map of borders zooms** (pinch, drag, wheel), names show only where they fit (never
-  in a quiz), and a page with a map never scrolls up and down: the map takes the room left.
+  in a quiz where a name is the answer; the bus quiz shows the districts' names), and a page with a map never scrolls up and down: the map takes the room left.
 
 ## How to finish a task
 

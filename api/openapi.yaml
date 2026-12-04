@@ -665,6 +665,30 @@ paths:
               schema: { $ref: "#/components/schemas/MahallaMap" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /v1/places/{slug}/buses:
+    get:
+      tags: [maps]
+      operationId: getBusMap
+      summary: "Tashkent's buses drawn on the city's map (P1111 3.5)."
+      description: |
+        The owner's approved list of 23 popular routes (research/P1111-buses.md), each drawn
+        as one line in the same frame as `/v1/places/toshkent/map` (Web Mercator, the longer
+        side 1000, y down), so the game lays the lines exactly over the city's districts. A
+        route that leaves the city runs past the frame (115 to Salar, 24 to Do‘rmon). The lines
+        come from OpenStreetMap (© OpenStreetMap contributors, ODbL), the four it lacks built
+        by us along its streets and stops; every line was checked against Yandex's map before
+        it went in (`data/buses/README.md`). Only `toshkent` answers; any other place is 404.
+        The same for everyone, cached a day.
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: The drawing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BusMap" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /v1/games:
     post:
       tags: [games]
@@ -1358,14 +1382,14 @@ components:
       type: object
       required: [id, topic, area, steps, count, known, levels, level, bests]
       properties:
-        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent)." }
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`." }
         topic:
           type: string
-          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals]
-          description: "What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village."
+          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals, buses]
+          description: "What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number."
         area:
           type: string
-          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas, `dunyo` or a continent for the world); also the quiz's face.
+          description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas, `dunyo` or a continent for the world, `toshkent` for buses); also the quiz's face.
         steps:
           type: integer
           enum: [1, 2]
@@ -1406,7 +1430,7 @@ components:
       type: object
       required: [id, name, known]
       properties:
-        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`." }
+        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages." }
         name: { $ref: "#/components/schemas/Text" }
         part:
           type: string
@@ -2060,6 +2084,56 @@ components:
         hint:
           $ref: "#/components/schemas/Text"
           description: As a quiz item's `hint` (decision 0031); the game shows it beside the name when the shape is tapped. Absent when there is none.
+
+    BusMap:
+      description: |
+        Tashkent's buses (P1111 3.5) in the frame of `/v1/places/toshkent/map`: the same
+        `width` and `height`, the same units.
+      type: object
+      required: [slug, width, height, routes]
+      properties:
+        slug: { type: string, example: toshkent }
+        width: { type: number, format: double }
+        height: { type: number, format: double }
+        routes:
+          type: array
+          description: In the quiz's order, the busiest first.
+          items: { $ref: "#/components/schemas/BusRoute" }
+
+    BusRoute:
+      type: object
+      required: [slug, number, d, label, box, from, to, stops]
+      properties:
+        slug:
+          type: string
+          description: "`bus-<number>`, lower case: the quiz item's id."
+          example: bus-9t
+        number: { type: string, description: The number on the bus., example: 9T }
+        d:
+          type: string
+          description: The line as an SVG path (`M x y L x y …`), one direction, end to end. It may run past the frame where the route leaves the city.
+        label:
+          $ref: "#/components/schemas/PlaceMapPoint"
+          description: The point halfway along the line (`slug` the route's); the game takes the routes nearest to it as the wrong choices.
+        box:
+          $ref: "#/components/schemas/Frame"
+          description: The line's bounding box, for the camera after the answer.
+        from: { $ref: "#/components/schemas/Text" }
+        to: { $ref: "#/components/schemas/Text" }
+        stops:
+          type: array
+          description: The route's main stops in order, 5–8 of them, the first `from` and the last `to`; the game names them after the answer.
+          items: { $ref: "#/components/schemas/BusStop" }
+
+    BusStop:
+      type: object
+      required: [name, x, y]
+      properties:
+        name:
+          $ref: "#/components/schemas/Text"
+          description: "\"Chilonzor metrosi\", \"метро Чиланзар\", \"Chilonzor metro\"."
+        x: { type: number, format: double }
+        y: { type: number, format: double }
 
     Frame:
       type: object

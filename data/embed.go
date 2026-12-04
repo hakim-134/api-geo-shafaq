@@ -3,6 +3,8 @@
 //	v0/locations.json  680 exact Yandex panorama positions all over Uzbekistan (v0's pool)
 //	v0/tashkent.json   185 main Tashkent streets with 2 356 points, and 49 metro stations
 //	                   (© OpenStreetMap contributors, ODbL)
+//	buses/buses.json   Tashkent's popular bus routes: line, from, to and main stops
+//	                   (© OpenStreetMap contributors, ODbL; see buses/README.md)
 //	mavzes/mavzes.tsv  KADASTR: the mavze of each Tashkent and Qibray mahalla, researched by
 //	                   hand (decision 0031); names only, no borders
 package data
@@ -19,3 +21,8 @@ var Mavzes string
 
 //go:embed world/*.topojson world/countries.json
 var World embed.FS
+
+// Buses is buses/buses.json.
+//
+//go:embed buses/buses.json
+var Buses []byte

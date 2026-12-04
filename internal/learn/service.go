@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/hakim-134/api-geo-shafaq/internal/places"
 	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
@@ -25,10 +26,12 @@ type Service struct {
 	q            *store.Queries
 	mu           sync.Mutex
 	local, world []definition
+	buses        []places.BusRoute
 }
 
-func New(pool *pgxpool.Pool) *Service {
-	return &Service{pool: pool, q: store.New(pool)}
+// New serves the quizzes; buses are Tashkent's routes for the bus quiz (none: no bus quiz).
+func New(pool *pgxpool.Pool, buses []places.BusRoute) *Service {
+	return &Service{pool: pool, q: store.New(pool), buses: buses}
 }
 
 func (s *Service) quizzes(ctx context.Context) ([]definition, error) {
@@ -71,7 +74,8 @@ func (s *Service) localQuizzes(ctx context.Context) ([]definition, error) {
 	if err != nil {
 		return nil, err
 	}
-	s.local = append(defs, mahallaQuizzes(mahallas, mavzes)...)
+	defs = append(defs, mahallaQuizzes(mahallas, mavzes)...)
+	s.local = append(defs, busQuizzes(s.buses, rows)...)
 	return s.local, nil
 }
 

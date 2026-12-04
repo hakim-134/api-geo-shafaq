@@ -55,6 +55,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `internal/httpapi` | handlers for the generated routes, CORS, the write check, metrics |
 | `internal/store` | sqlc output; never edit by hand |
 | `data/v0` | v0's panorama pools, the seed of the library |
+| `data/buses` | Tashkent's popular bus routes (`buses.json`: line, ends and main stops), from OpenStreetMap; how it was made is in `data/buses/README.md` |
 | `data/mavzes` | KADASTR: `mavzes.tsv`, the mavze of each Tashkent and Qibray mahalla, researched by hand (decision 0031) |
 
 KADASTR: `shafaq-tools border -mahallas <path>` redraws the Mirzo Ulug‘bek / Yashnobod border from the cadastre’s mahallas (decision 0023) and re-tags every panorama. `setup` uses the file named by `KADASTR_MAHALLAS` when present.
@@ -190,6 +191,10 @@ KADASTR: Decision 0031 groups whole mahallas into mavzes: any name people use be
 KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`; remove `data/mavzes/`.
 KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
 
+### Tashkent's buses
+
+`buses-toshkent` (topic `buses`, one step) quizzes the routes of `data/buses/buses.json` in the file's order, the busiest first; its items are `bus-<number>` in lower case (`bus-9t`), named by the number. It exists only when the file has routes and the place `toshkent` exists. The file is built into the binary: rebuild after changing it (restart after importing places). `GET /v1/places/toshkent/buses` draws every route in the frame of `/v1/places/toshkent/map` (the file's WGS 84 points go through Web Mercator and the map's `x0`, `y1`, `k`): the path, a `label` halfway along the line, its `box`, and the main stops. Any other place, or no routes, is a 404. Drawn once per process; browsers keep it a day.
+
 ### World atlas
 
 `shafaq-tools world` replaces the countries and plain land from `data/world/` in one
@@ -282,4 +287,4 @@ server pulls `main`, rebuilds, migrates and restarts.
   `docker compose exec -u postgres db restore-test.sh`.
 - Health: `/v1/health`; readiness (database and Valkey): `/v1/ready`.
 
-Data: places, streets and metro © OpenStreetMap contributors (ODbL).
+Data: places, streets, metro and bus lines © OpenStreetMap contributors (ODbL).

@@ -3,6 +3,7 @@ package httpapi
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/hakim-134/api-geo-shafaq/internal/places"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -51,7 +52,7 @@ func TestLearnProgress(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := New(Deps{DB: pool, Players: ps})
+	h := New(Deps{DB: pool, Players: ps, Buses: []places.BusRoute{}}) // the bus quiz has its own test
 	place := func(slug, parent, kind string, size int) {
 		t.Helper()
 		_, err := pool.Exec(ctx, `INSERT INTO places (slug, name_uz, parent_id, kind, size_km, geom, geom_simple)
