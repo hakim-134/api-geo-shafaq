@@ -222,6 +222,31 @@ type ProviderUsage struct {
 	StopTold bool
 }
 
+type Race struct {
+	ID        uuid.UUID
+	RoomCode  string
+	Quiz      string
+	Topic     string
+	Area      string
+	Size      int32
+	Kind      string
+	Questions []string
+	StartedAt time.Time
+	EndedAt   time.Time
+}
+
+type RacePlayer struct {
+	RaceID uuid.UUID
+	UserID uuid.UUID
+	Place  int32
+	Rights int32
+	Ms     int32
+	Done   bool
+	Picks  []string
+	Times  []int32
+	Seat   int32
+}
+
 type Report struct {
 	ID         int64
 	ReporterID uuid.UUID

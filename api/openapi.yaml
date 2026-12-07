@@ -105,6 +105,27 @@ paths:
               schema: { $ref: "#/components/schemas/GamePage" }
         "401": { $ref: "#/components/responses/Error" }
 
+  /v1/me/races:
+    get:
+      tags: [rooms]
+      operationId: listMyRaces
+      summary: The player's finished quiz races with friends, newest first (P1111 3.6).
+      parameters:
+        - name: page
+          in: query
+          description: A numbered page (1 is the newest).
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 10 }
+      responses:
+        "200":
+          description: A page of races
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RacePage" }
+        "401": { $ref: "#/components/responses/Error" }
+
   /v1/me/streets:
     get:
       tags: [accounts]
@@ -1023,6 +1044,76 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
         "503": { $ref: "#/components/responses/Error" }
+
+  /v1/rooms/{code}/quiz:
+    post:
+      tags: [rooms]
+      operationId: setRoomQuiz
+      summary: The host sets the quiz the room races at, or (no `quiz`) goes back to streets; between games (back to the lobby).
+      description: |
+        P1111 3.6, "Do‘stlar bilan": a room with a quiz plays a race of it instead of streets.
+        The room's map and rules stay as they were, for when it goes back to streets. Errors:
+        `bad_input` (an unknown quiz, a size that is not one of its levels, a kind it cannot
+        be asked in), `not_host`, `wrong_phase` (a game is on).
+      parameters:
+        - $ref: "#/components/parameters/RoomCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoomQuizSet" }
+      responses:
+        "200": { $ref: "#/components/responses/RoomState" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /v1/rooms/{code}/answers:
+    post:
+      tags: [rooms]
+      operationId: answerRoomRace
+      summary: A racer answers the race's question `n`; the server judges it and keeps the time.
+      description: |
+        Answers come in order. `n` at or below the racer's `answered` is taken as already
+        given (the state, nothing changes), so a retry is safe; `n` beyond the next one is
+        `bad_input`. `wrong_phase`: no race is on, it is still counting down, or it is over.
+        `not_in_room`: the caller is no racer of this race (joined after it started).
+      parameters:
+        - $ref: "#/components/parameters/RoomCode"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoomRaceAnswer" }
+      responses:
+        "200": { $ref: "#/components/responses/RoomState" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /v1/races/{raceId}:
+    get:
+      tags: [rooms]
+      operationId: getRace
+      summary: A finished race, question by question, for everyone who has its link.
+      description: |
+        Saved when the race ends: who raced, everyone's answer to every question and its time,
+        and each racer's previous race at the same quiz and size, so friends can go over it
+        afterwards (where each went wrong, and how they are improving).
+      parameters:
+        - name: raceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: The race
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Race" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /v1/rooms/{code}/start:
     post:
@@ -2186,6 +2277,191 @@ components:
       properties:
         map: { type: string, description: The map's slug. }
         rules: { $ref: "#/components/schemas/Rules" }
+        quiz:
+          $ref: "#/components/schemas/RoomQuiz"
+          description: '"Do‘stlar bilan" on a quiz: the room races at it from the start (P1111 3.6).'
+
+    RoomQuiz:
+      description: |
+        The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
+        `levels` (the race asks the first `size` places, in an order the server shuffles);
+        `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
+        few). A bus quiz is asked only as `name`: the server sets it.
+      type: object
+      required: [id, size, kind]
+      properties:
+        id: { type: string, description: The quiz's id (`QuizCard.id`). }
+        size: { type: integer, minimum: 1 }
+        kind:
+          type: string
+          enum: [find, name]
+
+    RoomQuizSet:
+      type: object
+      properties:
+        quiz:
+          $ref: "#/components/schemas/RoomQuiz"
+          description: Absent to go back to streets.
+
+    RoomRaceAnswer:
+      type: object
+      required: [race, "n", pick]
+      properties:
+        race:
+          type: string
+          format: uuid
+          description: The race it answers (`RoomRace.id`); an answer to another race (a rematch started since) is `wrong_phase`.
+        "n": { type: integer, minimum: 1, description: The question, counted from 1 in `RoomRace.questions`. }
+        pick:
+          type: string
+          description: >-
+            The shape the racer chose: the asked item's `place`, or its `id` where it has none
+            (for two steps, the part when that step was missed). Empty when the question's clock
+            ran out. At most 128 characters, no control characters (`bad_input`).
+
+    RoomRace:
+      description: |
+        A race at the room's quiz (P1111 3.6): everyone gets the same `questions` in the same
+        order, at their own pace, each with Sinov's clock (15 s to find, 25 s to find in two
+        steps, 10 s to name). The server judges every answer and keeps the time on its own
+        clock, from the start to the racer's last answer. The race ends when every present
+        racer has answered everything, or by itself at its deadline; what is unanswered then
+        counts as wrong. Best first: more right answers, then less time. Kept through `final`
+        for the podium; gone once the room is back in its lobby.
+      type: object
+      required: [id, questions, runs]
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The race's id; once it has ended it is saved, at `/v1/races/{id}`.
+        questions:
+          type: array
+          description: The asked items' ids (`QuizItem.id`), in order.
+          items: { type: string }
+        startsInMs:
+          type: integer
+          description: Counting down before the first question (3 s); absent once the race is on.
+        remainingMs:
+          type: integer
+          description: While the race is on, milliseconds until it ends by itself.
+        runs:
+          type: array
+          description: One per racer (the players in the room when it started), best first.
+          items: { $ref: "#/components/schemas/RoomRun" }
+
+    RoomRun:
+      type: object
+      required: [player, answered, rights, ms, done]
+      properties:
+        player: { type: string, format: uuid }
+        answered: { type: integer, description: Questions answered so far. }
+        rights: { type: integer }
+        ms:
+          type: integer
+          description: From the race's start to the racer's last answer, by the server's clock; for a racer who had not finished when the race ended, the race's whole length.
+        done: { type: boolean, description: Answered every question. }
+        picks:
+          type: array
+          description: The racer's answer to each question, as `RoomRaceAnswer.pick` (empty when its clock ran out). Sent on the podium (`final`) only, not while the race is on.
+          items: { type: string }
+        times:
+          type: array
+          description: How long each answer took, milliseconds, by the server's clock (from the previous answer, or the start). On the podium only, as `picks`.
+          items: { type: integer }
+        previous: { $ref: "#/components/schemas/RacePrevious" }
+
+    RacePrevious:
+      description: The racer's last earlier race at the same quiz and size, when there is one; set when the race ends.
+      type: object
+      required: [rights, ms]
+      properties:
+        rights: { type: integer }
+        ms: { type: integer }
+
+    RaceQuizRef:
+      description: The quiz a race was at, with what the game needs to name it as O‘rganish does ("Dunyo bayroqlari").
+      type: object
+      required: [id, topic, area, size, kind]
+      properties:
+        id: { type: string }
+        topic:
+          type: string
+          description: "As `QuizCard.topic`; KADASTR: `mahallas` and `mavzes` exist because of decision 0023's data."
+          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals, buses]
+        area:
+          type: object
+          required: [slug, name]
+          description: The place whose map it plays on (`QuizCard.area`), with its own name; also its face.
+          properties:
+            slug: { type: string }
+            name: { $ref: "#/components/schemas/Text" }
+        size: { type: integer }
+        kind:
+          type: string
+          enum: [find, name]
+
+    Race:
+      description: A finished race (P1111 3.6), as saved when it ended.
+      type: object
+      required: [id, quiz, room, startedAt, questions, racers]
+      properties:
+        id: { type: string, format: uuid }
+        quiz: { $ref: "#/components/schemas/RaceQuizRef" }
+        room: { type: string, description: The room's code. }
+        startedAt: { type: string, format: date-time }
+        questions:
+          type: array
+          description: The asked items' ids, in order.
+          items: { type: string }
+        racers:
+          type: array
+          description: Best first (more right answers, then less time).
+          items: { $ref: "#/components/schemas/RaceRacer" }
+
+    RaceRacer:
+      type: object
+      required: [player, seat, place, rights, ms, done, picks, times]
+      properties:
+        player: { $ref: "#/components/schemas/PublicUser" }
+        seat: { type: integer, description: "The racer's place in the room's order (0 first): their colour, as the room gave it." }
+        place: { type: integer, description: "1 for the best; a tie (the same rights and time) shares it." }
+        rights: { type: integer }
+        ms: { type: integer }
+        done: { type: boolean }
+        picks:
+          type: array
+          description: One per question answered (as `RoomRun.picks`); fewer than the questions when the race ended first.
+          items: { type: string }
+        times:
+          type: array
+          items: { type: integer }
+        previous: { $ref: "#/components/schemas/RacePrevious" }
+
+    RaceListItem:
+      type: object
+      required: [id, quiz, startedAt, players, others, place, rights, ms]
+      properties:
+        id: { type: string, format: uuid }
+        quiz: { $ref: "#/components/schemas/RaceQuizRef" }
+        startedAt: { type: string, format: date-time }
+        players: { type: integer }
+        others:
+          type: array
+          description: The other racers, best first, at most 4 (`players` counts them all), so a row tells one race from another.
+          items: { $ref: "#/components/schemas/PublicUser" }
+        place: { type: integer }
+        rights: { type: integer }
+        ms: { type: integer }
+
+    RacePage:
+      type: object
+      required: [races, total]
+      properties:
+        races:
+          type: array
+          items: { $ref: "#/components/schemas/RaceListItem" }
+        total: { type: integer, description: All the player's races. }
 
     RoomRules:
       type: object
@@ -2217,9 +2493,9 @@ components:
     RoomPhase:
       type: string
       description: |
-        lobby: waiting for the host to start; playing: a round is on; result: a round's
-        result, the room goes on by itself (`nextMs`) or when the host says; final: the
-        game's table, the host starts again.
+        lobby: waiting for the host to start; playing: a round is on (with a quiz, the
+        race is on); result: a round's result, the room goes on by itself (`nextMs`) or when
+        the host says (never in a race); final: the game's table, the host starts again.
       enum: [lobby, playing, result, final]
 
     RoomState:
@@ -2263,8 +2539,14 @@ components:
             A result: milliseconds until the next round (or, after the last, the table) starts
             by itself. The result's reveal takes the first 3 s, then a 10 s ring. Absent once
             the host holds it.
-        max: { type: integer, description: The best possible total so far. }
+        max: { type: integer, description: "The best possible total so far; in a race, the number of questions." }
         maxPlayers: { type: integer }
+        quiz:
+          $ref: "#/components/schemas/RoomQuiz"
+          description: Set when the room races at a quiz instead of playing streets (P1111 3.6); `round` and `results` then stay empty.
+        race:
+          $ref: "#/components/schemas/RoomRace"
+          description: The race, while it is on and on its podium (`playing`, `final`).
 
     RoomPlayer:
       type: object
@@ -2278,7 +2560,7 @@ components:
         trail: { type: string, description: "The shop's trail the player wears: their line on the result, on every phone." }
         online: { type: boolean, description: Has the room open now. }
         left: { type: boolean, description: Left during this game; kept in its table. }
-        total: { type: integer }
+        total: { type: integer, description: "The game's points; in a race, the right answers." }
         guessed: { type: boolean, description: Answered in the current round. }
 
     RoomRound:

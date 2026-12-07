@@ -171,22 +171,9 @@ func (s *Service) Create(ctx context.Context, userID uuid.UUID, slug string, r *
 // rules are valid (r nil = the map's own) and it has panoramas today; a place with fewer than the
 // rules' rounds plays them all, a shorter game.
 func (s *Service) Prepare(ctx context.Context, slug string, r *rules.Rules) (*maps.Map, rules.Rules, error) {
-	m, err := s.Catalog.Get(ctx, slug)
-	if errors.Is(err, maps.ErrNotFound) {
-		return nil, rules.Rules{}, ErrNotFound
-	}
+	m, rs, err := s.MapRules(ctx, slug, r)
 	if err != nil {
-		return nil, rules.Rules{}, err
-	}
-	rs := m.Rules
-	if r != nil {
-		rs = *r
-	}
-	if rs.Providers == nil {
-		rs.Providers = []string{}
-	}
-	if err := rs.Validate(s.Reg.Known()); err != nil {
-		return nil, rs, ErrBadInput
+		return nil, rs, err
 	}
 	allowed := s.Reg.Allowed(rs.Providers)
 	if rs.Movement == rules.Move && !s.Reg.CanMove(allowed) {
@@ -208,6 +195,28 @@ func (s *Service) Prepare(ctx context.Context, slug string, r *rules.Rules) (*ma
 	}
 	if m.RoundCount(open) < max(rs.Rounds, 1) {
 		return nil, rs, ErrDailyCap
+	}
+	return m, rs, nil
+}
+
+// MapRules loads the map and validates the requested rules without requiring any panoramas.
+func (s *Service) MapRules(ctx context.Context, slug string, r *rules.Rules) (*maps.Map, rules.Rules, error) {
+	m, err := s.Catalog.Get(ctx, slug)
+	if errors.Is(err, maps.ErrNotFound) {
+		return nil, rules.Rules{}, ErrNotFound
+	}
+	if err != nil {
+		return nil, rules.Rules{}, err
+	}
+	rs := m.Rules
+	if r != nil {
+		rs = *r
+	}
+	if rs.Providers == nil {
+		rs.Providers = []string{}
+	}
+	if err := rs.Validate(s.Reg.Known()); err != nil {
+		return nil, rs, ErrBadInput
 	}
 	return m, rs, nil
 }

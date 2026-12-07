@@ -101,6 +101,7 @@ func New(d Deps) http.Handler {
 	}
 	if s.rooms != nil {
 		s.rooms.Encode = s.encodeRoom
+		s.rooms.Quizzes = s.learn // a room races at O‘rganish's quizzes
 	}
 	mux := http.NewServeMux()
 	oapi.HandlerWithOptions(s, oapi.StdHTTPServerOptions{

@@ -1,6 +1,7 @@
 package learn
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"maps"
@@ -229,4 +230,29 @@ func (s *Service) Save(ctx context.Context, user uuid.UUID, id string, answers [
 		return nil
 	})
 	return card, err
+}
+
+// RaceItem is a quiz item as a room race asks it: Target is the shape a player taps or picks
+// for it (the item's place, or its id where it has none).
+type RaceItem struct{ ID, Target string }
+
+// RaceQuiz is a quiz for a room race (P1111 3.6): its items in the ladder's order, no progress.
+type RaceQuiz struct {
+	Topic  string
+	Area   string // the place whose map it plays on
+	Steps  int
+	Levels []int
+	Items  []RaceItem
+}
+
+func (s *Service) RaceQuiz(ctx context.Context, id string) (RaceQuiz, error) {
+	d, err := s.find(ctx, id)
+	if err != nil {
+		return RaceQuiz{}, err
+	}
+	items := make([]RaceItem, len(d.items))
+	for i, item := range d.items {
+		items[i] = RaceItem{ID: item.ID, Target: cmp.Or(item.Place, item.ID)}
+	}
+	return RaceQuiz{Topic: d.card.Topic, Area: d.card.Area, Steps: d.card.Steps, Levels: slices.Clone(d.card.Levels), Items: items}, nil
 }

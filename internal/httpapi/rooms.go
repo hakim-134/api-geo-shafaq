@@ -1,15 +1,19 @@
 package httpapi
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"log/slog"
 	"net/http"
 	"slices"
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 
 	"github.com/hakim-134/api-geo-shafaq/internal/game"
@@ -51,7 +55,7 @@ func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, err)
 		return
 	}
-	rm, err := s.rooms.Create(r.Context(), who(u), body.Map, rulesIn(body.Rules))
+	rm, err := s.rooms.Create(r.Context(), who(u), body.Map, rulesIn(body.Rules), quizIn(body.Quiz))
 	if err != nil {
 		fail(w, r, err)
 		return
@@ -105,6 +109,62 @@ func (s *Server) SetRoomRules(w http.ResponseWriter, r *http.Request, code oapi.
 		}
 		return rm.SetRules(r.Context(), u.ID, body.Map, rulesIn(body.Rules))
 	})
+}
+
+func (s *Server) SetRoomQuiz(w http.ResponseWriter, r *http.Request, code oapi.RoomCode) {
+	var body oapi.RoomQuizSet
+	if !decode(r, &body) {
+		writeError(w, http.StatusBadRequest, "bad_input")
+		return
+	}
+	s.inRoom(w, r, code, func(rm *room.Room, u *store.User) error {
+		return rm.SetQuiz(r.Context(), u.ID, quizIn(body.Quiz))
+	})
+}
+
+// AnswerRoomRace has its own limit: a racer may answer every 300 ms through a whole race.
+func (s *Server) AnswerRoomRace(w http.ResponseWriter, r *http.Request, code oapi.RoomCode) {
+	u := s.player(w, r)
+	if u == nil {
+		return
+	}
+	body, ok := decodeRaceAnswer(r)
+	if !ok {
+		writeError(w, http.StatusBadRequest, "bad_input")
+		return
+	}
+	if !s.allow(w, r, "room-answer:"+u.ID.String(), 300, time.Minute) {
+		return
+	}
+	rm, err := s.rooms.Get(r.Context(), code)
+	if err != nil {
+		fail(w, r, err)
+		return
+	}
+	if err := rm.Answer(r.Context(), u.ID, body.Race, body.N, body.Pick); err != nil {
+		fail(w, r, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.roomOut(r.Context(), rm.View(u.ID)))
+}
+
+// Check the raw UTF-8 before encoding/json can replace bad bytes in a pick.
+func decodeRaceAnswer(r *http.Request) (oapi.RoomRaceAnswer, bool) {
+	var fields struct {
+		Race *uuid.UUID `json:"race"`
+		N    int        `json:"n"`
+		Pick *string    `json:"pick"`
+	}
+	data, err := io.ReadAll(r.Body) // the server bounds request bodies
+	if err != nil || !utf8.Valid(data) || !json.Valid(data) {
+		return oapi.RoomRaceAnswer{}, false
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if dec.Decode(&fields) != nil || fields.Race == nil || fields.Pick == nil {
+		return oapi.RoomRaceAnswer{}, false
+	}
+	return oapi.RoomRaceAnswer{Race: *fields.Race, N: fields.N, Pick: *fields.Pick}, true
 }
 
 func (s *Server) StartRoomGame(w http.ResponseWriter, r *http.Request, code oapi.RoomCode) {
@@ -490,7 +550,40 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 		}
 		out.Results = append(out.Results, rr)
 	}
+	if q := v.Quiz; q != nil {
+		out.Quiz = &oapi.RoomQuiz{Id: q.ID, Size: q.Size, Kind: oapi.RoomQuizKind(q.Kind)}
+	}
+	if race := v.Race; race != nil {
+		rr := oapi.RoomRace{Id: race.ID, Questions: race.Questions, Runs: make([]oapi.RoomRun, 0, len(race.Runs))}
+		if race.StartsIn != nil {
+			ms := int(*race.StartsIn / time.Millisecond)
+			rr.StartsInMs = &ms
+		}
+		if race.Remaining != nil {
+			ms := int(*race.Remaining / time.Millisecond)
+			rr.RemainingMs = &ms
+		}
+		for _, run := range race.Runs {
+			racer := oapi.RoomRun{
+				Player: run.Player, Answered: run.Answered, Rights: run.Rights, Ms: run.Ms, Done: run.Done,
+				Previous: previousOut(run.Previous),
+			}
+			if v.Phase == room.Final {
+				picks, times := orNone(run.Picks), orNone(run.Times)
+				racer.Picks, racer.Times = &picks, &times
+			}
+			rr.Runs = append(rr.Runs, racer)
+		}
+		out.Race = &rr
+	}
 	return out
+}
+
+func quizIn(q *oapi.RoomQuiz) *room.Quiz {
+	if q == nil {
+		return nil
+	}
+	return &room.Quiz{ID: q.Id, Size: q.Size, Kind: string(q.Kind)}
 }
 
 func placeOut(p places.Info) oapi.PlaceInfo {

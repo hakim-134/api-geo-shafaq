@@ -26,13 +26,20 @@ import (
 
 // memStore is Valkey for tests.
 type memStore struct {
-	mu sync.Mutex
-	m  map[string][]byte
+	mu      sync.Mutex
+	m       map[string][]byte
+	closing map[string]bool
 }
 
-func (s *memStore) Save(_ context.Context, code string, data []byte) error {
+func (s *memStore) Save(_ context.Context, code string, data []byte, closing bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if closing {
+		if s.closing == nil {
+			s.closing = make(map[string]bool)
+		}
+		s.closing[code] = true
+	}
 	s.m[code] = append([]byte(nil), data...)
 	return nil
 }
@@ -47,7 +54,18 @@ func (s *memStore) Delete(_ context.Context, code string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.m, code)
+	delete(s.closing, code)
 	return nil
+}
+
+func (s *memStore) ClosingRooms(context.Context) ([]string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var codes []string
+	for code := range s.closing {
+		codes = append(codes, code)
+	}
+	return codes, nil
 }
 
 func (s *memStore) TTL() time.Duration { return 2 * time.Hour }
@@ -170,7 +188,7 @@ func must(t *testing.T, err error) {
 func (f *fixture) open(rs *rules.Rules) (*Room, []*page) {
 	f.t.Helper()
 	ctx := context.Background()
-	rm, err := f.hub.Create(ctx, f.users[0], "city", rs)
+	rm, err := f.hub.Create(ctx, f.users[0], "city", rs, nil)
 	must(f.t, err)
 	var pages []*page
 	for _, u := range f.users {
@@ -423,7 +441,7 @@ func TestOldRoomSnapshotScoresByTheGamesSize(t *testing.T) {
 	must(t, err)
 	raw, err = json.Marshal(snapshot)
 	must(t, err)
-	must(t, f.store.Save(ctx, code, raw))
+	must(t, f.store.Save(ctx, code, raw, false))
 
 	restored, err := f.newHub().Get(ctx, code)
 	must(t, err)
@@ -478,7 +496,7 @@ func TestAPlayerWhoIsGoneIsWaitedForAMoment(t *testing.T) {
 func TestHostToolsAndLimits(t *testing.T) {
 	f := setup(t, MaxPlayers+1)
 	ctx := context.Background()
-	rm, err := f.hub.Create(ctx, f.users[0], "city", roomRules(1, 0))
+	rm, err := f.hub.Create(ctx, f.users[0], "city", roomRules(1, 0), nil)
 	must(t, err)
 	pages := map[uuid.UUID]*page{}
 	for i, u := range f.users {

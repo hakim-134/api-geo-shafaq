@@ -232,3 +232,55 @@ func TestMergeLearnProgress(t *testing.T) {
 		}
 	}
 }
+
+// A guest's saved races move with them; a race both raced in keeps the kept account's row.
+func TestMergeMovesRaces(t *testing.T) {
+	pool := testdb.New(t)
+	ctx := t.Context()
+	q := store.New(pool)
+	s := &Service{Pool: pool, Q: q, TTL: time.Hour}
+	keep, _, err := s.NewGuest(ctx, "keep")
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, _, err := s.NewGuest(ctx, "other")
+	if err != nil {
+		t.Fatal(err)
+	}
+	both, alone := uuid.New(), uuid.New()
+	for _, id := range []uuid.UUID{both, alone} {
+		err := q.CreateRace(ctx, store.CreateRaceParams{ID: id, RoomCode: "RACES", Quiz: "uz-regions", Topic: "regions",
+			Area: "uzbekistan", Size: 5, Kind: "find", Questions: []string{}, StartedAt: time.Now(), EndedAt: time.Now()})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, rc := range []store.CreateRacePlayerParams{
+		{RaceID: both, UserID: keep.ID, Place: 1, Rights: 5},
+		{RaceID: both, UserID: other.ID, Place: 2, Rights: 3},
+		{RaceID: alone, UserID: other.ID, Place: 1, Rights: 4},
+	} {
+		rc.Picks, rc.Times = []string{}, []int32{}
+		if err := q.CreateRacePlayer(ctx, rc); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := s.merge(ctx, keep.ID, other.ID); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := q.MyRaces(ctx, store.MyRacesParams{UserID: keep.ID, Lim: 10})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rights := map[uuid.UUID]int32{}
+	for _, r := range rows {
+		rights[r.ID] = r.Rights
+	}
+	if len(rows) != 2 || rights[both] != 5 || rights[alone] != 4 {
+		t.Fatalf("the kept account's races: %+v", rows)
+	}
+	var left int
+	if err := pool.QueryRow(ctx, `SELECT count(*) FROM race_players WHERE user_id = $1`, other.ID).Scan(&left); err != nil || left != 0 {
+		t.Fatalf("the other's rows: %d, %v", left, err)
+	}
+}

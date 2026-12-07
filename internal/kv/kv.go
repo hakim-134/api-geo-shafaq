@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -57,8 +58,28 @@ const roomTTL = 2 * time.Hour
 
 func (s Rooms) key(code string) string { return "room:" + code }
 
-func (s Rooms) Save(ctx context.Context, code string, data []byte) error {
-	return s.C.Set(ctx, s.key(code), data, roomTTL).Err()
+const closingPrefix = "room-closing:"
+
+func (s Rooms) Save(ctx context.Context, code string, data []byte, closing bool) error {
+	if !closing {
+		return s.C.Set(ctx, s.key(code), data, roomTTL).Err()
+	}
+	// A closed room has no reconnecting page to load its remaining race saves after a restart.
+	_, err := s.C.TxPipelined(ctx, func(p redis.Pipeliner) error {
+		p.Set(ctx, s.key(code), data, roomTTL)
+		p.Set(ctx, closingPrefix+code, "", roomTTL)
+		return nil
+	})
+	return err
+}
+
+func (s Rooms) ClosingRooms(ctx context.Context) ([]string, error) {
+	var codes []string
+	it := s.C.Scan(ctx, 0, closingPrefix+"*", 128).Iterator()
+	for it.Next(ctx) {
+		codes = append(codes, strings.TrimPrefix(it.Val(), closingPrefix))
+	}
+	return codes, it.Err()
 }
 
 func (s Rooms) Load(ctx context.Context, code string) ([]byte, error) {
@@ -70,7 +91,7 @@ func (s Rooms) Load(ctx context.Context, code string) ([]byte, error) {
 }
 
 func (s Rooms) Delete(ctx context.Context, code string) error {
-	return s.C.Del(ctx, s.key(code)).Err()
+	return s.C.Del(ctx, s.key(code), closingPrefix+code).Err()
 }
 
 func (s Rooms) TTL() time.Duration { return roomTTL }

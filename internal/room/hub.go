@@ -30,7 +30,8 @@ const (
 
 // Store keeps the rooms' snapshots: Valkey on the server, a map in tests.
 type Store interface {
-	Save(ctx context.Context, code string, data []byte) error
+	Save(ctx context.Context, code string, data []byte, closing bool) error
+	ClosingRooms(ctx context.Context) ([]string, error)
 	Load(ctx context.Context, code string) ([]byte, error) // nil, nil: no such room
 	Delete(ctx context.Context, code string) error
 	TTL() time.Duration // how long a snapshot outlives its last save
@@ -44,6 +45,10 @@ type Hub struct {
 	// Encode turns a player's view into the message their pages get (the API's JSON).
 	Encode func(v *View) []byte
 	Now    func() time.Time
+	// Quizzes are the quizzes a room may race at (race.go).
+	Quizzes Quizzes
+	// Races keeps finished races; nil: Postgres (Pool).
+	Races RaceStore
 
 	mu    sync.Mutex
 	rooms map[string]*Room
@@ -68,9 +73,19 @@ func newCode() string {
 // NormCode is a code as typed: any case, spaces around it.
 func NormCode(code string) string { return strings.ToUpper(strings.TrimSpace(code)) }
 
-// Create opens a room on a map with rules (nil = the map's own); its creator is the host.
-func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules) (*Room, error) {
-	m, checked, err := h.Games.Prepare(ctx, slug, rs)
+// Create opens a room on a map with rules (nil = the map's own), racing at quiz if one is
+// given; its creator is the host.
+func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules, quiz *Quiz) (*Room, error) {
+	prepare := h.Games.Prepare
+	if quiz != nil {
+		q, _, err := h.quiz(ctx, *quiz)
+		if err != nil {
+			return nil, err
+		}
+		quiz = &q
+		prepare = h.Games.MapRules
+	}
+	m, checked, err := prepare(ctx, slug, rs)
 	if err != nil {
 		return nil, err
 	}
@@ -99,7 +114,7 @@ func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules)
 	}
 	now := h.now()
 	r := &Room{hub: h, m: m, conns: map[Conn]uuid.UUID{}, st: state{
-		Code: code, CreatedAt: now, Map: m.Slug, Rules: checked, Host: who.ID, Phase: Lobby,
+		Code: code, CreatedAt: now, Map: m.Slug, Rules: checked, Quiz: quiz, Host: who.ID, Phase: Lobby,
 		Players:  []*Player{{ID: who.ID, Name: who.Name, Avatar: who.Avatar, Guest: who.Guest, AwaySince: &now}},
 		GameRows: map[uuid.UUID]uuid.UUID{}, EmptySince: &now,
 	}}
@@ -116,6 +131,19 @@ func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules)
 
 // Get is a room by its code: from memory, or from its snapshot after a restart.
 func (h *Hub) Get(ctx context.Context, code string) (*Room, error) {
+	r, err := h.load(ctx, code)
+	if err != nil {
+		return nil, err
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.st.Gone {
+		return nil, ErrNotFound
+	}
+	return r, nil
+}
+
+func (h *Hub) load(ctx context.Context, code string) (*Room, error) {
 	code = NormCode(code)
 	if len(code) != codeLen {
 		return nil, ErrNotFound
@@ -138,12 +166,14 @@ func (h *Hub) Get(ctx context.Context, code string) (*Room, error) {
 	if err := json.Unmarshal(data, &r.st); err != nil {
 		return nil, fmt.Errorf("room %s snapshot: %w", code, err)
 	}
-	r.m, err = h.Games.Catalog.Get(ctx, r.st.Map)
-	if errors.Is(err, maps.ErrNotFound) {
-		return nil, ErrNotFound
-	}
-	if err != nil {
-		return nil, err
+	if !r.st.Gone {
+		r.m, err = h.Games.Catalog.Get(ctx, r.st.Map)
+		if errors.Is(err, maps.ErrNotFound) {
+			return nil, ErrNotFound
+		}
+		if err != nil {
+			return nil, err
+		}
 	}
 	// Everyone's page was cut off by the restart: from now on they are away, and get
 	// awayGrace to come back before a round goes on without them.
@@ -159,6 +189,7 @@ func (h *Hub) Get(ctx context.Context, code string) (*Room, error) {
 	if r.st.GameRows == nil {
 		r.st.GameRows = map[uuid.UUID]uuid.UUID{}
 	}
+	r.raceLoaded()
 	r.lastSave = now
 
 	h.mu.Lock()
@@ -198,7 +229,7 @@ func (h *Hub) all() []*Room {
 func (h *Hub) Rename(ctx context.Context, userID uuid.UUID, name, avatar string) {
 	for _, r := range h.all() {
 		r.mu.Lock()
-		if !r.gone {
+		if !r.st.Gone {
 			if p := r.player(userID); p != nil {
 				p.Name, p.Avatar = name, avatar
 				r.changed(ctx)
@@ -212,6 +243,7 @@ func (h *Hub) Rename(ctx context.Context, userID uuid.UUID, name, avatar string)
 func (h *Hub) Run(ctx context.Context) {
 	t := time.NewTicker(tickEvery)
 	defer t.Stop()
+	go h.resumeClosedRooms(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -236,7 +268,9 @@ func (h *Hub) Tick(ctx context.Context) {
 func (h *Hub) Shutdown(ctx context.Context) {
 	for _, r := range h.all() {
 		r.mu.Lock()
-		r.save(ctx)
+		if !r.st.Gone || len(r.st.PendingRaces) != 0 {
+			r.save(ctx)
+		}
 		for c := range r.conns {
 			c.Close("restart")
 		}

@@ -33,7 +33,9 @@ type View struct {
 	Results  []ResultView
 	NextIn   *time.Duration // a result: how long until the room goes on by itself
 	Max      int
-	Blocked  error // the caller is not in the room and cannot join it: ErrKicked, ErrFull
+	Blocked  error     // the caller is not in the room and cannot join it: ErrKicked, ErrFull
+	Quiz     *Quiz     // the room races at it instead of streets
+	Race     *RaceView // the race, on and on its podium
 }
 
 type PlayerView struct {
@@ -110,6 +112,9 @@ func (r *Room) view(id uuid.UUID) *View {
 			pv.Guessed = rd.Guesses[p.ID] != nil
 		}
 		v.Players = append(v.Players, pv)
+	}
+	if r.setRaceView(v) {
+		return v
 	}
 	if rd != nil {
 		rv := &RoundView{N: rd.N, Swap: rd.Swap, Shown: rd.ShownAt != nil, Hints: orEmpty(rd.Hints[id])}

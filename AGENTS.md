@@ -83,5 +83,9 @@ to keep playing, real numbers only.
 - **Risky ground**: scoring (`internal/score`, `internal/rules`), Barg (the in-game currency:
   a player must never earn twice), live rooms (`internal/room`, state in Valkey), and
   migrations. Change these with care and name the edge cases in your reply.
+- **Races** (decision 0035): `internal/room/race.go` handles quiz play, the view and saving
+  to `races` / `race_players`. Finished records wait in the room snapshot across settings
+  changes and rematches. Leaving, kicking, ticking and closing can end a race. Closed rooms
+  with pending writes resume on startup. Street rounds never branch on races.
 - **Yandex quota**: the free key allows ~100 panorama views a day. Nothing you write may call
   Yandex in a loop, in tests, or on start-up.

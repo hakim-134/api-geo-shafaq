@@ -153,6 +153,7 @@ func (s *Service) merge(ctx context.Context, keep, other uuid.UUID) error {
 		err := errors.Join(
 			q.MergeLearned(ctx, store.MergeLearnedParams{KeepID: keep, OtherID: other}),
 			q.MergeLearnBests(ctx, store.MergeLearnBestsParams{KeepID: keep, OtherID: other}),
+			q.MergeRaces(ctx, store.MergeRacesParams{KeepID: keep, OtherID: other}),
 			q.MergeGames(ctx, store.MergeGamesParams{UserID: keep, OtherID: other}),
 			q.MergeGuesses(ctx, store.MergeGuessesParams{UserID: keep, OtherID: other}),
 			q.MergeIdentities(ctx, store.MergeIdentitiesParams{UserID: keep, OtherID: other}),

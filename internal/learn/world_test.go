@@ -1,6 +1,7 @@
 package learn
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -93,5 +94,25 @@ func TestWorldCatalogue(t *testing.T) {
 		if !slices.Equal(got, want) {
 			t.Fatalf("%s: got %v want %v", d.card.ID, got, want)
 		}
+	}
+}
+
+func TestRaceQuiz(t *testing.T) {
+	rows := []store.WorldCountriesRow{{ID: "fr", Continent: "yevropa", NameUz: "Fransiya", CapitalUz: "Parij"}, {ID: "de", Continent: "yevropa", NameUz: "Germaniya"}}
+	s := &Service{local: []definition{}, world: worldQuizzes(rows)}
+	q, err := s.RaceQuiz(t.Context(), "flags-yevropa")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []RaceItem{{ID: "flag-fr", Target: "country-fr"}, {ID: "flag-de", Target: "country-de"}}
+	if q.Topic != "flags" || q.Steps != 1 || !slices.Equal(q.Levels, []int{2}) || !slices.Equal(q.Items, want) {
+		t.Fatalf("a flag is answered by its country's shape: %+v", q)
+	}
+	q, err = s.RaceQuiz(t.Context(), "countries-yevropa")
+	if err != nil || q.Items[0] != (RaceItem{ID: "country-fr", Target: "country-fr"}) {
+		t.Fatalf("a country by itself: %+v %v", q, err)
+	}
+	if _, err := s.RaceQuiz(t.Context(), "nowhere"); !errors.Is(err, ErrNotFound) {
+		t.Fatal(err)
 	}
 }

@@ -338,37 +338,94 @@ func (e QuizCardSteps) Valid() bool {
 
 // Defines values for QuizCardTopic.
 const (
-	AllDistricts QuizCardTopic = "all-districts"
-	Buses        QuizCardTopic = "buses"
-	Capitals     QuizCardTopic = "capitals"
-	Countries    QuizCardTopic = "countries"
-	Districts    QuizCardTopic = "districts"
-	Flags        QuizCardTopic = "flags"
-	Mahallas     QuizCardTopic = "mahallas"
-	Mavzes       QuizCardTopic = "mavzes"
-	Regions      QuizCardTopic = "regions"
+	QuizCardTopicAllDistricts QuizCardTopic = "all-districts"
+	QuizCardTopicBuses        QuizCardTopic = "buses"
+	QuizCardTopicCapitals     QuizCardTopic = "capitals"
+	QuizCardTopicCountries    QuizCardTopic = "countries"
+	QuizCardTopicDistricts    QuizCardTopic = "districts"
+	QuizCardTopicFlags        QuizCardTopic = "flags"
+	QuizCardTopicMahallas     QuizCardTopic = "mahallas"
+	QuizCardTopicMavzes       QuizCardTopic = "mavzes"
+	QuizCardTopicRegions      QuizCardTopic = "regions"
 )
 
 // Valid indicates whether the value is a known member of the QuizCardTopic enum.
 func (e QuizCardTopic) Valid() bool {
 	switch e {
-	case AllDistricts:
+	case QuizCardTopicAllDistricts:
 		return true
-	case Buses:
+	case QuizCardTopicBuses:
 		return true
-	case Capitals:
+	case QuizCardTopicCapitals:
 		return true
-	case Countries:
+	case QuizCardTopicCountries:
 		return true
-	case Districts:
+	case QuizCardTopicDistricts:
 		return true
-	case Flags:
+	case QuizCardTopicFlags:
 		return true
-	case Mahallas:
+	case QuizCardTopicMahallas:
 		return true
-	case Mavzes:
+	case QuizCardTopicMavzes:
 		return true
-	case Regions:
+	case QuizCardTopicRegions:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RaceQuizRefKind.
+const (
+	RaceQuizRefKindFind RaceQuizRefKind = "find"
+	RaceQuizRefKindName RaceQuizRefKind = "name"
+)
+
+// Valid indicates whether the value is a known member of the RaceQuizRefKind enum.
+func (e RaceQuizRefKind) Valid() bool {
+	switch e {
+	case RaceQuizRefKindFind:
+		return true
+	case RaceQuizRefKindName:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RaceQuizRefTopic.
+const (
+	RaceQuizRefTopicAllDistricts RaceQuizRefTopic = "all-districts"
+	RaceQuizRefTopicBuses        RaceQuizRefTopic = "buses"
+	RaceQuizRefTopicCapitals     RaceQuizRefTopic = "capitals"
+	RaceQuizRefTopicCountries    RaceQuizRefTopic = "countries"
+	RaceQuizRefTopicDistricts    RaceQuizRefTopic = "districts"
+	RaceQuizRefTopicFlags        RaceQuizRefTopic = "flags"
+	RaceQuizRefTopicMahallas     RaceQuizRefTopic = "mahallas"
+	RaceQuizRefTopicMavzes       RaceQuizRefTopic = "mavzes"
+	RaceQuizRefTopicRegions      RaceQuizRefTopic = "regions"
+)
+
+// Valid indicates whether the value is a known member of the RaceQuizRefTopic enum.
+func (e RaceQuizRefTopic) Valid() bool {
+	switch e {
+	case RaceQuizRefTopicAllDistricts:
+		return true
+	case RaceQuizRefTopicBuses:
+		return true
+	case RaceQuizRefTopicCapitals:
+		return true
+	case RaceQuizRefTopicCountries:
+		return true
+	case RaceQuizRefTopicDistricts:
+		return true
+	case RaceQuizRefTopicFlags:
+		return true
+	case RaceQuizRefTopicMahallas:
+		return true
+	case RaceQuizRefTopicMavzes:
+		return true
+	case RaceQuizRefTopicRegions:
 		return true
 	default:
 		return false
@@ -411,6 +468,24 @@ func (e RoomPhase) Valid() bool {
 	case RoomPhasePlaying:
 		return true
 	case RoomPhaseResult:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RoomQuizKind.
+const (
+	RoomQuizKindFind RoomQuizKind = "find"
+	RoomQuizKindName RoomQuizKind = "name"
+)
+
+// Valid indicates whether the value is a known member of the RoomQuizKind enum.
+func (e RoomQuizKind) Valid() bool {
+	switch e {
+	case RoomQuizKindFind:
+		return true
+	case RoomQuizKindName:
 		return true
 	default:
 		return false
@@ -524,19 +599,19 @@ func (e WalletEntryReason) Valid() bool {
 
 // Defines values for ReportUserJSONBodyReason.
 const (
-	Cheating ReportUserJSONBodyReason = "cheating"
-	Name     ReportUserJSONBodyReason = "name"
-	Other    ReportUserJSONBodyReason = "other"
+	ReportUserJSONBodyReasonCheating ReportUserJSONBodyReason = "cheating"
+	ReportUserJSONBodyReasonName     ReportUserJSONBodyReason = "name"
+	ReportUserJSONBodyReasonOther    ReportUserJSONBodyReason = "other"
 )
 
 // Valid indicates whether the value is a known member of the ReportUserJSONBodyReason enum.
 func (e ReportUserJSONBodyReason) Valid() bool {
 	switch e {
-	case Cheating:
+	case ReportUserJSONBodyReasonCheating:
 		return true
-	case Name:
+	case ReportUserJSONBodyReasonName:
 		return true
-	case Other:
+	case ReportUserJSONBodyReasonOther:
 		return true
 	default:
 		return false
@@ -679,6 +754,12 @@ type CreateGame struct {
 type CreateRoom struct {
 	// Map The map's slug.
 	Map string `json:"map"`
+
+	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
+	// `levels` (the race asks the first `size` places, in an order the server shuffles);
+	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
+	// few). A bus quiz is asked only as `name`: the server sets it.
+	Quiz *RoomQuiz `json:"quiz,omitempty"`
 
 	// Rules One set of rules for solo games, rooms and challenges.
 	Rules *Rules `json:"rules,omitempty"`
@@ -1426,6 +1507,97 @@ type QuizTest struct {
 	Size int `json:"size"`
 }
 
+// Race A finished race (P1111 3.6), as saved when it ended.
+type Race struct {
+	Id openapi_types.UUID `json:"id"`
+
+	// Questions The asked items' ids, in order.
+	Questions []string `json:"questions"`
+
+	// Quiz The quiz a race was at, with what the game needs to name it as O‘rganish does ("Dunyo bayroqlari").
+	Quiz RaceQuizRef `json:"quiz"`
+
+	// Racers Best first (more right answers, then less time).
+	Racers []RaceRacer `json:"racers"`
+
+	// Room The room's code.
+	Room      string    `json:"room"`
+	StartedAt time.Time `json:"startedAt"`
+}
+
+// RaceListItem defines model for RaceListItem.
+type RaceListItem struct {
+	Id openapi_types.UUID `json:"id"`
+	Ms int                `json:"ms"`
+
+	// Others The other racers, best first, at most 4 (`players` counts them all), so a row tells one race from another.
+	Others  []PublicUser `json:"others"`
+	Place   int          `json:"place"`
+	Players int          `json:"players"`
+
+	// Quiz The quiz a race was at, with what the game needs to name it as O‘rganish does ("Dunyo bayroqlari").
+	Quiz      RaceQuizRef `json:"quiz"`
+	Rights    int         `json:"rights"`
+	StartedAt time.Time   `json:"startedAt"`
+}
+
+// RacePage defines model for RacePage.
+type RacePage struct {
+	Races []RaceListItem `json:"races"`
+
+	// Total All the player's races.
+	Total int `json:"total"`
+}
+
+// RacePrevious The racer's last earlier race at the same quiz and size, when there is one; set when the race ends.
+type RacePrevious struct {
+	Ms     int `json:"ms"`
+	Rights int `json:"rights"`
+}
+
+// RaceQuizRef The quiz a race was at, with what the game needs to name it as O‘rganish does ("Dunyo bayroqlari").
+type RaceQuizRef struct {
+	// Area The place whose map it plays on (`QuizCard.area`), with its own name; also its face.
+	Area struct {
+		// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+		Name Text   `json:"name"`
+		Slug string `json:"slug"`
+	} `json:"area"`
+	Id   string          `json:"id"`
+	Kind RaceQuizRefKind `json:"kind"`
+	Size int             `json:"size"`
+
+	// Topic As `QuizCard.topic`; KADASTR: `mahallas` and `mavzes` exist because of decision 0023's data.
+	Topic RaceQuizRefTopic `json:"topic"`
+}
+
+// RaceQuizRefKind defines model for RaceQuizRef.Kind.
+type RaceQuizRefKind string
+
+// RaceQuizRefTopic As `QuizCard.topic`; KADASTR: `mahallas` and `mavzes` exist because of decision 0023's data.
+type RaceQuizRefTopic string
+
+// RaceRacer defines model for RaceRacer.
+type RaceRacer struct {
+	Done bool `json:"done"`
+	Ms   int  `json:"ms"`
+
+	// Picks One per question answered (as `RoomRun.picks`); fewer than the questions when the race ended first.
+	Picks []string `json:"picks"`
+
+	// Place 1 for the best; a tie (the same rights and time) shares it.
+	Place  int        `json:"place"`
+	Player PublicUser `json:"player"`
+
+	// Previous The racer's last earlier race at the same quiz and size, when there is one; set when the race ends.
+	Previous *RacePrevious `json:"previous,omitempty"`
+	Rights   int           `json:"rights"`
+
+	// Seat The racer's place in the room's order (0 first): their colour, as the room gave it.
+	Seat  int   `json:"seat"`
+	Times []int `json:"times"`
+}
+
 // RoomMessage What the room's WebSocket sends.
 type RoomMessage struct {
 	// Reason bye: kicked | left | closed
@@ -1443,9 +1615,9 @@ type RoomNext struct {
 	Finish *bool `json:"finish,omitempty"`
 }
 
-// RoomPhase lobby: waiting for the host to start; playing: a round is on; result: a round's
-// result, the room goes on by itself (`nextMs`) or when the host says; final: the
-// game's table, the host starts again.
+// RoomPhase lobby: waiting for the host to start; playing: a round is on (with a quiz, the
+// race is on); result: a round's result, the room goes on by itself (`nextMs`) or when
+// the host says (never in a race); final: the game's table, the host starts again.
 type RoomPhase string
 
 // RoomPlayer defines model for RoomPlayer.
@@ -1466,10 +1638,71 @@ type RoomPlayer struct {
 
 	// Online Has the room open now.
 	Online bool `json:"online"`
-	Total  int  `json:"total"`
+
+	// Total The game's points; in a race, the right answers.
+	Total int `json:"total"`
 
 	// Trail The shop's trail the player wears: their line on the result, on every phone.
 	Trail *string `json:"trail,omitempty"`
+}
+
+// RoomQuiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
+// `levels` (the race asks the first `size` places, in an order the server shuffles);
+// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
+// few). A bus quiz is asked only as `name`: the server sets it.
+type RoomQuiz struct {
+	// Id The quiz's id (`QuizCard.id`).
+	Id   string       `json:"id"`
+	Kind RoomQuizKind `json:"kind"`
+	Size int          `json:"size"`
+}
+
+// RoomQuizKind defines model for RoomQuiz.Kind.
+type RoomQuizKind string
+
+// RoomQuizSet defines model for RoomQuizSet.
+type RoomQuizSet struct {
+	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
+	// `levels` (the race asks the first `size` places, in an order the server shuffles);
+	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
+	// few). A bus quiz is asked only as `name`: the server sets it.
+	Quiz *RoomQuiz `json:"quiz,omitempty"`
+}
+
+// RoomRace A race at the room's quiz (P1111 3.6): everyone gets the same `questions` in the same
+// order, at their own pace, each with Sinov's clock (15 s to find, 25 s to find in two
+// steps, 10 s to name). The server judges every answer and keeps the time on its own
+// clock, from the start to the racer's last answer. The race ends when every present
+// racer has answered everything, or by itself at its deadline; what is unanswered then
+// counts as wrong. Best first: more right answers, then less time. Kept through `final`
+// for the podium; gone once the room is back in its lobby.
+type RoomRace struct {
+	// Id The race's id; once it has ended it is saved, at `/v1/races/{id}`.
+	Id openapi_types.UUID `json:"id"`
+
+	// Questions The asked items' ids (`QuizItem.id`), in order.
+	Questions []string `json:"questions"`
+
+	// RemainingMs While the race is on, milliseconds until it ends by itself.
+	RemainingMs *int `json:"remainingMs,omitempty"`
+
+	// Runs One per racer (the players in the room when it started), best first.
+	Runs []RoomRun `json:"runs"`
+
+	// StartsInMs Counting down before the first question (3 s); absent once the race is on.
+	StartsInMs *int `json:"startsInMs,omitempty"`
+}
+
+// RoomRaceAnswer defines model for RoomRaceAnswer.
+type RoomRaceAnswer struct {
+	// N The question
+	N int `json:"n"`
+
+	// Pick The shape the racer chose: the asked item's `place`, or its `id` where it has none (for two steps, the part when that step was missed). Empty when the question's clock ran out. At most 128 characters, no control characters (`bad_input`).
+	Pick string `json:"pick"`
+
+	// Race The race it answers (`RoomRace.id`); an answer to another race (a rematch started since) is `wrong_phase`.
+	Race openapi_types.UUID `json:"race"`
 }
 
 // RoomResult defines model for RoomResult.
@@ -1527,6 +1760,29 @@ type RoomRules struct {
 	Rules *Rules `json:"rules,omitempty"`
 }
 
+// RoomRun defines model for RoomRun.
+type RoomRun struct {
+	// Answered Questions answered so far.
+	Answered int `json:"answered"`
+
+	// Done Answered every question.
+	Done bool `json:"done"`
+
+	// Ms From the race's start to the racer's last answer, by the server's clock; for a racer who had not finished when the race ended, the race's whole length.
+	Ms int `json:"ms"`
+
+	// Picks The racer's answer to each question, as `RoomRaceAnswer.pick` (empty when its clock ran out). Sent on the podium (`final`) only, not while the race is on.
+	Picks  *[]string          `json:"picks,omitempty"`
+	Player openapi_types.UUID `json:"player"`
+
+	// Previous The racer's last earlier race at the same quiz and size, when there is one; set when the race ends.
+	Previous *RacePrevious `json:"previous,omitempty"`
+	Rights   int           `json:"rights"`
+
+	// Times How long each answer took, milliseconds, by the server's clock (from the previous answer, or the start). On the podium only, as `picks`.
+	Times *[]int `json:"times,omitempty"`
+}
+
 // RoomScore defines model for RoomScore.
 type RoomScore struct {
 	// Base The score before hints, when they took points (absent when they took none).
@@ -1560,7 +1816,7 @@ type RoomState struct {
 	Joined bool       `json:"joined"`
 	Map    MapSummary `json:"map"`
 
-	// Max The best possible total so far.
+	// Max The best possible total so far; in a race, the number of questions.
 	Max        int `json:"max"`
 	MaxPlayers int `json:"maxPlayers"`
 
@@ -1569,11 +1825,26 @@ type RoomState struct {
 	// the host holds it.
 	NextMs *int `json:"nextMs,omitempty"`
 
-	// Phase lobby: waiting for the host to start; playing: a round is on; result: a round's
-	// result, the room goes on by itself (`nextMs`) or when the host says; final: the
-	// game's table, the host starts again.
+	// Phase lobby: waiting for the host to start; playing: a round is on (with a quiz, the
+	// race is on); result: a round's result, the room goes on by itself (`nextMs`) or when
+	// the host says (never in a race); final: the game's table, the host starts again.
 	Phase   RoomPhase    `json:"phase"`
 	Players []RoomPlayer `json:"players"`
+
+	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
+	// `levels` (the race asks the first `size` places, in an order the server shuffles);
+	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
+	// few). A bus quiz is asked only as `name`: the server sets it.
+	Quiz *RoomQuiz `json:"quiz,omitempty"`
+
+	// Race A race at the room's quiz (P1111 3.6): everyone gets the same `questions` in the same
+	// order, at their own pace, each with Sinov's clock (15 s to find, 25 s to find in two
+	// steps, 10 s to name). The server judges every answer and keeps the time on its own
+	// clock, from the start to the racer's last answer. The race ends when every present
+	// racer has answered everything, or by itself at its deadline; what is unanswered then
+	// counts as wrong. Best first: more right answers, then less time. Kept through `final`
+	// for the podium; gone once the room is back in its lobby.
+	Race *RoomRace `json:"race,omitempty"`
 
 	// Results The finished rounds of the current game, oldest first.
 	Results []RoomResult `json:"results"`
@@ -1884,6 +2155,13 @@ type UnlinkIdentityJSONBody struct {
 	Id string `json:"id"`
 }
 
+// ListMyRacesParams defines parameters for ListMyRaces.
+type ListMyRacesParams struct {
+	// Page A numbered page (1 is the newest).
+	Page  *int `form:"page,omitempty" json:"page,omitempty"`
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
 // ListMyStreetsParams defines parameters for ListMyStreets.
 type ListMyStreetsParams struct {
 	// Place Only the rounds inside this place (a tumani's streets on "my map").
@@ -1954,6 +2232,9 @@ type UpdateProfileJSONRequestBody = ProfileUpdate
 // CreateRoomJSONRequestBody defines body for CreateRoom for application/json ContentType.
 type CreateRoomJSONRequestBody = CreateRoom
 
+// AnswerRoomRaceJSONRequestBody defines body for AnswerRoomRace for application/json ContentType.
+type AnswerRoomRaceJSONRequestBody = RoomRaceAnswer
+
 // MakeRoomHostJSONRequestBody defines body for MakeRoomHost for application/json ContentType.
 type MakeRoomHostJSONRequestBody = RoomTarget
 
@@ -1962,6 +2243,9 @@ type KickRoomPlayerJSONRequestBody = RoomTarget
 
 // NextRoomRoundJSONRequestBody defines body for NextRoomRound for application/json ContentType.
 type NextRoomRoundJSONRequestBody = RoomNext
+
+// SetRoomQuizJSONRequestBody defines body for SetRoomQuiz for application/json ContentType.
+type SetRoomQuizJSONRequestBody = RoomQuizSet
 
 // RoomRoundFailedJSONRequestBody defines body for RoomRoundFailed for application/json ContentType.
 type RoomRoundFailedJSONRequestBody = RoomRoundFailed
@@ -2088,6 +2372,9 @@ type ServerInterface interface {
 	// UpdateProfile Changes the player's name or avatar.
 	// (POST /v1/me/profile)
 	UpdateProfile(w http.ResponseWriter, r *http.Request)
+	// ListMyRaces The player's finished quiz races with friends, newest first (P1111 3.6).
+	// (GET /v1/me/races)
+	ListMyRaces(w http.ResponseWriter, r *http.Request, params ListMyRacesParams)
 	// ListMyStreets The Tashkent streets the player has been on, learned ones marked, closest guess first.
 	// (GET /v1/me/streets)
 	ListMyStreets(w http.ResponseWriter, r *http.Request, params ListMyStreetsParams)
@@ -2118,6 +2405,9 @@ type ServerInterface interface {
 	// GetPlaceShape A place's simplified boundary as GeoJSON, for the guess map.
 	// (GET /v1/places/{slug}/shape)
 	GetPlaceShape(w http.ResponseWriter, r *http.Request, slug Slug)
+	// GetRace A finished race, question by question, for everyone who has its link.
+	// (GET /v1/races/{raceId})
+	GetRace(w http.ResponseWriter, r *http.Request, raceId openapi_types.UUID)
 	// GetReady The database and Valkey answer.
 	// (GET /v1/ready)
 	GetReady(w http.ResponseWriter, r *http.Request)
@@ -2127,6 +2417,9 @@ type ServerInterface interface {
 	// GetRoom A room as the caller sees it (`joined` false before their page has joined it).
 	// (GET /v1/rooms/{code})
 	GetRoom(w http.ResponseWriter, r *http.Request, code RoomCode)
+	// AnswerRoomRace A racer answers the race's question `n`; the server judges it and keeps the time.
+	// (POST /v1/rooms/{code}/answers)
+	AnswerRoomRace(w http.ResponseWriter, r *http.Request, code RoomCode)
 	// HoldRoomRound The host stops the ring of a round's result; the room waits for their `next`.
 	// (POST /v1/rooms/{code}/hold)
 	HoldRoomRound(w http.ResponseWriter, r *http.Request, code RoomCode)
@@ -2145,6 +2438,9 @@ type ServerInterface interface {
 	// NextRoomRound The host goes on from a round's result, to the next round or the game's table.
 	// (POST /v1/rooms/{code}/next)
 	NextRoomRound(w http.ResponseWriter, r *http.Request, code RoomCode)
+	// SetRoomQuiz The host sets the quiz the room races at, or (no `quiz`) goes back to streets; between games (back to the lobby).
+	// (POST /v1/rooms/{code}/quiz)
+	SetRoomQuiz(w http.ResponseWriter, r *http.Request, code RoomCode)
 	// RoomRoundFailed The caller's viewer could not open the panorama; before anyone has, everyone gets another.
 	// (POST /v1/rooms/{code}/rounds/{n}/fail)
 	RoomRoundFailed(w http.ResponseWriter, r *http.Request, code RoomCode, n RoundN)
@@ -2932,6 +3228,52 @@ func (siw *ServerInterfaceWrapper) UpdateProfile(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// ListMyRaces operation middleware
+func (siw *ServerInterfaceWrapper) ListMyRaces(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ListMyRacesParams
+
+	// ------------- Optional query parameter "page" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "page", r.URL.Query(), &params.Page, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "page"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "page", Err: err})
+		}
+		return
+	}
+
+	// ------------- Optional query parameter "limit" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "limit", r.URL.Query(), &params.Limit, runtime.BindQueryParameterOptions{Type: "integer", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "limit"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "limit", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ListMyRaces(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // ListMyStreets operation middleware
 func (siw *ServerInterfaceWrapper) ListMyStreets(w http.ResponseWriter, r *http.Request) {
 
@@ -3203,6 +3545,32 @@ func (siw *ServerInterfaceWrapper) GetPlaceShape(w http.ResponseWriter, r *http.
 	handler.ServeHTTP(w, r)
 }
 
+// GetRace operation middleware
+func (siw *ServerInterfaceWrapper) GetRace(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "raceId" -------------
+	var raceId openapi_types.UUID
+
+	err = runtime.BindStyledParameterWithOptions("simple", "raceId", r.PathValue("raceId"), &raceId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "uuid", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "raceId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRace(w, r, raceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetReady operation middleware
 func (siw *ServerInterfaceWrapper) GetReady(w http.ResponseWriter, r *http.Request) {
 
@@ -3248,6 +3616,32 @@ func (siw *ServerInterfaceWrapper) GetRoom(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetRoom(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// AnswerRoomRace operation middleware
+func (siw *ServerInterfaceWrapper) AnswerRoomRace(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code RoomCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", r.PathValue("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.AnswerRoomRace(w, r, code)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3404,6 +3798,32 @@ func (siw *ServerInterfaceWrapper) NextRoomRound(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.NextRoomRound(w, r, code)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// SetRoomQuiz operation middleware
+func (siw *ServerInterfaceWrapper) SetRoomQuiz(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "code" -------------
+	var code RoomCode
+
+	err = runtime.BindStyledParameterWithOptions("simple", "code", r.PathValue("code"), &code, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "code", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.SetRoomQuiz(w, r, code)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -3897,6 +4317,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/session", wrapper.StartSession)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me", wrapper.GetMe)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/games", wrapper.ListMyGames)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/races", wrapper.ListMyRaces)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/streets", wrapper.ListMyStreets)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/missed", wrapper.GetMissedStreets)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/wallet", wrapper.GetWallet)
@@ -3943,6 +4364,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/rooms/{code}", wrapper.GetRoom)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/rooms/{code}/live", wrapper.RoomLive)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rules", wrapper.SetRoomRules)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/quiz", wrapper.SetRoomQuiz)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/answers", wrapper.AnswerRoomRace)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/races/{raceId}", wrapper.GetRace)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/start", wrapper.StartRoomGame)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/next", wrapper.NextRoomRound)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/hold", wrapper.HoldRoomRound)

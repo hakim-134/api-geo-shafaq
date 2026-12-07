@@ -116,6 +116,12 @@ type state struct {
 	Prev       []geo.Point             `json:"prev,omitempty"`   // where the last game's rounds were: the next game keeps away (new streets)
 	NextAt     *time.Time              `json:"nextAt,omitempty"` // a result: when the room goes on by itself; nil once the host holds it
 	EmptySince *time.Time              `json:"emptySince,omitempty"`
+	Quiz       *Quiz                   `json:"quiz,omitempty"` // the room races at it instead of streets (race.go)
+	Race       *Race                   `json:"race,omitempty"` // the race, on and on its podium
+
+	PendingRaces []*pendingRace `json:"pendingRaces,omitempty"`
+	RetryRacesAt *time.Time     `json:"retryRacesAt,omitempty"`
+	Gone         bool           `json:"gone,omitempty"` // closed, waiting only for pending race saves
 }
 
 type Player struct {
@@ -186,7 +192,6 @@ type Room struct {
 	m     *maps.Map
 	conns map[Conn]uuid.UUID
 	busy  atomic.Bool // a tick is running
-	gone  bool        // closed and out of the hub
 
 	lastSave    time.Time
 	lastPersist time.Time
@@ -205,7 +210,7 @@ func (r *Room) player(id uuid.UUID) *Player {
 
 // member is the player behind a request, who must be in the room.
 func (r *Room) member(id uuid.UUID) (*Player, error) {
-	if r.gone {
+	if r.st.Gone {
 		return nil, ErrNotFound
 	}
 	p := r.player(id)
@@ -254,7 +259,7 @@ func (r *Room) save(ctx context.Context) {
 		slog.ErrorContext(ctx, "room snapshot", "room", r.st.Code, "err", err)
 		return
 	}
-	if err := r.hub.Store.Save(ctx, r.st.Code, b); err != nil {
+	if err := r.hub.Store.Save(ctx, r.st.Code, b, r.st.Gone); err != nil {
 		slog.WarnContext(ctx, "room snapshot not saved", "room", r.st.Code, "err", err)
 		return
 	}
@@ -282,7 +287,7 @@ func (r *Room) broadcast() {
 func (r *Room) Check(id uuid.UUID) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.gone {
+	if r.st.Gone {
 		return ErrNotFound
 	}
 	if slices.Contains(r.st.Kicked, id) {
@@ -299,7 +304,7 @@ func (r *Room) Check(id uuid.UUID) error {
 func (r *Room) Join(ctx context.Context, c Conn, who Who) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.gone {
+	if r.st.Gone {
 		return ErrNotFound
 	}
 	if slices.Contains(r.st.Kicked, who.ID) {
@@ -352,7 +357,7 @@ func (r *Room) Drop(ctx context.Context, c Conn) {
 		now := r.now()
 		r.st.EmptySince = &now
 	}
-	if !r.gone {
+	if !r.st.Gone {
 		r.changed(ctx)
 	}
 }
@@ -375,6 +380,7 @@ func (r *Room) Quit(ctx context.Context, id uuid.UUID) error {
 	if r.st.Host == id {
 		r.passHost(true)
 	}
+	r.endIfRacersDone(ctx)
 	r.endIfAllGuessed(ctx) // the round was waiting for them
 	r.changed(ctx)
 	return nil
@@ -396,6 +402,7 @@ func (r *Room) Kick(ctx context.Context, id, target uuid.UUID) error {
 		delete(rd.In, target)
 	}
 	r.closeConns(target, "kicked")
+	r.endIfRacersDone(ctx)
 	r.endIfAllGuessed(ctx)
 	r.changed(ctx)
 	return nil
@@ -470,6 +477,7 @@ func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rule
 	}
 	r.m, r.st.Map, r.st.Rules = m, m.Slug, checked
 	r.st.Phase = Lobby
+	r.st.Race = nil
 	r.changed(ctx)
 	return nil
 }
@@ -483,6 +491,9 @@ func (r *Room) Start(ctx context.Context, id uuid.UUID) error {
 	}
 	if r.st.Phase != Lobby && r.st.Phase != Final {
 		return game.ErrWrongPhase
+	}
+	if r.st.Quiz != nil {
+		return r.startRace(ctx)
 	}
 	if r.st.Games > 0 {
 		r.persist(ctx) // the last game's rows, before they are forgotten
@@ -1003,8 +1014,8 @@ func orEmpty(h []game.Hint) []game.Hint {
 
 // ---------- the clock ----------
 
-// tick runs twice a second: it starts a clock nobody's viewer started, ends rounds at their
-// deadline or when the last present player answered, goes on from a result when its ring
+// tick runs twice a second: it starts a clock nobody's viewer started, ends rounds (and races)
+// at their deadline or when the last present player answered, goes on from a result when its ring
 // runs out, hands the room on from a host who is gone, retries Postgres, and closes a room
 // nobody has had open for idleTTL.
 func (r *Room) tick(ctx context.Context) {
@@ -1014,7 +1025,10 @@ func (r *Room) tick(ctx context.Context) {
 	defer r.busy.Store(false)
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if r.gone {
+	if r.st.Gone {
+		if r.saveRaces(ctx, false) {
+			r.keepOrForget(ctx)
+		}
 		return
 	}
 	now := r.now()
@@ -1033,6 +1047,9 @@ func (r *Room) tick(ctx context.Context) {
 			r.endIfAllGuessed(ctx) // someone away for longer than awayGrace is not waited for
 			changed = changed || r.st.Phase != Playing || v != r.st.Ver
 		}
+	}
+	if r.tickRace(ctx, now) {
+		changed = true
 	}
 	if r.st.Phase == Result && r.st.NextAt != nil && !now.Before(*r.st.NextAt) {
 		// nobody there (everyone gone longer than awayGrace): the room waits for them, and
@@ -1067,18 +1084,28 @@ func (r *Room) tick(ctx context.Context) {
 
 // close ends a room nobody has open: its game's rounds are saved and its rows finished.
 func (r *Room) close(ctx context.Context) {
+	r.closeRace(ctx)
 	if r.st.Phase == Playing || r.st.Phase == Result {
 		r.st.Phase = Final
 		r.st.Round = nil
 	}
 	r.persist(ctx)
-	if err := r.hub.Store.Delete(ctx, r.st.Code); err != nil {
-		slog.WarnContext(ctx, "room snapshot not deleted", "room", r.st.Code, "err", err)
-	}
 	for c := range r.conns {
 		c.Close("closed")
 	}
 	r.conns = map[Conn]uuid.UUID{}
-	r.gone = true
+	r.st.Gone = true
+	r.keepOrForget(ctx)
+}
+
+// Keep the closed snapshot until each finished race is saved or exhausts its retries.
+func (r *Room) keepOrForget(ctx context.Context) {
+	if len(r.st.PendingRaces) != 0 {
+		r.save(ctx)
+		return
+	}
+	if err := r.hub.Store.Delete(ctx, r.st.Code); err != nil {
+		slog.WarnContext(ctx, "room snapshot not deleted", "room", r.st.Code, "err", err)
+	}
 	r.hub.forget(r)
 }

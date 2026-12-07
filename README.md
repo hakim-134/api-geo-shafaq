@@ -124,8 +124,8 @@ Friends on one map, the same panorama at the same time, with the same rules as s
 `POST /v1/rooms` opens one (a 5-letter code, the caller hosts); every player's page keeps
 `/v1/rooms/{code}/live` open, a WebSocket that joins the room with the session (no per-room
 token) and brings its state after every change. Actions are plain requests that answer with
-the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `start`, `next`, `hold`,
-`rules`, `kick`, `host` for the host; `leave`.
+the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `answers` in a race;
+`start`, `next`, `hold`, `rules`, `quiz`, `kick`, `host` for the host; `leave`.
 
 - **A round** ends when every present player answered, or at its deadline (the clock starts
   when the first viewer opens the panorama; after the first answer the others get 45 s).
@@ -148,6 +148,25 @@ the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `start`, `next
 - **History:** each finished round is written to Postgres into every player's own game
   (`games.mode = 'room'`, tied by `room_game`), so history, profiles, progress per place and
   merging count room games too; `GET /v1/games/{id}` adds the room's table.
+- **A race** (P1111 3.6, "Do‘stlar bilan"): the host sets one of O‘rganish's quizzes (`quiz`,
+  or `quiz` in `POST /v1/rooms`): a size from its levels, asked by `find` or `name` (a bus
+  quiz always by `name`). The room keeps its street map and rules even at the daily panorama
+  cap. After a 3 s countdown, everyone gets the quiz's first `size` items in the same shuffled
+  order. Each racer answers at their own pace. Answers name the race and question, so a delayed
+  answer cannot count toward a rematch. The server judges the shape and records the time.
+  The race ends when all racers have left, when someone has finished and every present racer
+  is done, or at its deadline (each question’s clock plus 3 s, plus 5 s for the race).
+  Unanswered questions count as wrong. More right answers win, then less time. The podium shows
+  each pick and time until the next game or lobby. Races award no Barg and create no games rows.
+- **A saved race:** when a race ends it is written once to Postgres (`races`, and a
+  `race_players` row per racer, those who left too: place, a tie in rights and time sharing
+  it, rights, ms, and every answer's pick and time), so friends can go over it afterwards. Each
+  racer's previous race at the same quiz and size is read first and shown on the podium
+  (`previous`). If Postgres is away, finished races wait in the room snapshot across rematches
+  and settings changes. The room retries every 5 s, with an immediate attempt on close and
+  a limit of 20 failed attempts per race. Closed rooms with pending writes resume after a restart.
+  Anyone with the link can read `GET /v1/races/{id}`. A player’s own races appear newest first at
+  `GET /v1/me/races`. A guest’s saved races move with their account.
 - **Limits:** 12 players, 2 000 rooms per process, 4 pages per player and room, rate limits
   per player; a room nobody has open for 15 minutes closes.
 
@@ -188,8 +207,8 @@ moves with the account on sign-in. Quizzes earn no Barg.
 
 KADASTR: Decision 0023 adds a one-step quiz for each imported district, Qibray’s included. `shafaq-tools mahallas` strips the stray quotes and dots some SOATO names start with. Restart the API after importing or removing mahallas to refresh its in-memory drawings and quiz catalogue.
 KADASTR: Decision 0031 groups whole mahallas into mavzes: any name people use between tuman and mahalla (a kvartal, a massiv, a daha, an old part of the city, in Qibray a shaharcha or village such as Salar). The list is `data/mavzes/mavzes.tsv`, in git because it holds names only, no borders: `#` comments, then the tab-separated header `district mahalla mavze_uz mavze_ru kind source`, one row per mahalla (`mahalla` is its `name_uz`, an empty `mavze_ru` is the Uzbek name, `kind` is kvartal, mavze, massiv, daha, area, shaharcha or qishloq, `source` is a note). `shafaq-tools mavzes` replaces every mavze with the file’s in one transaction, run after importing mahallas (`setup` does both together). Each district groups its own mahallas by mavze name. The key is the name slug (`salar`) unless the name slug occurs in several districts, in which case each key adds the district slug with its trailing `-tumani` removed (`chorsu-olmazor`, `chorsu-shayhontohur`). A row whose mahalla isn’t found in its district is logged and skipped. The district’s `/mavzes` drawing and each `mavze-<key>` face use its mahalla frame. Districts with at least three mavzes also get a quiz. Restart the API to refresh drawings and quizzes.
-KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'` and `learn_bests` rows where `quiz LIKE 'mavzes-%'`; remove `data/mavzes/`.
-KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, and `learn_bests` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
+KADASTR: To remove mavzes, delete all rows in `mavze_mahallas` and `mavzes`, then delete `learned` rows where `item LIKE 'mavze-%'`, `learn_bests` rows where `quiz LIKE 'mavzes-%'` and `races` rows where `quiz LIKE 'mavzes-%'`; remove `data/mavzes/`.
+KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` rows where `source = 'soato'`, `learned` rows where `item LIKE 'mahalla-%'`, `learn_bests` rows where `quiz LIKE 'mahallas-%'`, and `races` rows where `quiz LIKE 'mahallas-%'`. Restore the OSM border with the places and tag commands above, remove the code marked `KADASTR:`, regenerate and restart.
 
 ### Tashkent's buses
 
