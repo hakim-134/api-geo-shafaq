@@ -257,7 +257,7 @@ func (s *Server) GetPlaceShape(w http.ResponseWriter, r *http.Request, slug stri
 		fail(w, r, err)
 		return
 	}
-	b, _ := json.Marshal(oapi.PlaceShape{Slug: p.Slug, Geometry: geometry, Outline: p.OutlineSvg})
+	b, _ := json.Marshal(oapi.PlaceShape{Slug: p.Slug, Geometry: geometry})
 	writeCached(w, b, 3600)
 }
 

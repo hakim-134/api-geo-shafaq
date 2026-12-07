@@ -74,21 +74,20 @@ func (q *Queries) LinkPlaceParents(ctx context.Context) error {
 
 const listPlaces = `-- name: ListPlaces :many
 SELECT id, coalesce(parent_id, 0)::bigint AS parent_id, kind, slug, name_uz, name_ru, name_en,
-       size_km, outline_svg
+       size_km
 FROM places
 ORDER BY id
 `
 
 type ListPlacesRow struct {
-	ID         int64
-	ParentID   int64
-	Kind       string
-	Slug       string
-	NameUz     string
-	NameRu     string
-	NameEn     string
-	SizeKm     float64
-	OutlineSvg string
+	ID       int64
+	ParentID int64
+	Kind     string
+	Slug     string
+	NameUz   string
+	NameRu   string
+	NameEn   string
+	SizeKm   float64
 }
 
 // The whole place tree, for the place picker.
@@ -110,37 +109,7 @@ func (q *Queries) ListPlaces(ctx context.Context) ([]ListPlacesRow, error) {
 			&i.NameRu,
 			&i.NameEn,
 			&i.SizeKm,
-			&i.OutlineSvg,
 		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
-const listPlacesForOutline = `-- name: ListPlacesForOutline :many
-SELECT id, ST_AsGeoJSON(geom_simple, 5)::text AS geojson FROM places
-`
-
-type ListPlacesForOutlineRow struct {
-	ID      int64
-	Geojson string
-}
-
-func (q *Queries) ListPlacesForOutline(ctx context.Context) ([]ListPlacesForOutlineRow, error) {
-	rows, err := q.db.Query(ctx, listPlacesForOutline)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []ListPlacesForOutlineRow{}
-	for rows.Next() {
-		var i ListPlacesForOutlineRow
-		if err := rows.Scan(&i.ID, &i.Geojson); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -414,19 +383,18 @@ func (q *Queries) PlacePoints(ctx context.Context, slugs []string) ([]PlacePoint
 }
 
 const placeShape = `-- name: PlaceShape :one
-SELECT slug, ST_AsGeoJSON(geom_simple, 4)::text AS geojson, outline_svg FROM places WHERE slug = $1
+SELECT slug, ST_AsGeoJSON(geom_simple, 4)::text AS geojson FROM places WHERE slug = $1
 `
 
 type PlaceShapeRow struct {
-	Slug       string
-	Geojson    string
-	OutlineSvg string
+	Slug    string
+	Geojson string
 }
 
 func (q *Queries) PlaceShape(ctx context.Context, slug string) (PlaceShapeRow, error) {
 	row := q.db.QueryRow(ctx, placeShape, slug)
 	var i PlaceShapeRow
-	err := row.Scan(&i.Slug, &i.Geojson, &i.OutlineSvg)
+	err := row.Scan(&i.Slug, &i.Geojson)
 	return i, err
 }
 
@@ -482,20 +450,6 @@ func (q *Queries) PlacesAt(ctx context.Context, arg PlacesAtParams) ([]PlacesAtR
 		return nil, err
 	}
 	return items, nil
-}
-
-const setPlaceOutline = `-- name: SetPlaceOutline :exec
-UPDATE places SET outline_svg = $1 WHERE id = $2
-`
-
-type SetPlaceOutlineParams struct {
-	OutlineSvg string
-	ID         int64
-}
-
-func (q *Queries) SetPlaceOutline(ctx context.Context, arg SetPlaceOutlineParams) error {
-	_, err := q.db.Exec(ctx, setPlaceOutline, arg.OutlineSvg, arg.ID)
-	return err
 }
 
 const surroundingPlace = `-- name: SurroundingPlace :one

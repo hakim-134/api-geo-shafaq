@@ -39,7 +39,6 @@ type Map struct {
 	BBox     geo.BBox // where the guess map opens
 	Cands    []Candidate
 	groups   map[int64][]int // group key → indices into Cands
-	Outline  string          // the place's outline SVG, for maps of one place
 	Places   []int64         // the map's places, largest first
 	Face     string          // the place whose picture stands for the map (Faces)
 	Owner    *uuid.UUID      // a player's map: who made it
@@ -333,15 +332,8 @@ func (c *Catalog) load(ctx context.Context, slug string, asPart bool) (*Map, err
 		m.BBox = pbox
 	}
 	m.SizeKm = m.BBox.Diagonal()
-	mp, err := c.q.MapPlaces(ctx, row.ID)
-	if err != nil {
+	if m.Places, err = c.q.MapPlaces(ctx, row.ID); err != nil {
 		return nil, err
-	}
-	for _, p := range mp {
-		m.Places = append(m.Places, p.ID)
-	}
-	if len(mp) == 1 {
-		m.Outline = mp[0].OutlineSvg
 	}
 	tree, err := c.tree.Get(ctx)
 	if err != nil {

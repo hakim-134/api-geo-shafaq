@@ -68,7 +68,7 @@ func TestMixMakesOneMapOfItsParts(t *testing.T) {
 	if m.Name.Uz != "Yunusobod tumani, Buxoro viloyati, Samarqand viloyati" || len(m.Parts()) != 3 || m.Parts()[0].Slug != "place-yunusobod-tumani" {
 		t.Fatalf("named and ordered as first given: %q %v", m.Name.Uz, m.Pick.Parts)
 	}
-	if len(m.Cands) != 12 || len(m.Places) != 3 || m.Face != "uzbekistan" || m.Outline != "" {
+	if len(m.Cands) != 12 || len(m.Places) != 3 || m.Face != "uzbekistan" {
 		t.Fatalf("every part's panoramas and places, the face round them: %d %v %q", len(m.Cands), m.Places, m.Face)
 	}
 	if m.BBox[0] != 62 || m.BBox[2] != 69.35 || m.SizeKm < 500 {

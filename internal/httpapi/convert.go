@@ -84,7 +84,7 @@ func progressOut(p places.Progress) oapi.Progress {
 func placeCard(p *places.Place, pv placeView) oapi.PlaceCard {
 	return oapi.PlaceCard{
 		Slug: p.Slug, Kind: oapi.PlaceCardKind(p.Kind), Name: text(p.Name), Map: maps.PlaceMap(p.Slug),
-		Outline: p.Outline, Panoramas: p.Panoramas, Places: len(p.Playable()),
+		Panoramas: p.Panoramas, Places: len(p.Playable()),
 		Progress: progressOut(p.Progress(pv.rounds)),
 	}
 }
@@ -97,9 +97,6 @@ func mapSummary(m *maps.Map, allowed map[string]bool, reg *provider.Registry, pv
 		Slug: m.Slug, Name: text(m.Name), Description: text(m.Desc), Official: m.Official,
 		Panoramas: shown.Panoramas, Groups: shown.Groups, Bbox: m.BBox[:], SizeKm: m.SizeKm,
 		Rules: rulesOut(m.Rules), Providers: shown.Providers, CanMove: &canMove,
-	}
-	if m.Outline != "" {
-		out.Outline = &m.Outline
 	}
 	out.Face = strPtr(m.Face)
 	if m.Pick.StreetsOnly {

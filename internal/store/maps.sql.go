@@ -343,31 +343,26 @@ func (q *Queries) MapPlaceExtent(ctx context.Context, mapID int64) (MapPlaceExte
 }
 
 const mapPlaces = `-- name: MapPlaces :many
-SELECT pl.id, pl.outline_svg
+SELECT pl.id
 FROM map_sources s JOIN places pl ON pl.id = s.place_id
 WHERE s.map_id = $1
 ORDER BY pl.size_km DESC
 `
 
-type MapPlacesRow struct {
-	ID         int64
-	OutlineSvg string
-}
-
-// A map's places with their outlines, largest first.
-func (q *Queries) MapPlaces(ctx context.Context, mapID int64) ([]MapPlacesRow, error) {
+// A map's places, largest first.
+func (q *Queries) MapPlaces(ctx context.Context, mapID int64) ([]int64, error) {
 	rows, err := q.db.Query(ctx, mapPlaces, mapID)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	items := []MapPlacesRow{}
+	items := []int64{}
 	for rows.Next() {
-		var i MapPlacesRow
-		if err := rows.Scan(&i.ID, &i.OutlineSvg); err != nil {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
 			return nil, err
 		}
-		items = append(items, i)
+		items = append(items, id)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

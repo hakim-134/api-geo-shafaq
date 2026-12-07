@@ -2078,9 +2078,6 @@ components:
             The players' providers with panoramas in this map. Test providers are never listed
             and never counted in `panoramas` or `groups`.
           items: { type: string }
-        outline:
-          type: string
-          description: The place's outline as a small SVG (maps of one place only).
         places:
           type: array
           description: The slugs of the places the map is made of (the place map marks them).
@@ -2160,7 +2157,7 @@ components:
 
     PlaceCard:
       type: object
-      required: [slug, kind, name, map, outline, panoramas, places, progress]
+      required: [slug, kind, name, map, panoramas, places, progress]
       properties:
         slug: { type: string }
         kind:
@@ -2168,7 +2165,6 @@ components:
           enum: [country, region, district, city]
         name: { $ref: "#/components/schemas/Text" }
         map: { type: string }
-        outline: { type: string, description: The outline as a small SVG. }
         panoramas: { type: integer, description: "Active panoramas, on the players' providers." }
         places:
           type: integer
@@ -2191,14 +2187,13 @@ components:
 
     PlaceShape:
       type: object
-      required: [slug, geometry, outline]
+      required: [slug, geometry]
       properties:
         slug: { type: string }
         geometry:
           type: object
           description: GeoJSON (Multi)Polygon, simplified.
           additionalProperties: true
-        outline: { type: string, description: The same shape as a small SVG. }
 
     PlaceMap:
       type: object

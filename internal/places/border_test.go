@@ -61,8 +61,7 @@ func TestIntegrationRedrawBorder(t *testing.T) {
 			SELECT ST_Equals(ST_Union(mu.geom, y.geom), e.whole),
 			       ST_Relate(mu.geom, y.geom, 'F********'),
 			       ST_Equals(mu.geom, e.mu), ST_Equals(y.geom, ST_Difference(e.whole, e.mu)),
-			       mu.size_km > 0 AND y.size_km > 0 AND mu.outline_svg LIKE '<svg%'
-			       AND y.outline_svg LIKE '<svg%' AND ST_Equals(mu.geom, mu.geom_simple)
+			       mu.size_km > 0 AND y.size_km > 0 AND ST_Equals(mu.geom, mu.geom_simple)
 			       AND ST_Equals(y.geom, y.geom_simple)
 			FROM expected e, places mu, places y WHERE mu.slug = $1 AND y.slug = $2`,
 			mirzoUlugbek, yashnobod).Scan(&sameUnion, &disjointInteriors, &muMatches, &yMatches, &refreshed)

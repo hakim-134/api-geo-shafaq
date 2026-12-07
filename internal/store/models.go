@@ -218,7 +218,6 @@ type Place struct {
 	Geom       interface{}
 	GeomSimple interface{}
 	SizeKm     float64
-	OutlineSvg string
 	CreatedAt  time.Time
 }
 

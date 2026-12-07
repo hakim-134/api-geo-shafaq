@@ -2,10 +2,8 @@ package places
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"log/slog"
-	"math"
 	"strconv"
 	"strings"
 
@@ -14,7 +12,7 @@ import (
 	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
-// The admin levels the game uses, and how much each is simplified for its outline (degrees).
+// The admin levels the game uses, and how much each is simplified for its drawn shape (degrees).
 var levels = map[string]int{"2": 2, "3": 3, "4": 4, "6": 6}
 
 func simplifyFor(kind string) float64 {
@@ -28,8 +26,8 @@ func simplifyFor(kind string) float64 {
 	}
 }
 
-// Import reads the boundaries from an .osm.pbf extract into the places table, links each
-// place to its parent and draws the outlines. Running it again updates the same rows.
+// Import reads the boundaries from an .osm.pbf extract into the places table and links each
+// place to its parent. Running it again updates the same rows.
 func Import(ctx context.Context, pool *pgxpool.Pool, pbf string) error {
 	bounds, err := ReadBoundaries(ctx, pbf, levels)
 	if err != nil {
@@ -89,9 +87,6 @@ func Import(ctx context.Context, pool *pgxpool.Pool, pbf string) error {
 	if err := q.LinkPlaceParents(ctx); err != nil {
 		return err
 	}
-	if err := drawOutlines(ctx, q); err != nil {
-		return err
-	}
 	counts, err := q.CountPlaces(ctx)
 	if err != nil {
 		return err
@@ -100,95 +95,4 @@ func Import(ctx context.Context, pool *pgxpool.Pool, pbf string) error {
 		slog.Info("places", "kind", c.Kind, "n", c.N)
 	}
 	return nil
-}
-
-func drawOutlines(ctx context.Context, q *store.Queries) error {
-	rows, err := q.ListPlacesForOutline(ctx)
-	if err != nil {
-		return err
-	}
-	for _, r := range rows {
-		svg, err := OutlineSVG(r.Geojson)
-		if err != nil {
-			return fmt.Errorf("outline of place %d: %w", r.ID, err)
-		}
-		if err := q.SetPlaceOutline(ctx, store.SetPlaceOutlineParams{ID: r.ID, OutlineSvg: svg}); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
-// OutlineSVG draws a (Multi)Polygon as a small SVG path in a 100×100 box, north up, with the
-// longitude squeezed so the shape looks as on a map. The game colours it with CSS.
-func OutlineSVG(geojson string) (string, error) {
-	var g struct {
-		Type        string          `json:"type"`
-		Coordinates json.RawMessage `json:"coordinates"`
-	}
-	if err := json.Unmarshal([]byte(geojson), &g); err != nil {
-		return "", err
-	}
-	var polys [][][][2]float64
-	switch g.Type {
-	case "MultiPolygon":
-		if err := json.Unmarshal(g.Coordinates, &polys); err != nil {
-			return "", err
-		}
-	case "Polygon":
-		var p [][][2]float64
-		if err := json.Unmarshal(g.Coordinates, &p); err != nil {
-			return "", err
-		}
-		polys = [][][][2]float64{p}
-	default:
-		return "", fmt.Errorf("unexpected geometry %s", g.Type)
-	}
-
-	minX, minY, maxX, maxY := math.Inf(1), math.Inf(1), math.Inf(-1), math.Inf(-1)
-	for _, p := range polys {
-		for _, ring := range p {
-			for _, c := range ring {
-				minX, maxX = math.Min(minX, c[0]), math.Max(maxX, c[0])
-				minY, maxY = math.Min(minY, c[1]), math.Max(maxY, c[1])
-			}
-		}
-	}
-	if math.IsInf(minX, 0) {
-		return "", nil
-	}
-	k := math.Cos((minY + maxY) / 2 * math.Pi / 180)
-	w, h := (maxX-minX)*k, maxY-minY
-	scale := 96 / math.Max(w, h)
-	offX, offY := (100-w*scale)/2, (100-h*scale)/2
-
-	var d strings.Builder
-	for _, p := range polys {
-		for _, ring := range p {
-			var lastX, lastY int
-			for i, c := range ring {
-				x := int(math.Round((offX + (c[0]-minX)*k*scale) * 10))
-				y := int(math.Round((offY + (maxY-c[1])*scale) * 10))
-				if i > 0 && x == lastX && y == lastY {
-					continue
-				}
-				if i == 0 {
-					d.WriteString("M")
-				} else {
-					d.WriteString("L")
-				}
-				fmt.Fprintf(&d, "%s %s", tenth(x), tenth(y))
-				lastX, lastY = x, y
-			}
-			d.WriteString("Z")
-		}
-	}
-	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill-rule="evenodd" d="` + d.String() + `"/></svg>`, nil
-}
-
-func tenth(v int) string {
-	if v%10 == 0 {
-		return strconv.Itoa(v / 10)
-	}
-	return strconv.FormatFloat(float64(v)/10, 'f', 1, 64)
 }

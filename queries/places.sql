@@ -30,12 +30,6 @@ SET parent_id = (SELECT q.id FROM places q
                    AND ST_Contains(q.geom, ST_PointOnSurface(p.geom))
                  ORDER BY q.size_km LIMIT 1);
 
--- name: ListPlacesForOutline :many
-SELECT id, ST_AsGeoJSON(geom_simple, 5)::text AS geojson FROM places;
-
--- name: SetPlaceOutline :exec
-UPDATE places SET outline_svg = @outline_svg WHERE id = @id;
-
 -- name: PlaceBySlug :one
 SELECT id, kind, slug, name_uz, name_ru, name_en, size_km FROM places WHERE slug = @slug;
 
@@ -79,7 +73,7 @@ VALUES ('metro', @name_uz, @name_ru, ST_SetSRID(ST_MakePoint(@lon::float8, @lat:
 ON CONFLICT (kind, name_uz) DO UPDATE SET name_ru = excluded.name_ru, pos = excluded.pos;
 
 -- name: PlaceShape :one
-SELECT slug, ST_AsGeoJSON(geom_simple, 4)::text AS geojson, outline_svg FROM places WHERE slug = @slug;
+SELECT slug, ST_AsGeoJSON(geom_simple, 4)::text AS geojson FROM places WHERE slug = @slug;
 
 -- name: PlaceMapShapes :many
 -- A place's children drawn in one frame, for the place map (P1028 4.1): Web Mercator, the
@@ -145,7 +139,7 @@ FROM (
 -- name: ListPlaces :many
 -- The whole place tree, for the place picker.
 SELECT id, coalesce(parent_id, 0)::bigint AS parent_id, kind, slug, name_uz, name_ru, name_en,
-       size_km, outline_svg
+       size_km
 FROM places
 ORDER BY id;
 

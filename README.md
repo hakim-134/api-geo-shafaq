@@ -49,7 +49,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `internal/provider` | the panorama providers behind one interface: `yandex`, `google`, `demo`. `PROVIDERS` are what players get (and what the menu counts); `TEST_PROVIDERS` play only in games that name them; `DAILY_CAPS` are each one's daily budget |
 | `internal/platform` | logging, and error tracking: Error lines also go to GlitchTip when `GLITCHTIP_DSN` is set |
 | `deploy/` | the server: Caddy, Prometheus, Loki/Alloy, Grafana (dashboard), the db image with pgBackRest, `deploy.sh`, `env.example` |
-| `internal/places` | the place tree from OSM, outlines, "where is this point"; panoramas per place and the player's progress there |
+| `internal/places` | the place tree from OSM, "where is this point"; panoramas per place and the player's progress there |
 | `internal/score`, `internal/rules` | the score formula and the one rule set |
 | `internal/players` | guests (🦉 "Ukki 42": the avatar's word and a number), accounts, sessions, merging, the name filter, photos |
 | `internal/learn` | O‘rganish's quizzes, progress and bests (below) |

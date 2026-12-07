@@ -33,7 +33,6 @@ type Place struct {
 	Kind, Slug   string
 	Name         Text
 	SizeKm       float64
-	Outline      string
 	Panoramas    int // active, on the players' providers
 	Streets      int // named streets with such a panorama
 	Parent       *Place
@@ -129,7 +128,7 @@ func LoadTree(ctx context.Context, q *store.Queries, providers []string) (*Tree,
 	for _, r := range rows {
 		p := &Place{
 			ID: r.ID, ParentID: r.ParentID, Kind: r.Kind, Slug: r.Slug,
-			Name: NewText(r.NameUz, r.NameRu, r.NameEn), SizeKm: r.SizeKm, Outline: r.OutlineSvg,
+			Name: NewText(r.NameUz, r.NameRu, r.NameEn), SizeKm: r.SizeKm,
 		}
 		t.bySlug[p.Slug], t.byID[p.ID] = p, p
 	}

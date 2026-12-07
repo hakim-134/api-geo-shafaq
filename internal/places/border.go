@@ -10,8 +10,6 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-
-	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
 const (
@@ -19,7 +17,7 @@ const (
 	yashnobod    = "yashnobod-tumani"
 )
 
-// RedrawBorder updates both districts and their outlines in a single transaction.
+// RedrawBorder updates both districts in a single transaction.
 func RedrawBorder(ctx context.Context, pool *pgxpool.Pool, mahallasPath string) error {
 	if mahallasPath == "" {
 		return fmt.Errorf("border: supply a mahallas file with -mahallas or KADASTR_MAHALLAS")
@@ -29,8 +27,7 @@ func RedrawBorder(ctx context.Context, pool *pgxpool.Pool, mahallasPath string) 
 		return fmt.Errorf("border: read mahallas: %w", err)
 	}
 	type district struct {
-		ID            int64
-		Slug, GeoJSON string
+		Slug          string
 		Before, After float64
 	}
 	var districts []district
@@ -45,17 +42,6 @@ func RedrawBorder(ctx context.Context, pool *pgxpool.Pool, mahallasPath string) 
 		}
 		if len(districts) != 2 {
 			return fmt.Errorf("redraw requires both district rows, their mahallas and two nonempty results")
-		}
-
-		q := store.New(tx)
-		for _, d := range districts {
-			svg, err := OutlineSVG(d.GeoJSON)
-			if err != nil {
-				return fmt.Errorf("outline of %s: %w", d.Slug, err)
-			}
-			if err := q.SetPlaceOutline(ctx, store.SetPlaceOutlineParams{ID: d.ID, OutlineSvg: svg}); err != nil {
-				return err
-			}
 		}
 		return nil
 	})
@@ -108,6 +94,5 @@ SET geom = c.geom,
                                 ST_SetSRID(ST_MakePoint(ST_XMax(c.geom), ST_YMax(c.geom)), 4326)) / 1000
 FROM cleaned c JOIN original ON original.slug = c.slug
 WHERE p.id = original.id AND NOT ST_IsEmpty(c.geom)
-RETURNING p.id, p.slug, ST_AsGeoJSON(p.geom_simple, 5),
-          ST_Area(original.geom::geography) / 1000000, ST_Area(p.geom::geography) / 1000000
+RETURNING p.slug, ST_Area(original.geom::geography) / 1000000, ST_Area(p.geom::geography) / 1000000
 `

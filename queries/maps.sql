@@ -84,8 +84,8 @@ FROM (SELECT ST_Extent(pl.geom)::geometry AS e
       WHERE s.map_id = @map_id) x;
 
 -- name: MapPlaces :many
--- A map's places with their outlines, largest first.
-SELECT pl.id, pl.outline_svg
+-- A map's places, largest first.
+SELECT pl.id
 FROM map_sources s JOIN places pl ON pl.id = s.place_id
 WHERE s.map_id = @map_id
 ORDER BY pl.size_km DESC;

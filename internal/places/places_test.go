@@ -1,9 +1,6 @@
 package places
 
-import (
-	"strings"
-	"testing"
-)
+import "testing"
 
 func TestCleanUz(t *testing.T) {
 	cases := map[string]string{
@@ -48,19 +45,5 @@ func TestSlug(t *testing.T) {
 		if got := Slug(in); got != want {
 			t.Errorf("Slug(%q) = %q, want %q", in, got, want)
 		}
-	}
-}
-
-func TestOutlineSVG(t *testing.T) {
-	svg, err := OutlineSVG(`{"type":"Polygon","coordinates":[[[69,41],[70,41],[70,42],[69,42],[69,41]]]}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.HasPrefix(svg, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">`) || !strings.Contains(svg, "Z") {
-		t.Fatalf("outline: %s", svg)
-	}
-	// a 1°×1° square at 41.5° N is wider than tall on a map by cos(41.5°): ~0.75
-	if !strings.Contains(svg, "M14 98") && !strings.Contains(svg, "M14.1 98") {
-		t.Errorf("the square is not squeezed by latitude: %s", svg)
 	}
 }

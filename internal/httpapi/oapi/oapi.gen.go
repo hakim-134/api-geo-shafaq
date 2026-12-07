@@ -1105,9 +1105,6 @@ type MapSummary struct {
 	Name     Text `json:"name"`
 	Official bool `json:"official"`
 
-	// Outline The place's outline as a small SVG (maps of one place only).
-	Outline *string `json:"outline,omitempty"`
-
 	// Panoramas Active panoramas in the map, on the players' providers.
 	Panoramas int `json:"panoramas"`
 
@@ -1281,9 +1278,6 @@ type PlaceCard struct {
 	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Name Text `json:"name"`
 
-	// Outline The outline as a small SVG.
-	Outline string `json:"outline"`
-
 	// Panoramas Active panoramas, on the players' providers.
 	Panoramas int `json:"panoramas"`
 
@@ -1421,10 +1415,7 @@ type PlaceRefKind string
 type PlaceShape struct {
 	// Geometry GeoJSON (Multi)Polygon, simplified.
 	Geometry map[string]interface{} `json:"geometry"`
-
-	// Outline The same shape as a small SVG.
-	Outline string `json:"outline"`
-	Slug    string `json:"slug"`
+	Slug     string                 `json:"slug"`
 }
 
 // Prefs The player's own preferences. Absent fields are not set yet (the device's own choice stands).

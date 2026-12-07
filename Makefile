@@ -12,7 +12,7 @@ $(OSM_PBF):
 	mkdir -p $(dir $@)
 	curl -fSL -o $@ https://download.geofabrik.de/asia/uzbekistan-latest.osm.pbf
 
-setup: up $(OSM_PBF)   ## an empty database → places, the v0 library, demo twins, maps
+setup: up $(OSM_PBF)   ## an empty database → places, the v0 library, demo twins, maps, the world, mahallas, mavzes
 	go run ./cmd/tools setup -pbf $(OSM_PBF)
 
 run:           ## the API on :8131
