@@ -33,9 +33,11 @@ type View struct {
 	Results  []ResultView
 	NextIn   *time.Duration // a result: how long until the room goes on by itself
 	Max      int
+	Seats    int       // how many players the room takes: two in a duel
 	Blocked  error     // the caller is not in the room and cannot join it: ErrKicked, ErrFull
 	Quiz     *Quiz     // the room races at it instead of streets
 	Race     *RaceView // the race, on and on its podium
+	Duel     *Duel     // the room plays a duel: in the lobby, its players at full health
 }
 
 type PlayerView struct {
@@ -72,6 +74,7 @@ type ResultView struct {
 	Heading float64
 	Place   places.Info
 	Scores  []Score
+	Duel    *Hit // in a duel: what the round did
 }
 
 // View is the room for one player (anyone may look: a page opened by a link before joining).
@@ -84,13 +87,13 @@ func (r *Room) View(id uuid.UUID) *View {
 func (r *Room) view(id uuid.UUID) *View {
 	v := &View{
 		Code: r.st.Code, Ver: r.st.Ver, Phase: r.st.Phase, You: id, Host: r.st.Host,
-		Map: r.m, Rules: r.st.Rules, Games: r.st.Games,
+		Map: r.m, Rules: r.st.Rules, Games: r.st.Games, Seats: r.seats(), Duel: r.duelView(),
 		Players: make([]PlayerView, 0, len(r.st.Players)), Results: make([]ResultView, 0, len(r.st.Done)),
 	}
 	if p := r.player(id); p == nil || p.Left {
 		if slices.Contains(r.st.Kicked, id) {
 			v.Blocked = ErrKicked
-		} else if len(r.active()) >= MaxPlayers {
+		} else if len(r.active()) >= r.seats() {
 			v.Blocked = ErrFull
 		}
 	}
@@ -154,9 +157,9 @@ func (r *Room) view(id uuid.UUID) *View {
 		v.NextIn = &left
 	}
 	for _, d := range r.st.Done {
-		v.Results = append(v.Results, ResultView{N: d.Round.N, Actual: d.Round.Actual, Heading: d.Round.Heading, Place: d.Place, Scores: d.Scores})
+		v.Results = append(v.Results, ResultView{N: d.Round.N, Actual: d.Round.Actual, Heading: d.Round.Heading, Place: d.Place, Scores: d.Scores, Duel: d.Duel})
 	}
-	if r.st.Rules.Endless() {
+	if r.st.Rules.Endless() || r.st.Duel != nil {
 		v.Max = len(r.st.Done) * score.Max
 	} else {
 		v.Max = r.st.Rules.Rounds * score.Max

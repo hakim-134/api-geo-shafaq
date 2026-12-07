@@ -147,6 +147,9 @@ func (r *Room) SetQuiz(ctx context.Context, id uuid.UUID, q *Quiz) error {
 		q = &checked
 	}
 	r.st.Quiz, r.st.Race = q, nil
+	if q != nil {
+		r.st.Duel = nil // a race is not a duel
+	}
 	r.st.Phase = Lobby
 	r.changed(ctx)
 	return nil

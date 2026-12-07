@@ -536,11 +536,11 @@ func TestHostToolsAndLimits(t *testing.T) {
 	}
 	// b changes the rules between games
 	rs := roomRules(3, 90)
-	must(t, rm.SetRules(ctx, b, "city", rs))
+	must(t, rm.SetRules(ctx, b, "city", rs, nil))
 	if v := rm.View(b); v.Rules.Rounds != 3 || v.Rules.TimeSec != 90 {
 		t.Fatalf("the rules did not change: %+v", v.Rules)
 	}
-	if err := rm.SetRules(ctx, b, "city", &rules.Rules{Rounds: 99}); !errors.Is(err, game.ErrBadInput) {
+	if err := rm.SetRules(ctx, b, "city", &rules.Rules{Rounds: 99}, nil); !errors.Is(err, game.ErrBadInput) {
 		t.Fatalf("bad rules were taken: %v", err)
 	}
 	// a host gone for good hands the room on

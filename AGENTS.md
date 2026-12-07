@@ -83,6 +83,8 @@ to keep playing, real numbers only.
 - **Risky ground**: scoring (`internal/score`, `internal/rules`), Barg (the in-game currency:
   a player must never earn twice), live rooms (`internal/room`, state in Valkey), and
   migrations. Change these with care and name the edge cases in your reply.
+- **Duels** (decision 0038): `internal/room/duel.go` holds the health maths (pure, tested) and
+  the hooks (round end, the 15 s clock, leave/kick, the view); street rounds don't branch on it.
 - **Races** (decision 0035): `internal/room/race.go` handles quiz play, the view and saving
   to `races` / `race_players`. Finished records wait in the room snapshot across settings
   changes and rematches. Leaving, kicking, ticking and closing can end a race. Closed rooms

@@ -40,6 +40,7 @@ var (
 	ErrNotHost      = errors.New("not_host")
 	ErrNotInRoom    = errors.New("not_in_room")
 	ErrTooManyRooms = errors.New("too_many_rooms")
+	ErrDuelTwo      = errors.New("duel_two") // a duel needs exactly two players (duel.go)
 )
 
 const (
@@ -119,6 +120,7 @@ type state struct {
 	EmptySince *time.Time              `json:"emptySince,omitempty"`
 	Quiz       *Quiz                   `json:"quiz,omitempty"` // the room races at it instead of streets (race.go)
 	Race       *Race                   `json:"race,omitempty"` // the race, on and on its podium
+	Duel       *Duel                   `json:"duel,omitempty"` // the room plays a duel (duel.go)
 
 	PendingRaces []*pendingRace `json:"pendingRaces,omitempty"`
 	RetryRacesAt *time.Time     `json:"retryRacesAt,omitempty"`
@@ -174,6 +176,7 @@ type Done struct {
 	Scores []Score     `json:"scores"`
 	Saved  bool        `json:"saved"`
 	Tries  int         `json:"tries,omitempty"`
+	Duel   *Hit        `json:"duel,omitempty"` // in a duel: what the round did
 }
 
 type Score struct {
@@ -295,7 +298,7 @@ func (r *Room) Check(id uuid.UUID) error {
 	if slices.Contains(r.st.Kicked, id) {
 		return ErrKicked
 	}
-	if p := r.player(id); (p == nil || p.Left) && len(r.active()) >= MaxPlayers {
+	if p := r.player(id); (p == nil || p.Left) && len(r.active()) >= r.seats() {
 		return ErrFull
 	}
 	return nil
@@ -314,7 +317,7 @@ func (r *Room) Join(ctx context.Context, c Conn, who Who) error {
 	}
 	p := r.player(who.ID)
 	if p == nil || p.Left {
-		if len(r.active()) >= MaxPlayers {
+		if len(r.active()) >= r.seats() {
 			return ErrFull
 		}
 	}
@@ -383,6 +386,7 @@ func (r *Room) Quit(ctx context.Context, id uuid.UUID) error {
 	if r.st.Host == id {
 		r.passHost(true)
 	}
+	r.duelGone(ctx, id, false)
 	r.endIfRacersDone(ctx)
 	r.endIfAllGuessed(ctx) // the round was waiting for them
 	r.changed(ctx)
@@ -405,6 +409,7 @@ func (r *Room) Kick(ctx context.Context, id, target uuid.UUID) error {
 		delete(rd.In, target)
 	}
 	r.closeConns(target, "kicked")
+	r.duelGone(ctx, target, true)
 	r.endIfRacersDone(ctx)
 	r.endIfAllGuessed(ctx)
 	r.changed(ctx)
@@ -464,8 +469,9 @@ func (r *Room) passHost(force bool) bool {
 
 // ---------- the host's game ----------
 
-// SetRules: the host changes the map or the rules between games.
-func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rules.Rules) error {
+// SetRules: the host changes the map or the rules between games, and turns the duel on or
+// off (nil: as it is).
+func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rules.Rules, duel *bool) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, err := r.host(id); err != nil {
@@ -474,6 +480,9 @@ func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rule
 	if r.st.Phase != Lobby && r.st.Phase != Final {
 		return game.ErrWrongPhase
 	}
+	if err := r.checkDuel(duel); err != nil {
+		return err
+	}
 	m, checked, err := r.hub.Games.Prepare(ctx, slug, rs)
 	if err != nil {
 		return err
@@ -481,6 +490,7 @@ func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rule
 	r.m, r.st.Map, r.st.Rules = m, m.Slug, checked
 	r.st.Phase = Lobby
 	r.st.Race = nil
+	r.setDuel(duel)
 	r.changed(ctx)
 	return nil
 }
@@ -497,6 +507,9 @@ func (r *Room) Start(ctx context.Context, id uuid.UUID) error {
 	}
 	if r.st.Quiz != nil {
 		return r.startRace(ctx)
+	}
+	if r.st.Duel != nil && len(r.active()) != duelSeats {
+		return ErrDuelTwo
 	}
 	if r.st.Games > 0 {
 		r.persist(ctx) // the last game's rows, before they are forgotten
@@ -530,6 +543,7 @@ func (r *Room) Start(ctx context.Context, id uuid.UUID) error {
 	for _, p := range r.st.Players {
 		p.Total, p.HintsUsed = 0, 0
 	}
+	r.startDuel()
 	r.beginRound(ctx, 1, pick)
 	r.changed(ctx)
 	return nil
@@ -572,16 +586,22 @@ func (r *Room) Hold(ctx context.Context, id uuid.UUID) error {
 }
 
 // advance goes on from a round's result: to the next round, or (finish, or after the last
-// round) to the game's table.
+// round) to the game's table. A duel goes on until it is decided, whatever the rules' rounds.
 func (r *Room) advance(ctx context.Context, finish bool) error {
 	n := len(r.st.Done)
-	if finish || r.st.Rules.Last(n) {
+	if r.st.Duel != nil {
+		finish = r.st.Duel.Over
+	} else {
+		finish = finish || r.st.Rules.Last(n)
+	}
+	if finish {
 		r.finish(ctx)
 		return nil
 	}
 	pick, err := r.hub.Games.PickRound(ctx, r.m, r.st.Rules, r.used(), r.st.Seed, n+1, 0)
-	if errors.Is(err, game.ErrNoPanorama) && r.st.Rules.Endless() {
-		r.finish(ctx) // an endless game that has shown every panorama of its map is done
+	if errors.Is(err, game.ErrNoPanorama) && (r.st.Rules.Endless() || r.st.Duel != nil) {
+		r.duelEnd()
+		r.finish(ctx) // an endless game (or a duel) that has shown every panorama of its map is done
 		return nil
 	}
 	if err != nil {
@@ -680,8 +700,10 @@ func (r *Room) startClock(at time.Time, actual geo.Point) {
 	rd := r.st.Round
 	rd.ShownAt, rd.Actual = &at, actual
 	if r.st.Rules.TimeSec > 0 {
-		d := at.Add(time.Duration(r.st.Rules.TimeSec) * time.Second)
-		rd.Deadline = &d
+		// a duel's deadline after the first guess may already be earlier
+		if d := at.Add(time.Duration(r.st.Rules.TimeSec) * time.Second); rd.Deadline == nil || d.Before(*rd.Deadline) {
+			rd.Deadline = &d
+		}
 	}
 }
 
@@ -788,7 +810,8 @@ func (r *Room) Pin(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) err
 }
 
 // Guess: the player's answer (pos nil = none). The round ends when everyone present has
-// answered, or at its deadline; after the first answer the others get afterFirstGuess.
+// answered, or at its deadline; after the first answer the others get afterFirstGuess (in a
+// duel duelAfterGuess, even before anyone's viewer opened the panorama).
 func (r *Room) Guess(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -815,8 +838,8 @@ func (r *Room) Guess(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) e
 	first := len(rd.Guesses) == 0
 	rd.Guesses[id] = &Guess{Pos: pos, At: now}
 	rd.In[id], rd.Seen[id] = true, true
-	if first && rd.ShownAt != nil {
-		if limit := now.Add(afterFirstGuess); rd.Deadline == nil || limit.Before(*rd.Deadline) {
+	if first && (rd.ShownAt != nil || r.st.Duel != nil) {
+		if limit := now.Add(r.guessWindow()); rd.Deadline == nil || limit.Before(*rd.Deadline) {
 			rd.Deadline = &limit
 		}
 	}
@@ -880,6 +903,7 @@ func (r *Room) endRound(ctx context.Context) {
 		d.Scores = append(d.Scores, sc)
 	}
 	rd.Pins = nil
+	r.duelRound(d)
 	r.st.Done = append(r.st.Done, d)
 	r.st.Round = nil
 	r.st.Phase = Result
@@ -942,7 +966,11 @@ func (r *Room) writeRound(ctx context.Context, d *Done) error {
 	q := store.New(tx)
 	rd := d.Round
 	made := map[uuid.UUID]uuid.UUID{}
-	rulesJSON, _ := json.Marshal(r.st.Rules)
+	saved := r.st.Rules
+	if r.st.Duel != nil {
+		saved.Rounds = 0 // a duel's rounds are not fixed: saved as endless, out of the best score
+	}
+	rulesJSON, _ := json.Marshal(saved)
 	code := r.st.Code
 	for _, sc := range d.Scores {
 		if !rd.Seen[sc.Player] {

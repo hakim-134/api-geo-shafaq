@@ -768,6 +768,29 @@ type CreateRoom struct {
 	Rules *Rules `json:"rules,omitempty"`
 }
 
+// DuelHit What one round of a duel did. Health and multipliers are as they are after it.
+type DuelHit struct {
+	// Hit Health the loser lost (0 on a tie).
+	Hit int `json:"hit"`
+
+	// Loser Who lost health; absent on a tie.
+	Loser *openapi_types.UUID `json:"loser,omitempty"`
+
+	// Multiplier The multiplier the hit was made with (the winner's, before the round's +0.5).
+	Multiplier float64    `json:"multiplier"`
+	Sides      []DuelSide `json:"sides"`
+}
+
+// DuelSide defines model for DuelSide.
+type DuelSide struct {
+	// Health Health now, 0 to `start`.
+	Health int `json:"health"`
+
+	// Multiplier 1, 1.5, 2 …: what this player's next won round hits with.
+	Multiplier float64            `json:"multiplier"`
+	Player     openapi_types.UUID `json:"player"`
+}
+
 // Earned defines model for Earned.
 type Earned struct {
 	Amount int `json:"amount"`
@@ -785,7 +808,8 @@ type Error struct {
 	// Code no_session | not_found | bad_input | wrong_phase | round_running | game_over |
 	// no_panorama | daily_cap | too_far | rate_limited | banned | bad_name |
 	// last_identity | bad_login | not_configured | internal; for photos guest_photo |
-	// bad_photo | photo_blocked | too_big; for rooms no_room |
+	// bad_photo | photo_blocked | too_big; for a duel duel_two (it needs exactly two
+	// players: turning it on, starting it); for rooms no_room |
 	// room_full | kicked | not_host | not_in_room | too_many_rooms.
 	// banned: the player is banned and cannot start games.
 	// daily_cap: the game's panorama providers reached today's budget (`DAILY_CAPS`);
@@ -1605,6 +1629,27 @@ type RaceRacer struct {
 	Times []int `json:"times"`
 }
 
+// RoomDuel A duel (P1111 5.1, GeoGuessr's way). Both start with `start` health. After each round the
+// lower score loses (higher − lower) × the higher scorer's own multiplier, rounded; a tie
+// hurts nobody. Every round won, and a tie for both, adds 0.5 to the multiplier (×1 at
+// first; it never goes down). No clock until the first guess; then the other has 15 s, and
+// at the deadline a placed pin counts as the guess, no pin scores 0. The duel ends when a
+// health reaches 0 (phase `final`), when a player leaves (the other wins), or after round
+// 30 (the higher health wins; equal: a draw).
+type RoomDuel struct {
+	// Over The duel has ended (phase `final`).
+	Over *bool `json:"over,omitempty"`
+
+	// Sides The two players, the host first.
+	Sides []DuelSide `json:"sides"`
+
+	// Start Each player's health at the start: 6 000.
+	Start int `json:"start"`
+
+	// Winner Set when it is over; absent on a draw or while it goes on.
+	Winner *openapi_types.UUID `json:"winner,omitempty"`
+}
+
 // RoomMessage What the room's WebSocket sends.
 type RoomMessage struct {
 	// Reason bye: kicked | left | closed
@@ -1719,6 +1764,9 @@ type RoomRaceAnswer struct {
 type RoomResult struct {
 	Actual LatLon `json:"actual"`
 
+	// Duel What one round of a duel did. Health and multipliers are as they are after it.
+	Duel *DuelHit `json:"duel,omitempty"`
+
 	// Heading Where the round's viewer looked first
 	Heading *float64 `json:"heading,omitempty"`
 	N       int      `json:"n"`
@@ -1734,12 +1782,14 @@ type RoomRound struct {
 	Guessed  bool `json:"guessed"`
 
 	// Hints The caller's hints in this round.
-	Hints       []Hint  `json:"hints"`
-	HintsLeft   int     `json:"hintsLeft"`
-	N           int     `json:"n"`
-	Pin         *LatLon `json:"pin,omitempty"`
-	Players     int     `json:"players"`
-	RemainingMs *int    `json:"remainingMs,omitempty"`
+	Hints     []Hint  `json:"hints"`
+	HintsLeft int     `json:"hintsLeft"`
+	N         int     `json:"n"`
+	Pin       *LatLon `json:"pin,omitempty"`
+	Players   int     `json:"players"`
+
+	// RemainingMs In a duel: absent until the first guess, then the other player's 15 s.
+	RemainingMs *int `json:"remainingMs,omitempty"`
 
 	// Shown Someone's viewer opened it; the clock runs.
 	Shown bool `json:"shown"`
@@ -1764,7 +1814,10 @@ type RoomRoundFailedReason string
 
 // RoomRules defines model for RoomRules.
 type RoomRules struct {
-	Map string `json:"map"`
+	// Duel P1111 5.1: the room plays a duel, two players until one's health is gone. Absent:
+	// unchanged. Turning it on with more than two players in the room is `duel_two` (409).
+	Duel *bool  `json:"duel,omitempty"`
+	Map  string `json:"map"`
 
 	// Rules One set of rules for solo games, rooms and challenges.
 	Rules *Rules `json:"rules,omitempty"`
@@ -1814,6 +1867,15 @@ type RoomState struct {
 
 	// Code Example: K7MQ2
 	Code string `json:"code"`
+
+	// Duel A duel (P1111 5.1, GeoGuessr's way). Both start with `start` health. After each round the
+	// lower score loses (higher − lower) × the higher scorer's own multiplier, rounded; a tie
+	// hurts nobody. Every round won, and a tie for both, adds 0.5 to the multiplier (×1 at
+	// first; it never goes down). No clock until the first guess; then the other has 15 s, and
+	// at the deadline a placed pin counts as the guess, no pin scores 0. The duel ends when a
+	// health reaches 0 (phase `final`), when a player leaves (the other wins), or after round
+	// 30 (the higher health wins; equal: a draw).
+	Duel *RoomDuel `json:"duel,omitempty"`
 
 	// GameId The room's current (or last) game, as `Game.room.id`.
 	GameId *openapi_types.UUID `json:"gameId,omitempty"`

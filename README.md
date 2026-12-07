@@ -169,6 +169,21 @@ the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `answers` in a
   a limit of 20 failed attempts per race. Closed rooms with pending writes resume after a restart.
   Anyone with the link can read `GET /v1/races/{id}`. A player’s own races appear newest first at
   `GET /v1/me/races`. A guest’s saved races move with their account.
+- **A duel** (P1111 5.1, GeoGuessr's way, `internal/room/duel.go`): the host's `rules` with
+  `duel: true`. It takes exactly two: turning it on with more, or `start` with fewer, is 409
+  `duel_two`; a third is `room_full` (`maxPlayers` 2). A duel plays streets: it drops the quiz,
+  and a quiz turns it off. Both start with 6 000 health; after each round the lower score loses
+  (higher − lower) × the higher scorer's own multiplier, rounded, at most what it has left; a
+  tie hurts nobody. A round won adds 0.5 to the winner's multiplier (×1 at first), a tie to
+  both. No clock until the first guess (the rules' time limit still caps a round), then the
+  other has 15 s and their pin counts at the deadline. `rules.rounds` does not apply: it ends
+  when a health is gone; after round 30, or when the map has no panorama left, by health (equal:
+  a draw); when a player leaves, at once, the other winning (a kick ends it by health, so it
+  never wins it). The deciding round's result already says `over` and `winner`; the ring or the
+  host's `next` brings the table (`finish` does not end a duel). The state's `duel` has both
+  sides' health and multipliers (in the lobby too), every result its round's hit; they live in
+  the snapshot, not in Postgres. Each player's rounds are saved like any room game's, with
+  `rounds: 0` in the rules (a duel's length isn't fixed: it stays out of the best score).
 - **Limits:** 12 players, 2 000 rooms per process, 4 pages per player and room, rate limits
   per player; a room nobody has open for 15 minutes closes.
 

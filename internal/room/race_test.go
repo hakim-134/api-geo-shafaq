@@ -900,7 +900,7 @@ func TestSetRulesKeepsPendingRace(t *testing.T) {
 	must(t, rm.Start(ctx, who.ID))
 	id := rm.st.Race.ID
 	f.tick(time.Minute * 3)
-	must(t, rm.SetRules(ctx, who.ID, "city", roomRules(1, 0)))
+	must(t, rm.SetRules(ctx, who.ID, "city", roomRules(1, 0), nil))
 	saves.away = false
 	f.tick(persistEvery)
 	if rm.st.Race != nil || len(saves.saved) != 1 || saves.saved[0].ID != id {

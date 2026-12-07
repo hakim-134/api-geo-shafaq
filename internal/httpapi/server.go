@@ -173,7 +173,7 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusServiceUnavailable, err.Error()
 	case errors.Is(err, room.ErrNotFound):
 		status, code = http.StatusNotFound, err.Error()
-	case errors.Is(err, room.ErrFull):
+	case errors.Is(err, room.ErrFull), errors.Is(err, room.ErrDuelTwo):
 		status, code = http.StatusConflict, err.Error()
 	case errors.Is(err, room.ErrKicked), errors.Is(err, room.ErrNotHost), errors.Is(err, room.ErrNotInRoom):
 		status, code = http.StatusForbidden, err.Error()

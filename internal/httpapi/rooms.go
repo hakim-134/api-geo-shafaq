@@ -107,7 +107,7 @@ func (s *Server) SetRoomRules(w http.ResponseWriter, r *http.Request, code oapi.
 		if err := s.mayStart(r.Context(), u, body.Map); err != nil {
 			return err
 		}
-		return rm.SetRules(r.Context(), u.ID, body.Map, rulesIn(body.Rules))
+		return rm.SetRules(r.Context(), u.ID, body.Map, rulesIn(body.Rules), body.Duel)
 	})
 }
 
@@ -496,7 +496,7 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 	out := oapi.RoomState{
 		Code: v.Code, Ver: v.Ver, Phase: oapi.RoomPhase(v.Phase), You: v.You, Host: v.Host,
 		Map: s.roomMap(ctx, v.Map, v.Rules.Providers), Rules: rulesOut(v.Rules), Games: v.Games,
-		GameId: v.GameID, YourGame: v.YourGame, Max: v.Max, MaxPlayers: room.MaxPlayers,
+		GameId: v.GameID, YourGame: v.YourGame, Max: v.Max, MaxPlayers: v.Seats,
 		Players: make([]oapi.RoomPlayer, 0, len(v.Players)), Results: make([]oapi.RoomResult, 0, len(v.Results)),
 	}
 	if v.NextIn != nil {
@@ -548,7 +548,13 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 			}
 			rr.Scores = append(rr.Scores, o)
 		}
+		if h := res.Duel; h != nil {
+			rr.Duel = &oapi.DuelHit{Loser: h.Loser, Hit: h.Hit, Multiplier: h.Multiplier, Sides: sidesOut(h.Sides)}
+		}
 		out.Results = append(out.Results, rr)
+	}
+	if d := v.Duel; d != nil {
+		out.Duel = &oapi.RoomDuel{Start: d.Start, Sides: sidesOut(d.Sides), Winner: d.Winner, Over: &d.Over}
 	}
 	if q := v.Quiz; q != nil {
 		out.Quiz = &oapi.RoomQuiz{Id: q.ID, Size: q.Size, Kind: oapi.RoomQuizKind(q.Kind)}
@@ -575,6 +581,14 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 			rr.Runs = append(rr.Runs, racer)
 		}
 		out.Race = &rr
+	}
+	return out
+}
+
+func sidesOut(sides []room.Side) []oapi.DuelSide {
+	out := make([]oapi.DuelSide, len(sides))
+	for i, s := range sides {
+		out[i] = oapi.DuelSide{Player: s.Player, Health: s.Health, Multiplier: s.Multiplier}
 	}
 	return out
 }
