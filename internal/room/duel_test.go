@@ -8,7 +8,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/hakim-134/api-geo-shafaq/internal/game"
 	"github.com/hakim-134/api-geo-shafaq/internal/geo"
 	"github.com/hakim-134/api-geo-shafaq/internal/rules"
 )
@@ -467,5 +469,186 @@ func TestADuelSurvivesARestart(t *testing.T) {
 	want := min(int(math.Round(float64(5000-sb)*1.5)), duelHealth-first.Duel.Hit)
 	if sb <= 0 || res.Duel == nil || *res.Duel.Loser != b || res.Duel.Hit != want {
 		t.Fatalf("b's pin counted, hit at ×1.5: score %d, %+v, want %d", sb, res.Duel, want)
+	}
+}
+
+// Start with the in-memory lobby and a closed pool: scores and snapshots work, and
+// finished rounds stay pending without opening a database connection.
+func offlineDuel(t *testing.T) *raceFixture {
+	t.Helper()
+	f := newRace(t, duelSeats)
+	pool, err := pgxpool.New(t.Context(), "pool_min_conns=0 pool_min_idle_conns=0")
+	must(t, err)
+	pool.Close()
+	f.hub.Pool = pool
+	rm := f.rm
+	rm.st.Rules = *roomRules(5, 0)
+	rm.st.Duel = &Duel{}
+	rm.startDuel()
+	rm.st.Games, rm.st.Phase = 1, Playing
+	a, b := f.ids[0], f.ids[1]
+	rm.st.Round = &Round{
+		N: 1, CreatedAt: f.clock, SizeKm: 40, In: map[uuid.UUID]bool{a: true, b: true},
+		Seen: map[uuid.UUID]bool{a: true, b: true}, Guesses: map[uuid.UUID]*Guess{},
+	}
+	return f
+}
+
+func TestDuelWaitsForAwayPlayer(t *testing.T) {
+	f := offlineDuel(t)
+	rm, a, b := f.rm, f.ids[0], f.ids[1]
+	ctx := t.Context()
+	rm.Drop(ctx, f.pages[1])
+	f.tick(awayGrace - time.Second)
+	must(t, rm.Guess(ctx, a, 1, nil))
+	f.tick(duelAfterGuess - time.Second)
+	v := rm.View(b)
+	if v.Phase != Playing || v.Round.Remaining == nil || *v.Round.Remaining != time.Second {
+		t.Fatalf("away player should have one second left to guess: %+v", v)
+	}
+	must(t, rm.Join(ctx, &page{}, Who{ID: b}))
+	must(t, rm.Guess(ctx, b, 1, &rm.st.Round.Actual))
+	v = rm.View(a)
+	if v.Phase != Result || scoreIn(v.Results[0], b) != 5000 {
+		t.Fatalf("returning player's guess should count: %+v", v)
+	}
+}
+
+func TestDuelKickKeepsWinnersFace(t *testing.T) {
+	f := offlineDuel(t)
+	rm, a, b := f.rm, f.ids[0], f.ids[1]
+	rm.st.Duel.Sides[0].Health--
+	p := rm.player(b)
+	photo := "/v1/photos/" + b.String() + ".jpg"
+	p.Name, p.Avatar, p.Photo = "Ali", "🐼", &photo
+	ctx := t.Context()
+	must(t, rm.Kick(ctx, a, b))
+	v := rm.View(a)
+	if v.Phase != Final || v.Duel.Winner == nil || *v.Duel.Winner != b || len(v.Players) != 2 {
+		t.Fatalf("missing kicked winner: %+v", v)
+	}
+	winner := v.Players[1]
+	if winner.ID != b || !winner.Left || winner.Online || winner.Name != "Ali" || winner.Avatar != "🐼" || winner.Photo == nil || *winner.Photo != photo {
+		t.Fatalf("winner on the final screen: %+v", winner)
+	}
+	if err := rm.Join(ctx, &page{}, Who{ID: b}); !errors.Is(err, ErrKicked) {
+		t.Fatalf("kicked player rejoining: %v", err)
+	}
+	f.join() // another player can take the seat
+	must(t, rm.SetQuiz(ctx, a, &Quiz{ID: "uz-regions", Size: 5, Kind: QuizFind}))
+	must(t, rm.Start(ctx, a))
+	if rm.player(b) != nil {
+		t.Fatal("kicked duelist stayed in the next game")
+	}
+}
+
+func TestDuelQuitKeepsWinnersFace(t *testing.T) {
+	f := offlineDuel(t)
+	rm, a, b := f.rm, f.ids[0], f.ids[1]
+	ctx := t.Context()
+	photo := "/v1/photos/" + a.String() + ".jpg"
+	p := rm.player(a)
+	p.Name, p.Avatar, p.Photo = "Ali", "🐼", &photo
+
+	must(t, rm.Quit(ctx, b))
+	v := rm.View(a)
+	if v.Phase != Final || v.Duel.Winner == nil || *v.Duel.Winner != a || len(v.Players) != 2 || !v.Players[1].Left || v.Players[1].Online {
+		t.Fatalf("quitting a running duel: %+v", v)
+	}
+	must(t, rm.Check(b))
+	must(t, rm.Join(ctx, &page{}, Who{ID: b}))
+	v = rm.View(a)
+	if len(v.Players) != 2 || v.Players[1].ID != b || v.Players[1].Left || !v.Players[1].Online {
+		t.Fatalf("rejoined duelist: %+v", v.Players)
+	}
+
+	must(t, rm.Quit(ctx, a))
+	v = rm.View(b)
+	if v.Phase != Final || v.Host != b || v.Duel.Winner == nil || *v.Duel.Winner != a || len(v.Players) != 2 {
+		t.Fatalf("final screen after the winner left: %+v", v)
+	}
+	winner := v.Players[0]
+	if winner.ID != a || !winner.Left || winner.Online || winner.Name != "Ali" || winner.Avatar != "🐼" || winner.Photo == nil || *winner.Photo != photo {
+		t.Fatalf("departed winner: %+v", winner)
+	}
+	if err := rm.Start(ctx, b); !errors.Is(err, ErrDuelTwo) {
+		t.Fatalf("starting a rematch alone: %v", err)
+	}
+	f.join()
+	must(t, rm.SetQuiz(ctx, b, &Quiz{ID: "uz-regions", Size: 5, Kind: QuizFind}))
+	must(t, rm.Start(ctx, b))
+	if rm.player(a) != nil {
+		t.Fatal("departed winner stayed in the next game")
+	}
+}
+
+func TestDuelRetryUsesFinishedRound(t *testing.T) {
+	for _, duel := range []bool{false, true} {
+		f := offlineDuel(t)
+		rm := f.rm
+		want := rm.st.Rules.Rounds
+		if duel {
+			want = 0
+		} else {
+			rm.st.Duel = nil
+		}
+		must(t, rm.Guess(t.Context(), f.ids[0], 1, nil))
+		must(t, rm.Guess(t.Context(), f.ids[1], 1, nil))
+		done := rm.st.Done[0]
+		if done.Saved || done.Tries != 1 {
+			t.Fatal("round should be waiting to retry")
+		}
+		nextDuel := !duel
+		rm.setDuel(&nextDuel)
+		rm.st.Rules.Rounds = 3
+		if got := done.savedRules(rm.st.Rules).Rounds; got != want {
+			t.Fatalf("retry after switching duel to %t: rounds %d, want %d", nextDuel, got, want)
+		}
+	}
+}
+
+func TestDuelGuessBeforeShownBlocksFail(t *testing.T) {
+	f := offlineDuel(t)
+	rm := f.rm
+	ctx := t.Context()
+	must(t, rm.Guess(ctx, f.ids[0], 1, nil))
+	if err := rm.Fail(ctx, f.ids[1], 1, 0, true); !errors.Is(err, game.ErrWrongPhase) {
+		t.Fatalf("fail after the opponent guessed: %v", err)
+	}
+	if rd := rm.st.Round; rd.ShownAt != nil || rd.Swap != 0 || rd.Deadline == nil || rd.Deadline.Sub(f.clock) != duelAfterGuess {
+		t.Fatalf("unexpected round after Fail: %+v", rd)
+	}
+}
+
+func TestDuelAdmissionUsesEndlessRules(t *testing.T) {
+	rs := *roomRules(5, 60)
+	check := rulesForGame(rs, true)
+	if !check.Endless() || check.TimeSec != rs.TimeSec {
+		t.Fatalf("duel availability rules: %+v", check)
+	}
+	if got := rulesForGame(rs, false).Rounds; got != 5 {
+		t.Fatalf("street round setting after checking a duel: %d", got)
+	}
+}
+
+func TestDuelStartsWithOneUncappedPanorama(t *testing.T) {
+	f := setup(t, 2)
+	ctx := t.Context()
+	// Leave one demo panorama alongside the capped provider's full set.
+	_, err := f.pool.Exec(ctx, "DELETE FROM panoramas WHERE provider = 'demo' AND ref <> 'demo-0'")
+	must(t, err)
+	rs := roomRules(5, 0)
+	rs.Providers = []string{"demo", "yandex"}
+	rm, _ := f.open(rs)
+	f.svc.Usage.Caps = map[string]int{"yandex": 1}
+	f.svc.Usage.Count(ctx, "yandex")
+	host := f.users[0].ID
+	if err := rm.SetRules(ctx, host, "city", rs, duelOff()); !errors.Is(err, game.ErrDailyCap) {
+		t.Fatalf("five street rounds with one available: %v", err)
+	}
+	must(t, rm.SetRules(ctx, host, "city", rs, duelOn()))
+	must(t, rm.Start(ctx, host))
+	if v := rm.View(host); v.Rules.Rounds != 5 || v.Round.View.Provider != "demo" {
+		t.Fatalf("started duel: %+v", v)
 	}
 }

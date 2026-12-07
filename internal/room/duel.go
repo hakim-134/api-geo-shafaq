@@ -15,6 +15,9 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/hakim-134/api-geo-shafaq/internal/maps"
+	"github.com/hakim-134/api-geo-shafaq/internal/rules"
 )
 
 const (
@@ -103,6 +106,11 @@ func byHealth(sides []Side) *uuid.UUID {
 
 // ---------- the room ----------
 
+func (r *Room) isDuelist(id uuid.UUID) bool {
+	duel := r.st.Duel
+	return duel != nil && slices.ContainsFunc(duel.Sides, func(s Side) bool { return s.Player == id })
+}
+
 // seats is how many players the room takes: two in a duel.
 func (r *Room) seats() int {
 	if r.st.Duel != nil {
@@ -117,6 +125,39 @@ func (r *Room) guessWindow() time.Duration {
 		return duelAfterGuess
 	}
 	return afterFirstGuess
+}
+
+// prepare validates the host's settings, using an endless game's availability check for a duel.
+func (r *Room) prepare(ctx context.Context, slug string, rs *rules.Rules, duel *bool) (*maps.Map, rules.Rules, error) {
+	m, checked, err := r.hub.Games.MapRules(ctx, slug, rs)
+	if err != nil {
+		return nil, checked, err
+	}
+	on := r.st.Duel != nil
+	if duel != nil {
+		on = *duel
+	}
+	rounds := checked.Rounds
+	checked, err = r.hub.Games.PlayableRules(ctx, m, rulesForGame(checked, on))
+	if on {
+		checked.Rounds = rounds // keep the host's setting for streets
+	}
+	return m, checked, err
+}
+
+func rulesForGame(rs rules.Rules, duel bool) rules.Rules {
+	if duel {
+		rs.Rounds = 0
+	}
+	return rs
+}
+
+// savedRules classifies a retry from the finished round, even after the lobby changes modes.
+func (d *Done) savedRules(rs rules.Rules) rules.Rules {
+	if d.Rounds != nil {
+		rs.Rounds = *d.Rounds
+	}
+	return rulesForGame(rs, d.Duel != nil)
 }
 
 // checkDuel: a duel cannot be turned on with more than two players in the room.

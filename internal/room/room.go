@@ -176,7 +176,8 @@ type Done struct {
 	Scores []Score     `json:"scores"`
 	Saved  bool        `json:"saved"`
 	Tries  int         `json:"tries,omitempty"`
-	Duel   *Hit        `json:"duel,omitempty"` // in a duel: what the round did
+	Rounds *int        `json:"rounds,omitempty"` // configured round count when played; absent in older snapshots
+	Duel   *Hit        `json:"duel,omitempty"`   // in a duel: what the round did
 }
 
 type Score struct {
@@ -368,8 +369,7 @@ func (r *Room) Drop(ctx context.Context, c Conn) {
 	}
 }
 
-// Quit: the player leaves for good. Between games the seat goes; during one the scores stay
-// in the table.
+// Quit frees the seat. A running game's scores and a finished duel's faces stay in the table.
 func (r *Room) Quit(ctx context.Context, id uuid.UUID) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -377,10 +377,10 @@ func (r *Room) Quit(ctx context.Context, id uuid.UUID) error {
 	if err != nil {
 		return err
 	}
-	if r.st.Phase == Lobby || r.st.Phase == Final {
+	if (r.st.Phase == Lobby || r.st.Phase == Final) && !r.isDuelist(id) {
 		r.remove(id)
 	} else {
-		p.Left = true
+		p.Left, p.conns = true, 0
 	}
 	r.closeConns(id, "left")
 	if r.st.Host == id {
@@ -400,10 +400,15 @@ func (r *Room) Kick(ctx context.Context, id, target uuid.UUID) error {
 	if _, err := r.host(id); err != nil {
 		return err
 	}
-	if target == id || r.player(target) == nil {
+	p := r.player(target)
+	if target == id || p == nil || slices.Contains(r.st.Kicked, target) {
 		return game.ErrBadInput
 	}
-	r.remove(target)
+	if r.isDuelist(target) {
+		p.Left, p.conns = true, 0
+	} else {
+		r.remove(target)
+	}
 	r.st.Kicked = append(r.st.Kicked, target)
 	if rd := r.st.Round; rd != nil {
 		delete(rd.In, target)
@@ -483,7 +488,7 @@ func (r *Room) SetRules(ctx context.Context, id uuid.UUID, slug string, rs *rule
 	if err := r.checkDuel(duel); err != nil {
 		return err
 	}
-	m, checked, err := r.hub.Games.Prepare(ctx, slug, rs)
+	m, checked, err := r.prepare(ctx, slug, rs, duel)
 	if err != nil {
 		return err
 	}
@@ -514,7 +519,7 @@ func (r *Room) Start(ctx context.Context, id uuid.UUID) error {
 	if r.st.Games > 0 {
 		r.persist(ctx) // the last game's rows, before they are forgotten
 	}
-	m, rs, err := r.hub.Games.Prepare(ctx, r.st.Map, &r.st.Rules)
+	m, rs, err := r.prepare(ctx, r.st.Map, &r.st.Rules, nil)
 	if err != nil {
 		return err
 	}
@@ -719,8 +724,8 @@ func (r *Room) Fail(ctx context.Context, id uuid.UUID, n, swap int, notFound boo
 	if err != nil {
 		return err
 	}
-	if rd.ShownAt != nil {
-		return game.ErrWrongPhase // others see it: this page guesses on the map alone
+	if rd.ShownAt != nil || (r.st.Duel != nil && len(rd.Guesses) > 0) {
+		return game.ErrWrongPhase // this page guesses on the map alone
 	}
 	if swap != rd.Swap {
 		return nil // already swapped
@@ -848,7 +853,7 @@ func (r *Room) Guess(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) e
 	return nil
 }
 
-// endIfAllGuessed ends the round when every player of it who is present has answered.
+// endIfAllGuessed ends the round when everyone present has answered. A duel waits for both players.
 func (r *Room) endIfAllGuessed(ctx context.Context) {
 	rd := r.st.Round
 	if r.st.Phase != Playing || rd == nil {
@@ -862,7 +867,7 @@ func (r *Room) endIfAllGuessed(ctx context.Context) {
 		}
 		if rd.Guesses[p.ID] != nil {
 			answered++
-		} else if r.present(p, now) {
+		} else if r.st.Duel != nil || r.present(p, now) {
 			waiting++
 		}
 	}
@@ -878,7 +883,8 @@ func (r *Room) endRound(ctx context.Context) {
 	if err != nil {
 		slog.WarnContext(ctx, "room round place", "room", r.st.Code, "err", err)
 	}
-	d := &Done{Round: rd, Place: place}
+	rounds := r.st.Rules.Rounds
+	d := &Done{Round: rd, Place: place, Rounds: &rounds}
 	for _, p := range r.st.Players {
 		if !rd.In[p.ID] {
 			continue
@@ -966,11 +972,7 @@ func (r *Room) writeRound(ctx context.Context, d *Done) error {
 	q := store.New(tx)
 	rd := d.Round
 	made := map[uuid.UUID]uuid.UUID{}
-	saved := r.st.Rules
-	if r.st.Duel != nil {
-		saved.Rounds = 0 // a duel's rounds are not fixed: saved as endless, out of the best score
-	}
-	rulesJSON, _ := json.Marshal(saved)
+	rulesJSON, _ := json.Marshal(d.savedRules(r.st.Rules))
 	code := r.st.Code
 	for _, sc := range d.Scores {
 		if !rd.Seen[sc.Player] {
@@ -1075,7 +1077,7 @@ func (r *Room) tick(ctx context.Context) {
 			changed = true
 		} else {
 			v := r.st.Ver
-			r.endIfAllGuessed(ctx) // someone away for longer than awayGrace is not waited for
+			r.endIfAllGuessed(ctx)
 			changed = changed || r.st.Phase != Playing || v != r.st.Ver
 		}
 	}

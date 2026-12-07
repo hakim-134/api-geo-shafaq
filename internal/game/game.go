@@ -175,13 +175,23 @@ func (s *Service) Prepare(ctx context.Context, slug string, r *rules.Rules) (*ma
 	if err != nil {
 		return nil, rs, err
 	}
+	rs, err = s.PlayableRules(ctx, m, rs)
+	if err != nil {
+		return nil, rs, err
+	}
+	return m, rs, nil
+}
+
+// PlayableRules checks today's panorama availability and adjusts movement and round count
+// for a map and validated rules. Endless games need one available round to start.
+func (s *Service) PlayableRules(ctx context.Context, m *maps.Map, rs rules.Rules) (rules.Rules, error) {
 	allowed := s.Reg.Allowed(rs.Providers)
 	if rs.Movement == rules.Move && !s.Reg.CanMove(allowed) {
 		rs.Movement = rules.NoMove // offered only where the panoramas can do it
 	}
 	have := m.RoundCount(allowed)
 	if have == 0 {
-		return nil, rs, ErrNoPanorama
+		return rs, ErrNoPanorama
 	}
 	// a place with few panoramas plays them all: someone's home is worth a short game
 	rs.Rounds = min(rs.Rounds, have)
@@ -191,12 +201,12 @@ func (s *Service) Prepare(ctx context.Context, slug string, r *rules.Rules) (*ma
 	}
 	open, err := s.uncapped(ctx, allowed)
 	if err != nil {
-		return nil, rs, err
+		return rs, err
 	}
 	if m.RoundCount(open) < max(rs.Rounds, 1) {
-		return nil, rs, ErrDailyCap
+		return rs, ErrDailyCap
 	}
-	return m, rs, nil
+	return rs, nil
 }
 
 // MapRules loads the map and validates the requested rules without requiring any panoramas.

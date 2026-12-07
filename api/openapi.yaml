@@ -2557,7 +2557,7 @@ components:
           description: The two players, the host first.
           items: { $ref: "#/components/schemas/DuelSide" }
         winner: { type: string, format: uuid, description: "Set when it is over; absent on a draw or while it goes on." }
-        over: { type: boolean, description: The duel has ended (phase `final`). }
+        over: { type: boolean, description: The outcome is decided. This can be true during the deciding round’s `result`. Use `phase` to choose the screen. }
 
     DuelSide:
       type: object
@@ -2684,7 +2684,7 @@ components:
         swap: { type: integer, description: Panoramas swapped so far because no viewer could open one. }
         view: { $ref: "#/components/schemas/PanoView" }
         shown: { type: boolean, description: Someone's viewer opened it; the clock runs. }
-        remainingMs: { type: integer, description: "In a duel: absent until the first guess, then the other player's 15 s." }
+        remainingMs: { type: integer, description: "In a duel, time remaining until the earlier applicable deadline: the room’s time limit or 15 s after the first guess. A room with a time limit can show this before either player guesses." }
         hints:
           type: array
           description: The caller's hints in this round.

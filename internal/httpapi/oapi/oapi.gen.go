@@ -1637,7 +1637,7 @@ type RaceRacer struct {
 // health reaches 0 (phase `final`), when a player leaves (the other wins), or after round
 // 30 (the higher health wins; equal: a draw).
 type RoomDuel struct {
-	// Over The duel has ended (phase `final`).
+	// Over The outcome is decided. This can be true during the deciding round’s `result`. Use `phase` to choose the screen.
 	Over *bool `json:"over,omitempty"`
 
 	// Sides The two players, the host first.
@@ -1788,7 +1788,7 @@ type RoomRound struct {
 	Pin       *LatLon `json:"pin,omitempty"`
 	Players   int     `json:"players"`
 
-	// RemainingMs In a duel: absent until the first guess, then the other player's 15 s.
+	// RemainingMs In a duel, time remaining until the earlier applicable deadline: the room’s time limit or 15 s after the first guess. A room with a time limit can show this before either player guesses.
 	RemainingMs *int `json:"remainingMs,omitempty"`
 
 	// Shown Someone's viewer opened it; the clock runs.
