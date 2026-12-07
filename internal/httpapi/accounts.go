@@ -56,7 +56,7 @@ func (b *telegramBot) Name(ctx context.Context) string {
 // ---------- sign-in ----------
 
 func (s *Server) GetConfig(w http.ResponseWriter, r *http.Request) {
-	out := oapi.AppConfig{Avatars: players.Avatars}
+	out := oapi.AppConfig{Strangers: &s.strangers, Avatars: players.Avatars}
 	if name := s.bot.Name(r.Context()); name != "" {
 		out.TelegramBot = &name
 	}
@@ -415,6 +415,9 @@ func (s *Server) ReportUser(w http.ResponseWriter, r *http.Request, id oapi.User
 func publicUser(u store.User) oapi.PublicUser {
 	out := oapi.PublicUser{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, JoinedAt: u.CreatedAt,
 		Frame: frameOut(players.UserPrefs(u).Frame)}
+	if u.RatedDuels > 0 {
+		out.Rating = accountRating(u)
+	}
 	if u.BannedAt != nil {
 		banned := true
 		out.Banned = &banned
@@ -440,6 +443,9 @@ func (s *Server) meOut(ctx context.Context, u store.User) (oapi.Me, error) {
 		User:       oapi.User{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, Prefs: prefsOut(players.UserPrefs(u))},
 		Stats:      oapi.Stats{Games: st.Games, Best: st.Best, AvgRound: st.AvgRound},
 		Identities: make([]oapi.Identity, len(ids)),
+	}
+	if !u.Guest {
+		me.User.Rating = accountRating(u)
 	}
 	if u.BannedAt != nil {
 		banned := true

@@ -17,6 +17,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/hakim-134/api-geo-shafaq/internal/maps"
+	"github.com/hakim-134/api-geo-shafaq/internal/rating"
 	"github.com/hakim-134/api-geo-shafaq/internal/rules"
 )
 
@@ -30,10 +31,11 @@ const (
 
 // Duel is the room's duel, set while the room is one. Its sides are set when a duel starts.
 type Duel struct {
-	Start  int        `json:"start"`
-	Sides  []Side     `json:"sides,omitempty"` // the two players, the host first
-	Winner *uuid.UUID `json:"winner,omitempty"`
-	Over   bool       `json:"over,omitempty"`
+	Ratings []rating.Change `json:"ratings,omitempty"`
+	Start   int             `json:"start"`
+	Sides   []Side          `json:"sides,omitempty"` // the two players, the host first
+	Winner  *uuid.UUID      `json:"winner,omitempty"`
+	Over    bool            `json:"over,omitempty"`
 }
 
 // Side is one player of a duel.

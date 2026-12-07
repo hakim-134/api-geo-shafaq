@@ -46,7 +46,7 @@ import (
 func main() {
 	if len(os.Args) < 2 {
 		// KADASTR: border is the optional mahalla redraw (decision 0023).
-		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|world|border|mahallas|mavzes|v0|demo|maps|tag|stats|google|setup|reports|ban|unban|photo-off|photo-on> [flags]")
+		fmt.Fprintln(os.Stderr, "usage: shafaq-tools <migrate|places|world|border|mahallas|mavzes|v0|demo|maps|tag|stats|google|setup|reports|suspects|ban|unban|photo-off|photo-on> [flags]")
 		os.Exit(2)
 	}
 	cmd, args := os.Args[1], os.Args[2:]
@@ -76,7 +76,7 @@ func main() {
 	switch cmd {
 	case "google":
 		err = library.ScanGoogle(ctx, pool, cfg.GoogleMapsKey, os.Stdout)
-	case "reports", "ban", "unban", "photo-off", "photo-on":
+	case "suspects", "reports", "ban", "unban", "photo-off", "photo-on":
 		err = moderate(ctx, pool, cmd, fs.Args())
 	default:
 		err = run(ctx, pool, cmd, *pbf, mahallas)

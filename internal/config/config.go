@@ -11,6 +11,7 @@ import (
 )
 
 type Config struct {
+	Strangers   bool
 	Addr        string   // API listen address
 	MetricsAddr string   // Prometheus /metrics, kept off the public port
 	DatabaseURL string   // without a password, pgx takes PGPASSWORD
@@ -52,6 +53,7 @@ type Config struct {
 
 func Load() (Config, error) {
 	c := Config{
+		Strangers:          strings.EqualFold(env("STRANGERS", "off"), "on") || boolean(env("STRANGERS", "false")),
 		Addr:               env("ADDR", ":8131"),
 		MetricsAddr:        env("METRICS_ADDR", "127.0.0.1:9131"),
 		DatabaseURL:        env("DATABASE_URL", "postgres://postgres@127.0.0.1:5432/shafaq_lcl?sslmode=disable"),

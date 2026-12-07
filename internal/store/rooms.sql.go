@@ -111,7 +111,7 @@ func (q *Queries) FinishRoomGames(ctx context.Context, ids []uuid.UUID) error {
 
 const roomGameTable = `-- name: RoomGameTable :many
 SELECT g.id, g.user_id, g.total, g.played, g.status, g.hints_used, g.rules,
-       u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at
+       u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, u.rating, u.rated_duels
 FROM games g
 JOIN users u ON u.id = g.user_id
 WHERE g.room_game = $1 AND g.status <> 'abandoned'
@@ -158,6 +158,8 @@ func (q *Queries) RoomGameTable(ctx context.Context, roomGame *uuid.UUID) ([]Roo
 			&i.User.Prefs,
 			&i.User.PhotoID,
 			&i.User.PhotoBlockedAt,
+			&i.User.Rating,
+			&i.User.RatedDuels,
 		); err != nil {
 			return nil, err
 		}

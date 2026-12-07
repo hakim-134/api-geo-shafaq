@@ -97,6 +97,7 @@ type Conn interface {
 
 // state is everything a room is, as saved to Valkey.
 type state struct {
+	Stranger   *Stranger               `json:"stranger,omitempty"`
 	Code       string                  `json:"code"`
 	Ver        int64                   `json:"ver"`
 	CreatedAt  time.Time               `json:"createdAt"`
@@ -143,25 +144,26 @@ type Player struct {
 }
 
 type Round struct {
-	N         int                       `json:"n"`
-	PanoID    int64                     `json:"panoId"`
-	Provider  string                    `json:"provider"`
-	Ref       string                    `json:"ref"`
-	Library   geo.Point                 `json:"library"` // the panorama's position in the library
-	Near      geo.Point                 `json:"near"`
-	SnapKm    float64                   `json:"snapKm"`
-	SizeKm    float64                   `json:"sizeKm,omitempty"` // scored and hinted by: its own part's on a mix; 0 = the game's
-	Heading   float64                   `json:"heading"`
-	Swap      int                       `json:"swap"` // panoramas swapped because no viewer could open one
-	CreatedAt time.Time                 `json:"createdAt"`
-	ShownAt   *time.Time                `json:"shownAt,omitempty"`
-	Deadline  *time.Time                `json:"deadline,omitempty"`
-	Actual    geo.Point                 `json:"actual"` // where it is scored: what the first viewer opened
-	In        map[uuid.UUID]bool        `json:"in"`     // players of this round
-	Seen      map[uuid.UUID]bool        `json:"seen"`   // in it with a page open: their result is saved
-	Hints     map[uuid.UUID][]game.Hint `json:"hints"`
-	Pins      map[uuid.UUID]geo.Point   `json:"pins"`
-	Guesses   map[uuid.UUID]*Guess      `json:"guesses"`
+	PlayerShown map[uuid.UUID]time.Time   `json:"playerShown,omitempty"`
+	N           int                       `json:"n"`
+	PanoID      int64                     `json:"panoId"`
+	Provider    string                    `json:"provider"`
+	Ref         string                    `json:"ref"`
+	Library     geo.Point                 `json:"library"` // the panorama's position in the library
+	Near        geo.Point                 `json:"near"`
+	SnapKm      float64                   `json:"snapKm"`
+	SizeKm      float64                   `json:"sizeKm,omitempty"` // scored and hinted by: its own part's on a mix; 0 = the game's
+	Heading     float64                   `json:"heading"`
+	Swap        int                       `json:"swap"` // panoramas swapped because no viewer could open one
+	CreatedAt   time.Time                 `json:"createdAt"`
+	ShownAt     *time.Time                `json:"shownAt,omitempty"`
+	Deadline    *time.Time                `json:"deadline,omitempty"`
+	Actual      geo.Point                 `json:"actual"` // where it is scored: what the first viewer opened
+	In          map[uuid.UUID]bool        `json:"in"`     // players of this round
+	Seen        map[uuid.UUID]bool        `json:"seen"`   // in it with a page open: their result is saved
+	Hints       map[uuid.UUID][]game.Hint `json:"hints"`
+	Pins        map[uuid.UUID]geo.Point   `json:"pins"`
+	Guesses     map[uuid.UUID]*Guess      `json:"guesses"`
 }
 
 type Guess struct {
@@ -199,8 +201,9 @@ type Room struct {
 	conns map[Conn]uuid.UUID
 	busy  atomic.Bool // a tick is running
 
-	lastSave    time.Time
-	lastPersist time.Time
+	lastSave      time.Time
+	lastPersist   time.Time
+	retryRatingAt time.Time
 }
 
 func (r *Room) now() time.Time { return r.hub.now() }
@@ -231,7 +234,7 @@ func (r *Room) host(id uuid.UUID) (*Player, error) {
 	if err != nil {
 		return nil, err
 	}
-	if r.st.Host != id {
+	if r.st.Stranger != nil || r.st.Host != id {
 		return nil, ErrNotHost
 	}
 	return p, nil
@@ -255,21 +258,24 @@ func (r *Room) active() []*Player {
 // changed saves the room and tells every page. Called with the lock held, after every change.
 func (r *Room) changed(ctx context.Context) {
 	r.st.Ver++
-	r.save(ctx)
+	if r.save(ctx) == nil && r.tryRating(ctx) {
+		r.save(ctx)
+	}
 	r.broadcast()
 }
 
-func (r *Room) save(ctx context.Context) {
+func (r *Room) save(ctx context.Context) error {
 	b, err := json.Marshal(&r.st)
 	if err != nil {
 		slog.ErrorContext(ctx, "room snapshot", "room", r.st.Code, "err", err)
-		return
+		return err
 	}
-	if err := r.hub.Store.Save(ctx, r.st.Code, b, r.st.Gone); err != nil {
+	if err := r.hub.Store.Save(ctx, r.st.Code, b, r.st.Gone || r.st.Stranger != nil); err != nil {
 		slog.WarnContext(ctx, "room snapshot not saved", "room", r.st.Code, "err", err)
-		return
+		return err
 	}
 	r.lastSave = r.now()
+	return nil
 }
 
 func (r *Room) broadcast() {
@@ -296,6 +302,9 @@ func (r *Room) Check(id uuid.UUID) error {
 	if r.st.Gone {
 		return ErrNotFound
 	}
+	if r.st.Stranger != nil && r.player(id) == nil {
+		return ErrFull
+	}
 	if slices.Contains(r.st.Kicked, id) {
 		return ErrKicked
 	}
@@ -317,6 +326,15 @@ func (r *Room) Join(ctx context.Context, c Conn, who Who) error {
 		return ErrKicked
 	}
 	p := r.player(who.ID)
+	if r.st.Stranger != nil {
+		if p == nil {
+			return ErrFull
+		}
+		if r.joinExpired() {
+			r.close(ctx)
+			return ErrNotFound
+		}
+	}
 	if p == nil || p.Left {
 		if len(r.active()) >= r.seats() {
 			return ErrFull
@@ -332,12 +350,19 @@ func (r *Room) Join(ctx context.Context, c Conn, who Who) error {
 	p.AwaySince = nil
 	r.conns[c] = who.ID
 	r.st.EmptySince = nil
-	if r.player(r.st.Host) == nil || r.player(r.st.Host).Left {
+	if r.st.Stranger == nil && (r.player(r.st.Host) == nil || r.player(r.st.Host).Left) {
 		r.st.Host = who.ID
 	}
 	if rd := r.st.Round; rd != nil && r.st.Phase == Playing {
 		rd.In[who.ID] = true
 		rd.Seen[who.ID] = true
+	}
+	if r.st.Stranger != nil && r.st.Phase == Lobby && r.st.Players[0].conns > 0 && r.st.Players[1].conns > 0 {
+		if err := r.start(ctx); err != nil {
+			r.close(ctx)
+			return err
+		}
+		return nil
 	}
 	r.changed(ctx)
 	return nil
@@ -376,6 +401,10 @@ func (r *Room) Quit(ctx context.Context, id uuid.UUID) error {
 	p, err := r.member(id)
 	if err != nil {
 		return err
+	}
+	if r.st.Stranger != nil && r.st.Phase == Lobby {
+		r.close(ctx)
+		return nil
 	}
 	if (r.st.Phase == Lobby || r.st.Phase == Final) && !r.isDuelist(id) {
 		r.remove(id)
@@ -452,6 +481,9 @@ func (r *Room) closeConns(id uuid.UUID, reason string) {
 // passHost gives the room to the first player with a page open (anyone, if force and
 // nobody is online).
 func (r *Room) passHost(force bool) bool {
+	if r.st.Stranger != nil {
+		return false
+	}
 	var fallback *Player
 	for _, p := range r.active() {
 		if p.ID == r.st.Host {
@@ -507,6 +539,10 @@ func (r *Room) Start(ctx context.Context, id uuid.UUID) error {
 	if _, err := r.host(id); err != nil {
 		return err
 	}
+	return r.start(ctx)
+}
+
+func (r *Room) start(ctx context.Context) error {
 	if r.st.Phase != Lobby && r.st.Phase != Final {
 		return game.ErrWrongPhase
 	}
@@ -690,12 +726,16 @@ func (r *Room) Shown(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) e
 	}
 	rd.Seen[id] = true
 	if rd.ShownAt != nil {
+		if r.noteShown(rd, id) {
+			r.changed(ctx)
+		}
 		return nil
 	}
 	actual, err := r.hub.Games.SnapCheck(rd.Provider, rd.Near, rd.Library, rd.SnapKm, pos)
 	if err != nil {
 		return err
 	}
+	r.noteShown(rd, id)
 	r.startClock(r.now(), actual)
 	r.changed(ctx)
 	return nil
@@ -839,6 +879,9 @@ func (r *Room) Guess(ctx context.Context, id uuid.UUID, n int, pos *geo.Point) e
 	now := r.now()
 	if rd.Deadline != nil && now.After(rd.Deadline.Add(guessGrace)) {
 		return game.ErrWrongPhase // the round ends on the next tick, with the player's pin
+	}
+	if err := r.flagGuess(ctx, rd, id, pos, now); err != nil {
+		return err
 	}
 	first := len(rd.Guesses) == 0
 	rd.Guesses[id] = &Guess{Pos: pos, At: now}
@@ -1059,13 +1102,17 @@ func (r *Room) tick(ctx context.Context) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.st.Gone {
-		if r.saveRaces(ctx, false) {
+		if r.saveRaces(ctx, false) || r.ratingPending() {
 			r.keepOrForget(ctx)
 		}
 		return
 	}
+	if r.joinExpired() {
+		r.close(ctx)
+		return
+	}
 	now := r.now()
-	changed := false
+	changed := r.ratingPending() && !now.Before(r.retryRatingAt)
 
 	if rd := r.st.Round; r.st.Phase == Playing && rd != nil {
 		if rd.ShownAt == nil && now.After(rd.CreatedAt.Add(showWindow)) {
@@ -1088,10 +1135,16 @@ func (r *Room) tick(ctx context.Context) {
 		// nobody there (everyone gone longer than awayGrace): the room waits for them, and
 		// does not spend panoramas on an empty room
 		if !slices.ContainsFunc(r.active(), func(p *Player) bool { return r.present(p, now) }) {
-			r.st.NextAt = nil
+			if r.st.Stranger == nil {
+				r.st.NextAt = nil
+			}
 		} else if err := r.advance(ctx, false); err != nil {
 			slog.WarnContext(ctx, "room next round", "room", r.st.Code, "err", err)
-			r.st.NextAt = nil // the host's Next tries again, and says why
+			r.st.NextAt = nil
+			if r.st.Stranger != nil {
+				retry := now.Add(persistEvery)
+				r.st.NextAt = &retry
+			}
 		}
 		changed = true
 	}
@@ -1133,6 +1186,11 @@ func (r *Room) close(ctx context.Context) {
 
 // Keep the closed snapshot until each finished race is saved or exhausts its retries.
 func (r *Room) keepOrForget(ctx context.Context) {
+	if r.ratingPending() {
+		if r.save(ctx) != nil || !r.tryRating(ctx) {
+			return
+		}
+	}
 	if len(r.st.PendingRaces) != 0 {
 		r.save(ctx)
 		return

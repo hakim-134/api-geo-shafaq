@@ -89,6 +89,7 @@ func run() error {
 	})
 
 	go metrics.Serve(ctx, cfg.MetricsAddr)
+	rooms.Resume(ctx)
 	go rooms.Run(ctx)
 
 	srv := &http.Server{

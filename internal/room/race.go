@@ -381,7 +381,7 @@ func (r *Room) raceView(now time.Time) *RaceView {
 }
 
 // Recover closed rooms without waiting for a request. Their last pages already left.
-func (h *Hub) resumeClosedRooms(ctx context.Context) {
+func (h *Hub) Resume(ctx context.Context) {
 	for ctx.Err() == nil {
 		codes, err := h.Store.ClosingRooms(ctx)
 		for _, code := range codes {
@@ -392,7 +392,7 @@ func (h *Hub) resumeClosedRooms(ctx context.Context) {
 		if err == nil {
 			return
 		}
-		slog.WarnContext(ctx, "loading closed rooms with pending races", "err", err)
+		slog.WarnContext(ctx, "resuming room snapshots", "err", err)
 		select {
 		case <-ctx.Done():
 			return

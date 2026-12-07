@@ -260,7 +260,7 @@ func (q *Queries) PreviousRaces(ctx context.Context, arg PreviousRacesParams) ([
 }
 
 const raceOthers = `-- name: RaceOthers :many
-SELECT t.race_id, u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at
+SELECT t.race_id, u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, u.rating, u.rated_duels
 FROM (
     SELECT rp.race_id, rp.user_id,
            row_number() OVER (PARTITION BY rp.race_id ORDER BY rp.place, cardinality(rp.picks) DESC, rp.user_id) AS n
@@ -305,6 +305,8 @@ func (q *Queries) RaceOthers(ctx context.Context, arg RaceOthersParams) ([]RaceO
 			&i.User.Prefs,
 			&i.User.PhotoID,
 			&i.User.PhotoBlockedAt,
+			&i.User.Rating,
+			&i.User.RatedDuels,
 		); err != nil {
 			return nil, err
 		}
@@ -317,7 +319,7 @@ func (q *Queries) RaceOthers(ctx context.Context, arg RaceOthersParams) ([]RaceO
 }
 
 const raceRacers = `-- name: RaceRacers :many
-SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, rp.seat, rp.place, rp.rights, rp.ms, rp.done, rp.picks, rp.times,
+SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, u.rating, u.rated_duels, rp.seat, rp.place, rp.rights, rp.ms, rp.done, rp.picks, rp.times,
        coalesce(prev.rights, -1)::int AS prev_rights, coalesce(prev.ms, -1)::int AS prev_ms
 FROM race_players rp
 JOIN races r ON r.id = rp.race_id
@@ -368,6 +370,8 @@ func (q *Queries) RaceRacers(ctx context.Context, raceID uuid.UUID) ([]RaceRacer
 			&i.User.Prefs,
 			&i.User.PhotoID,
 			&i.User.PhotoBlockedAt,
+			&i.User.Rating,
+			&i.User.RatedDuels,
 			&i.Seat,
 			&i.Place,
 			&i.Rights,

@@ -44,6 +44,16 @@ type ChallengeRound struct {
 	SizeKm     *float64
 }
 
+type FairFlag struct {
+	GameID   uuid.UUID
+	RoomCode string
+	UserID   uuid.UUID
+	RoundN   int32
+	Km       float64
+	Ms       int32
+	At       time.Time
+}
+
 type Game struct {
 	ID         uuid.UUID
 	UserID     uuid.UUID
@@ -253,6 +263,19 @@ type RacePlayer struct {
 	Seat   int32
 }
 
+type RatedDuel struct {
+	GameID    uuid.UUID
+	RoomCode  string
+	PlayerA   uuid.UUID
+	PlayerB   uuid.UUID
+	Winner    *uuid.UUID
+	BeforeA   int32
+	AfterA    int32
+	BeforeB   int32
+	AfterB    int32
+	CreatedAt time.Time
+}
+
 type Report struct {
 	ID         int64
 	ReporterID uuid.UUID
@@ -329,6 +352,8 @@ type User struct {
 	Prefs          json.RawMessage
 	PhotoID        *uuid.UUID
 	PhotoBlockedAt *time.Time
+	Rating         int32
+	RatedDuels     int32
 }
 
 type WorldFeature struct {

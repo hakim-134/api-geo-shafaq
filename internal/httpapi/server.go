@@ -23,6 +23,7 @@ import (
 	"github.com/hakim-134/api-geo-shafaq/internal/kv"
 	"github.com/hakim-134/api-geo-shafaq/internal/learn"
 	"github.com/hakim-134/api-geo-shafaq/internal/maps"
+	"github.com/hakim-134/api-geo-shafaq/internal/match"
 	"github.com/hakim-134/api-geo-shafaq/internal/places"
 	"github.com/hakim-134/api-geo-shafaq/internal/players"
 	"github.com/hakim-134/api-geo-shafaq/internal/provider"
@@ -31,6 +32,8 @@ import (
 )
 
 type Server struct {
+	strangers bool
+	queue     match.Queue
 	db        *pgxpool.Pool
 	valkey    *redis.Client
 	q         *store.Queries
@@ -81,7 +84,8 @@ type Deps struct {
 // New builds the API's handler: the generated routes, wrapped in the middleware.
 func New(d Deps) http.Handler {
 	s := &Server{
-		db: d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
+		strangers: d.Config.Strangers,
+		db:        d.DB, valkey: d.Valkey, q: store.New(d.DB), players: d.Players, games: d.Games,
 		catalog: d.Catalog, places: d.Places, demo: d.Demo, limit: kv.Limiter{C: d.Valkey}, version: d.Config.Version,
 		cookieName: "sg_session", cookieSecure: d.Config.CookieSecure, cookieDomain: d.Config.CookieDomain,
 		sessionTTL: d.Config.SessionTTL, trustProxy: d.Config.TrustProxy,

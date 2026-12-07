@@ -44,7 +44,7 @@ func (q *Queries) GetPhoto(ctx context.Context, photoID *uuid.UUID) ([]byte, err
 }
 
 const lockPhotoUser = `-- name: LockPhotoUser :one
-SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at FROM users WHERE id = $1 FOR NO KEY UPDATE
+SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels FROM users WHERE id = $1 FOR NO KEY UPDATE
 `
 
 // Serialize changes to the photo, its moderation status and its reports with merges.
@@ -63,6 +63,8 @@ func (q *Queries) LockPhotoUser(ctx context.Context, id uuid.UUID) (User, error)
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }
@@ -112,7 +114,7 @@ func (q *Queries) ResolvePhotoReports(ctx context.Context, userID uuid.UUID) (in
 }
 
 const setPhotoID = `-- name: SetPhotoID :one
-UPDATE users SET photo_id = $1 WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
+UPDATE users SET photo_id = $1 WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels
 `
 
 type SetPhotoIDParams struct {
@@ -135,6 +137,8 @@ func (q *Queries) SetPhotoID(ctx context.Context, arg SetPhotoIDParams) (User, e
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }

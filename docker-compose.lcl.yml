@@ -28,6 +28,7 @@ services:
       # (smoke tests, Claude's browser checks), so testing never spends the free Yandex views
       PROVIDERS: yandex
       TEST_PROVIDERS: demo
+      STRANGERS: "on"
       YANDEX_DAILY_LIMIT: ${YANDEX_DAILY_LIMIT:-100}
       DAILY_CAPS: ${DAILY_CAPS:-}
       YANDEX_CABINET_KEY: ${YANDEX_CABINET_KEY:-}

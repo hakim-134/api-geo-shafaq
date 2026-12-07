@@ -1370,6 +1370,58 @@ paths:
         "404": { $ref: "#/components/responses/Error" }
         "409": { $ref: "#/components/responses/Error" }
 
+  /v1/match:
+    post:
+      tags: [rooms]
+      operationId: findMatch
+      summary: "Look for a stranger to duel (P1111 5.2); the page calls again every 2 s while it waits."
+      description: |
+        Joins the queue of `kind` (and of `place`, for `fun`), or keeps the caller's place in it;
+        a caller who has not called for 6 s is out of it. When two players are matched, the
+        server opens a duel room with both (`RoomState.stranger`), starts it at once, and both
+        calls answer `matched` with its code; the page opens `/room/{code}`. A caller already
+        matched gets the same answer again until that room ends.
+        `rated` is the whole of Uzbekistan and needs an account (`403 sign_in`); `fun` is the
+        place the player picked, never rated. Nothing here is invented: `others` counts the
+        real players waiting in the same queue, and nobody is matched with a bot.
+        With the server's `STRANGERS` setting off: `403 strangers_off` (see `AppConfig.strangers`).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MatchRequest" }
+      responses:
+        "200":
+          description: Still looking, or matched
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchStatus" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [rooms]
+      operationId: leaveMatch
+      summary: Stop looking (the queue forgets the caller at once).
+      responses:
+        "204":
+          description: Out of every queue
+        "401": { $ref: "#/components/responses/Error" }
+
+  /v1/ratings:
+    get:
+      tags: [accounts]
+      operationId: getRatings
+      summary: "The table of the best (P1111 5.3): the top 50 by rating, and the caller's own row."
+      responses:
+        "200":
+          description: The table
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Ratings" }
+
   /v1/learn:
     get:
       tags: [learn]
@@ -1674,6 +1726,7 @@ components:
         guest: { type: boolean, description: No way to sign in yet; everything is kept on the server all the same. }
         banned: { type: boolean }
         prefs: { $ref: "#/components/schemas/Prefs" }
+        rating: { $ref: "#/components/schemas/Rating", description: "Absent for a guest." }
 
     Prefs:
       description: The player's own preferences. Absent fields are not set yet (the device's own choice stands).
@@ -1731,6 +1784,9 @@ components:
           type: array
           description: The emojis a player may pick.
           items: { type: string }
+        strangers:
+          type: boolean
+          description: "Duels with strangers (`/v1/match`) are open on this server. Off on the live server until the Yandex license (P1111 5.4); absent = off."
 
     TelegramStart:
       type: object
@@ -1773,6 +1829,7 @@ components:
         banned: { type: boolean }
         joinedAt: { type: string, format: date-time }
         frame: { type: string, description: "The shop's profile frame the player wears." }
+        rating: { $ref: "#/components/schemas/Rating", description: "Absent before the player's first rated duel." }
 
     ProfileStats:
       type: object
@@ -2539,6 +2596,78 @@ components:
             P1111 5.1: the room plays a duel, two players until one's health is gone. Absent:
             unchanged. Turning it on with more than two players in the room is `duel_two` (409).
 
+    MatchKind:
+      type: string
+      enum: [rated, fun]
+      description: "rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating."
+
+    MatchRequest:
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: "#/components/schemas/MatchKind" }
+        place:
+          type: string
+          description: "`fun` only (required there): the map's slug, as `CreateRoom.map`. Players meet only someone who picked the same."
+        providers:
+          type: array
+          items: { type: string }
+          description: "Test panoramas (the hidden switch, `Rules.providers`): honoured only where the server allows them; players are matched only with others who ask the same."
+
+    MatchStatus:
+      type: object
+      required: [status, waited, others]
+      properties:
+        status: { type: string, enum: [waiting, matched] }
+        room: { type: string, description: "The duel room's code, when matched." }
+        waited: { type: integer, description: "Milliseconds since the caller joined this queue." }
+        others: { type: integer, description: "Other players waiting in the same queue right now: real, 0 = nobody else." }
+
+    Rating:
+      description: "An Elo-style number (P1111 5.3): every account starts at 1 000; after a rated duel the winner takes points from the loser, more when the loser was rated higher (K = 32; a draw counts ½; leaving counts as losing)."
+      type: object
+      required: [value, duels]
+      properties:
+        value: { type: integer }
+        duels: { type: integer, description: Rated duels played. }
+
+    RatingRow:
+      type: object
+      required: [rank, user, rating]
+      properties:
+        rank: { type: integer, description: "1 is the best; equal values share a rank." }
+        user: { $ref: "#/components/schemas/PublicUser" }
+        rating: { $ref: "#/components/schemas/Rating" }
+
+    Ratings:
+      type: object
+      required: [top]
+      properties:
+        top:
+          type: array
+          description: "The best 50 by rating, among players with at least one rated duel; banned players are left out."
+          items: { $ref: "#/components/schemas/RatingRow" }
+        you: { $ref: "#/components/schemas/RatingRow", description: "The caller's own row (also when outside the top); absent for a guest or before the first rated duel." }
+
+    RoomStranger:
+      description: |
+        A room the queue made (`/v1/match`): two strangers, a duel that starts at once. Nobody
+        hosts it: no rules, no invite, no kick, no "start again"; rounds go on by themselves. At
+        the end each player looks for a new stranger on their own.
+      type: object
+      required: [kind]
+      properties:
+        kind: { $ref: "#/components/schemas/MatchKind" }
+        place: { type: string, description: "`fun`: the place both picked (the room's map)." }
+
+    DuelRating:
+      type: object
+      required: [player, before, after]
+      properties:
+        player: { type: string, format: uuid }
+        before: { type: integer }
+        after: { type: integer }
+
     RoomDuel:
       description: |
         A duel (P1111 5.1, GeoGuessr's way). Both start with `start` health. After each round the
@@ -2558,6 +2687,10 @@ components:
           items: { $ref: "#/components/schemas/DuelSide" }
         winner: { type: string, format: uuid, description: "Set when it is over; absent on a draw or while it goes on." }
         over: { type: boolean, description: The outcome is decided. This can be true during the deciding round’s `result`. Use `phase` to choose the screen. }
+        ratings:
+          type: array
+          description: "A rated duel (`RoomState.stranger.kind` rated), once it is over: both players' ratings before and after."
+          items: { $ref: "#/components/schemas/DuelRating" }
 
     DuelSide:
       type: object
@@ -2626,6 +2759,7 @@ components:
         map: { $ref: "#/components/schemas/MapSummary" }
         rules: { $ref: "#/components/schemas/Rules" }
         games: { type: integer, description: Games started in this room. }
+        stranger: { $ref: "#/components/schemas/RoomStranger" }
         gameId:
           type: string
           format: uuid

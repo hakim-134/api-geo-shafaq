@@ -13,7 +13,7 @@ import (
 )
 
 const challengeBoard = `-- name: ChallengeBoard :many
-SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, b.id AS game_id, b.total, b.hints_used, b.rules
+SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, u.rating, u.rated_duels, b.id AS game_id, b.total, b.hints_used, b.rules
 FROM (
     SELECT DISTINCT ON (g.user_id) g.id, g.user_id, g.map_id, g.mode, g.rules, g.size_km, g.seed, g.status, g.total, g.hints_used, g.started_at, g.finished_at, g.played, g.room_code, g.room_game, g.challenge
     FROM games g
@@ -55,6 +55,8 @@ func (q *Queries) ChallengeBoard(ctx context.Context, challenge *string) ([]Chal
 			&i.User.Prefs,
 			&i.User.PhotoID,
 			&i.User.PhotoBlockedAt,
+			&i.User.Rating,
+			&i.User.RatedDuels,
 			&i.GameID,
 			&i.Total,
 			&i.HintsUsed,

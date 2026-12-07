@@ -842,7 +842,7 @@ func TestPendingRacesSurviveRematchLobbyAndClose(t *testing.T) {
 
 	// A fresh hub sees the closed snapshot and resumes its queue.
 	f.hub.rooms = nil
-	f.hub.resumeClosedRooms(ctx)
+	f.hub.Resume(ctx)
 	if len(f.hub.all()) != 1 {
 		t.Fatal("closed room was not recovered at startup")
 	}

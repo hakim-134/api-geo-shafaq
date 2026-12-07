@@ -256,7 +256,7 @@ func (q *Queries) PanoramaForBarg(ctx context.Context, id int64) (PanoramaForBar
 }
 
 const takeOffItem = `-- name: TakeOffItem :one
-UPDATE users SET prefs = prefs - $1::text WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
+UPDATE users SET prefs = prefs - $1::text WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels
 `
 
 type TakeOffItemParams struct {
@@ -279,12 +279,14 @@ func (q *Queries) TakeOffItem(ctx context.Context, arg TakeOffItemParams) (User,
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }
 
 const wearItem = `-- name: WearItem :one
-UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
+UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels
 `
 
 type WearItemParams struct {
@@ -308,6 +310,8 @@ func (q *Queries) WearItem(ctx context.Context, arg WearItemParams) (User, error
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }

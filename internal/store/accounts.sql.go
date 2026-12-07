@@ -209,7 +209,7 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID uuid.UUID) (int
 }
 
 const findUsers = `-- name: FindUsers :many
-SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at FROM users
+SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels FROM users
 WHERE id::text LIKE $1::text || '%' OR name = $1::text
 ORDER BY last_seen_at DESC
 LIMIT 20
@@ -237,6 +237,8 @@ func (q *Queries) FindUsers(ctx context.Context, q_ string) ([]User, error) {
 			&i.Prefs,
 			&i.PhotoID,
 			&i.PhotoBlockedAt,
+			&i.Rating,
+			&i.RatedDuels,
 		); err != nil {
 			return nil, err
 		}
@@ -775,7 +777,7 @@ func (q *Queries) SetAccount(ctx context.Context, id uuid.UUID) error {
 }
 
 const setPrefs = `-- name: SetPrefs :one
-UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
+UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels
 `
 
 type SetPrefsParams struct {
@@ -799,12 +801,14 @@ func (q *Queries) SetPrefs(ctx context.Context, arg SetPrefsParams) (User, error
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }
 
 const setProfile = `-- name: SetProfile :one
-UPDATE users SET name = $1, avatar = $2 WHERE id = $3 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
+UPDATE users SET name = $1, avatar = $2 WHERE id = $3 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at, rating, rated_duels
 `
 
 type SetProfileParams struct {
@@ -828,6 +832,8 @@ func (q *Queries) SetProfile(ctx context.Context, arg SetProfileParams) (User, e
 		&i.Prefs,
 		&i.PhotoID,
 		&i.PhotoBlockedAt,
+		&i.Rating,
+		&i.RatedDuels,
 	)
 	return i, err
 }

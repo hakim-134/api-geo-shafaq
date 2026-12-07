@@ -40,7 +40,8 @@ container, migrations at start, then the worker and the API on :8131).
 | `cmd/api` | the HTTP API |
 | `cmd/worker` | background jobs (River, in Postgres): Yandex usage warning, cleanup; the players' Telegram bot |
 | `cmd/roomsim` | plays a live room with many players against a running API (`go run ./cmd/roomsim`); redeploy meanwhile and the room should just finish |
-| `cmd/tools` | `migrate`, `places`, `world`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `ban`, `unban` (moderation) |
+| `cmd/matchsim` | plays rated demo duels, a fun pair and a lone queue check locally (`DATABASE_URL` and `STRANGERS=on`, `go run ./cmd/matchsim -players 4`) |
+| `cmd/tools` | `migrate`, `places`, `world`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `suspects` (rated-duel flags over 30 days), `ban`, `unban` (moderation) |
 | `internal/game` | solo games: round picking, the clock, hints, scoring; challenges (`challenge.go`): fixed panoramas, one try each, a leaderboard |
 | `internal/card` | draws a challenge's picture for link previews (`card.png`), in the game's fonts |
 | `internal/room` | live rooms: the room in memory, saved to Valkey after every change; each player's rounds saved as their own game |

@@ -162,6 +162,42 @@ func (e IdentityProvider) Valid() bool {
 	}
 }
 
+// Defines values for MatchKind.
+const (
+	Fun   MatchKind = "fun"
+	Rated MatchKind = "rated"
+)
+
+// Valid indicates whether the value is a known member of the MatchKind enum.
+func (e MatchKind) Valid() bool {
+	switch e {
+	case Fun:
+		return true
+	case Rated:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for MatchStatusStatus.
+const (
+	Matched MatchStatusStatus = "matched"
+	Waiting MatchStatusStatus = "waiting"
+)
+
+// Valid indicates whether the value is a known member of the MatchStatusStatus enum.
+func (e MatchStatusStatus) Valid() bool {
+	switch e {
+	case Matched:
+		return true
+	case Waiting:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Movement.
 const (
 	Move   Movement = "move"
@@ -629,6 +665,9 @@ type AppConfig struct {
 	// GoogleClientId For Google's sign-in button; absent = no Google sign-in on this server.
 	GoogleClientId *string `json:"googleClientId,omitempty"`
 
+	// Strangers Duels with strangers (`/v1/match`) are open on this server. Off on the live server until the Yandex license (P1111 5.4); absent = off.
+	Strangers *bool `json:"strangers,omitempty"`
+
 	// TelegramBot The bot's username; absent = no Telegram sign-in on this server.
 	TelegramBot *string `json:"telegramBot,omitempty"`
 }
@@ -779,6 +818,13 @@ type DuelHit struct {
 	// Multiplier The multiplier the hit was made with (the winner's, before the round's +0.5).
 	Multiplier float64    `json:"multiplier"`
 	Sides      []DuelSide `json:"sides"`
+}
+
+// DuelRating defines model for DuelRating.
+type DuelRating struct {
+	After  int                `json:"after"`
+	Before int                `json:"before"`
+	Player openapi_types.UUID `json:"player"`
 }
 
 // DuelSide defines model for DuelSide.
@@ -1093,6 +1139,37 @@ type MapSummary struct {
 	// Slug Example: tashkent-streets
 	Slug string `json:"slug"`
 }
+
+// MatchKind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
+type MatchKind string
+
+// MatchRequest defines model for MatchRequest.
+type MatchRequest struct {
+	// Kind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
+	Kind MatchKind `json:"kind"`
+
+	// Place `fun` only (required there): the map's slug, as `CreateRoom.map`. Players meet only someone who picked the same.
+	Place *string `json:"place,omitempty"`
+
+	// Providers Test panoramas (the hidden switch, `Rules.providers`): honoured only where the server allows them; players are matched only with others who ask the same.
+	Providers *[]string `json:"providers,omitempty"`
+}
+
+// MatchStatus defines model for MatchStatus.
+type MatchStatus struct {
+	// Others Other players waiting in the same queue right now: real, 0 = nobody else.
+	Others int `json:"others"`
+
+	// Room The duel room's code, when matched.
+	Room   *string           `json:"room,omitempty"`
+	Status MatchStatusStatus `json:"status"`
+
+	// Waited Milliseconds since the caller joined this queue.
+	Waited int `json:"waited"`
+}
+
+// MatchStatusStatus defines model for MatchStatus.Status.
+type MatchStatusStatus string
 
 // Me defines model for Me.
 type Me struct {
@@ -1425,6 +1502,9 @@ type PublicUser struct {
 
 	// Photo The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one.
 	Photo *string `json:"photo,omitempty"`
+
+	// Rating An Elo-style number (P1111 5.3): every account starts at 1 000; after a rated duel the winner takes points from the loser, more when the loser was rated higher (K = 32; a draw counts ½; leaving counts as losing).
+	Rating *Rating `json:"rating,omitempty"`
 }
 
 // Quiz defines model for Quiz.
@@ -1629,6 +1709,30 @@ type RaceRacer struct {
 	Times []int `json:"times"`
 }
 
+// Rating An Elo-style number (P1111 5.3): every account starts at 1 000; after a rated duel the winner takes points from the loser, more when the loser was rated higher (K = 32; a draw counts ½; leaving counts as losing).
+type Rating struct {
+	// Duels Rated duels played.
+	Duels int `json:"duels"`
+	Value int `json:"value"`
+}
+
+// RatingRow defines model for RatingRow.
+type RatingRow struct {
+	// Rank 1 is the best; equal values share a rank.
+	Rank int `json:"rank"`
+
+	// Rating An Elo-style number (P1111 5.3): every account starts at 1 000; after a rated duel the winner takes points from the loser, more when the loser was rated higher (K = 32; a draw counts ½; leaving counts as losing).
+	Rating Rating     `json:"rating"`
+	User   PublicUser `json:"user"`
+}
+
+// Ratings defines model for Ratings.
+type Ratings struct {
+	// Top The best 50 by rating, among players with at least one rated duel; banned players are left out.
+	Top []RatingRow `json:"top"`
+	You *RatingRow  `json:"you,omitempty"`
+}
+
 // RoomDuel A duel (P1111 5.1, GeoGuessr's way). Both start with `start` health. After each round the
 // lower score loses (higher − lower) × the higher scorer's own multiplier, rounded; a tie
 // hurts nobody. Every round won, and a tie for both, adds 0.5 to the multiplier (×1 at
@@ -1639,6 +1743,9 @@ type RaceRacer struct {
 type RoomDuel struct {
 	// Over The outcome is decided. This can be true during the deciding round’s `result`. Use `phase` to choose the screen.
 	Over *bool `json:"over,omitempty"`
+
+	// Ratings A rated duel (`RoomState.stranger.kind` rated), once it is over: both players' ratings before and after.
+	Ratings *[]DuelRating `json:"ratings,omitempty"`
 
 	// Sides The two players, the host first.
 	Sides []DuelSide `json:"sides"`
@@ -1925,12 +2032,28 @@ type RoomState struct {
 	// Rules One set of rules for solo games, rooms and challenges.
 	Rules Rules `json:"rules"`
 
+	// Stranger A room the queue made (`/v1/match`): two strangers, a duel that starts at once. Nobody
+	// hosts it: no rules, no invite, no kick, no "start again"; rounds go on by themselves. At
+	// the end each player looks for a new stranger on their own.
+	Stranger *RoomStranger `json:"stranger,omitempty"`
+
 	// Ver Goes up with every change; a page keeps the state with the highest.
 	Ver int64              `json:"ver"`
 	You openapi_types.UUID `json:"you"`
 
 	// YourGame The caller's own game of it (`/v1/games/{id}`), once a round of it is saved.
 	YourGame *openapi_types.UUID `json:"yourGame,omitempty"`
+}
+
+// RoomStranger A room the queue made (`/v1/match`): two strangers, a duel that starts at once. Nobody
+// hosts it: no rules, no invite, no kick, no "start again"; rounds go on by themselves. At
+// the end each player looks for a new stranger on their own.
+type RoomStranger struct {
+	// Kind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
+	Kind MatchKind `json:"kind"`
+
+	// Place `fun`: the place both picked (the room's map).
+	Place *string `json:"place,omitempty"`
 }
 
 // RoomTable Everyone's game of one room game, best first.
@@ -2136,6 +2259,9 @@ type User struct {
 
 	// Prefs The player's own preferences. Absent fields are not set yet (the device's own choice stands).
 	Prefs *Prefs `json:"prefs,omitempty"`
+
+	// Rating An Elo-style number (P1111 5.3): every account starts at 1 000; after a rated duel the winner takes points from the loser, more when the loser was rated higher (K = 32; a draw counts ½; leaving counts as losing).
+	Rating *Rating `json:"rating,omitempty"`
 }
 
 // Wallet defines model for Wallet.
@@ -2296,6 +2422,9 @@ type SaveQuizAnswersJSONRequestBody = QuizAnswers
 // MixMapJSONRequestBody defines body for MixMap for application/json ContentType.
 type MixMapJSONRequestBody = MixMap
 
+// FindMatchJSONRequestBody defines body for FindMatch for application/json ContentType.
+type FindMatchJSONRequestBody = MatchRequest
+
 // UnlinkIdentityJSONRequestBody defines body for UnlinkIdentity for application/json ContentType.
 type UnlinkIdentityJSONRequestBody UnlinkIdentityJSONBody
 
@@ -2427,6 +2556,12 @@ type ServerInterface interface {
 
 	// (GET /v1/maps/{slug})
 	GetMap(w http.ResponseWriter, r *http.Request, slug Slug)
+	// LeaveMatch Stop looking (the queue forgets the caller at once).
+	// (DELETE /v1/match)
+	LeaveMatch(w http.ResponseWriter, r *http.Request)
+	// FindMatch Look for a stranger to duel (P1111 5.2); the page calls again every 2 s while it waits.
+	// (POST /v1/match)
+	FindMatch(w http.ResponseWriter, r *http.Request)
 
 	// (GET /v1/me)
 	GetMe(w http.ResponseWriter, r *http.Request)
@@ -2493,6 +2628,9 @@ type ServerInterface interface {
 	// GetRace A finished race, question by question, for everyone who has its link.
 	// (GET /v1/races/{raceId})
 	GetRace(w http.ResponseWriter, r *http.Request, raceId openapi_types.UUID)
+	// GetRatings The table of the best (P1111 5.3): the top 50 by rating, and the caller's own row.
+	// (GET /v1/ratings)
+	GetRatings(w http.ResponseWriter, r *http.Request)
 	// GetReady The database and Valkey answer.
 	// (GET /v1/ready)
 	GetReady(w http.ResponseWriter, r *http.Request)
@@ -3170,6 +3308,34 @@ func (siw *ServerInterfaceWrapper) GetMap(w http.ResponseWriter, r *http.Request
 	handler.ServeHTTP(w, r)
 }
 
+// LeaveMatch operation middleware
+func (siw *ServerInterfaceWrapper) LeaveMatch(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.LeaveMatch(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// FindMatch operation middleware
+func (siw *ServerInterfaceWrapper) FindMatch(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.FindMatch(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetMe operation middleware
 func (siw *ServerInterfaceWrapper) GetMe(w http.ResponseWriter, r *http.Request) {
 
@@ -3701,6 +3867,20 @@ func (siw *ServerInterfaceWrapper) GetRace(w http.ResponseWriter, r *http.Reques
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetRace(w, r, raceId)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetRatings operation middleware
+func (siw *ServerInterfaceWrapper) GetRatings(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetRatings(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4520,6 +4700,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/hint", wrapper.RoomHint)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/pin", wrapper.RoomPin)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/rooms/{code}/rounds/{n}/guess", wrapper.RoomGuess)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/match", wrapper.LeaveMatch)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/match", wrapper.FindMatch)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/ratings", wrapper.GetRatings)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/learn", wrapper.ListQuizzes)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/learn/{quiz}", wrapper.GetQuiz)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/learn/{quiz}/answers", wrapper.SaveQuizAnswers)

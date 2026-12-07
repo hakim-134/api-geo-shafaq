@@ -50,8 +50,9 @@ type Hub struct {
 	// Races keeps finished races; nil: Postgres (Pool).
 	Races RaceStore
 
-	mu    sync.Mutex
-	rooms map[string]*Room
+	mu      sync.Mutex
+	rooms   map[string]*Room
+	matches map[uuid.UUID]*Room
 }
 
 func (h *Hub) now() time.Time {
@@ -89,6 +90,10 @@ func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules,
 	if err != nil {
 		return nil, err
 	}
+	return h.create(ctx, m, checked, quiz, who.ID, []Who{who}, nil)
+}
+
+func (h *Hub) create(ctx context.Context, m *maps.Map, checked rules.Rules, quiz *Quiz, host uuid.UUID, seats []Who, stranger *Stranger) (*Room, error) {
 	h.mu.Lock()
 	if h.rooms == nil {
 		h.rooms = map[string]*Room{}
@@ -114,15 +119,23 @@ func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules,
 	}
 	now := h.now()
 	r := &Room{hub: h, m: m, conns: map[Conn]uuid.UUID{}, st: state{
-		Code: code, CreatedAt: now, Map: m.Slug, Rules: checked, Quiz: quiz, Host: who.ID, Phase: Lobby,
-		Players:  []*Player{{ID: who.ID, Name: who.Name, Avatar: who.Avatar, Photo: who.Photo, Frame: who.Frame, Trail: who.Trail, Guest: who.Guest, AwaySince: &now}},
+		Code: code, CreatedAt: now, Map: m.Slug, Rules: checked, Quiz: quiz, Stranger: stranger, Host: host, Phase: Lobby,
+
 		GameRows: map[uuid.UUID]uuid.UUID{}, EmptySince: &now,
 	}}
-	r.mu.Lock()
-	r.changed(ctx)
-	r.mu.Unlock()
+	for _, who := range seats {
+		r.st.Players = append(r.st.Players, &Player{ID: who.ID, Name: who.Name, Avatar: who.Avatar, Photo: who.Photo, Frame: who.Frame, Trail: who.Trail, Guest: who.Guest, AwaySince: &now})
+	}
+	if stranger != nil {
+		r.st.Duel = &Duel{Start: duelHealth}
+	}
+	r.st.Ver++
+	if err := r.save(ctx); err != nil {
+		return nil, err
+	}
 	h.mu.Lock()
 	h.rooms[code] = r
+	h.indexMatch(r)
 	metrics.RoomsOpen.Set(float64(len(h.rooms)))
 	h.mu.Unlock()
 	slog.InfoContext(ctx, "room created", "room", code, "map", m.Slug)
@@ -201,6 +214,7 @@ func (h *Hub) load(ctx context.Context, code string) (*Room, error) {
 		return other, nil // loaded by another request meanwhile
 	}
 	h.rooms[code] = r
+	h.indexMatch(r)
 	metrics.RoomsOpen.Set(float64(len(h.rooms)))
 	slog.InfoContext(ctx, "room loaded", "room", code, "phase", r.st.Phase, "ver", r.st.Ver)
 	return r, nil
@@ -211,6 +225,11 @@ func (h *Hub) forget(r *Room) {
 	defer h.mu.Unlock()
 	if h.rooms[r.st.Code] == r {
 		delete(h.rooms, r.st.Code)
+		for _, p := range r.st.Players {
+			if h.matches[p.ID] == r {
+				delete(h.matches, p.ID)
+			}
+		}
 	}
 	metrics.RoomsOpen.Set(float64(len(h.rooms)))
 }
@@ -249,7 +268,7 @@ func (h *Hub) UpdateProfile(ctx context.Context, userID uuid.UUID, load func() (
 func (h *Hub) Run(ctx context.Context) {
 	t := time.NewTicker(tickEvery)
 	defer t.Stop()
-	go h.resumeClosedRooms(ctx)
+
 	for {
 		select {
 		case <-ctx.Done():
@@ -274,7 +293,7 @@ func (h *Hub) Tick(ctx context.Context) {
 func (h *Hub) Shutdown(ctx context.Context) {
 	for _, r := range h.all() {
 		r.mu.Lock()
-		if !r.st.Gone || len(r.st.PendingRaces) != 0 {
+		if !r.st.Gone || len(r.st.PendingRaces) != 0 || r.ratingPending() {
 			r.save(ctx)
 		}
 		for c := range r.conns {

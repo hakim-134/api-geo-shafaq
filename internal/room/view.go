@@ -18,6 +18,7 @@ import (
 // View is the room as one player sees it: everyone's names and totals, the round's panorama,
 // and only their own hints and pin.
 type View struct {
+	Stranger *Stranger
 	Code     string
 	Ver      int64
 	Phase    Phase
@@ -87,13 +88,13 @@ func (r *Room) View(id uuid.UUID) *View {
 func (r *Room) view(id uuid.UUID) *View {
 	v := &View{
 		Code: r.st.Code, Ver: r.st.Ver, Phase: r.st.Phase, You: id, Host: r.st.Host,
-		Map: r.m, Rules: r.st.Rules, Games: r.st.Games, Seats: r.seats(), Duel: r.duelView(),
+		Stranger: r.st.Stranger, Map: r.m, Rules: r.st.Rules, Games: r.st.Games, Seats: r.seats(), Duel: r.duelView(),
 		Players: make([]PlayerView, 0, len(r.st.Players)), Results: make([]ResultView, 0, len(r.st.Done)),
 	}
 	if p := r.player(id); p == nil || p.Left {
 		if slices.Contains(r.st.Kicked, id) {
 			v.Blocked = ErrKicked
-		} else if len(r.active()) >= r.seats() {
+		} else if (r.st.Stranger != nil && p == nil) || len(r.active()) >= r.seats() {
 			v.Blocked = ErrFull
 		}
 	}
@@ -122,6 +123,9 @@ func (r *Room) view(id uuid.UUID) *View {
 	}
 	if rd != nil {
 		rv := &RoundView{N: rd.N, Swap: rd.Swap, Shown: rd.ShownAt != nil, Hints: orEmpty(rd.Hints[id])}
+		if r.rated() {
+			_, rv.Shown = rd.PlayerShown[id]
+		}
 		if p, ok := r.hub.Games.Reg.Get(rd.Provider); ok {
 			rv.View = p.View(provider.Pano{ID: rd.PanoID, Provider: rd.Provider, Ref: rd.Ref, Pos: rd.Library}, rd.Near, rd.SnapKm, rd.Heading)
 		} else {

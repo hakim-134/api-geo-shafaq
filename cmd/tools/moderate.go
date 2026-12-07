@@ -20,6 +20,18 @@ import (
 // with theirs; their games stay.
 func moderate(ctx context.Context, pool *pgxpool.Pool, cmd string, args []string) error {
 	q := store.New(pool)
+	if cmd == "suspects" {
+		rows, err := q.Suspects(ctx)
+		if err != nil {
+			return err
+		}
+		tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+		fmt.Fprintln(tw, "PLAYER\tNAME\tFLAGS (30 DAYS)")
+		for _, row := range rows {
+			fmt.Fprintf(tw, "%s\t%s\t%d\n", row.ID, row.Name, row.Flags)
+		}
+		return tw.Flush()
+	}
 	if cmd == "reports" {
 		rows, err := q.OpenReports(ctx)
 		if err != nil {

@@ -73,7 +73,12 @@ func (s *Server) GetRoom(w http.ResponseWriter, r *http.Request, code oapi.RoomC
 	if u := userFrom(r.Context()); u != nil {
 		id = u.ID
 	}
-	writeJSON(w, http.StatusOK, s.roomOut(r.Context(), rm.View(id)))
+	v := rm.View(id)
+	if v.Stranger != nil && v.Blocked != nil {
+		fail(w, r, v.Blocked)
+		return
+	}
+	writeJSON(w, http.StatusOK, s.roomOut(r.Context(), v))
 }
 
 // inRoom runs a player's action on a room and answers with the room as they now see it.
@@ -555,6 +560,16 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 	}
 	if d := v.Duel; d != nil {
 		out.Duel = &oapi.RoomDuel{Start: d.Start, Sides: sidesOut(d.Sides), Winner: d.Winner, Over: &d.Over}
+	}
+	if st := v.Stranger; st != nil {
+		out.Stranger = &oapi.RoomStranger{Kind: oapi.MatchKind(st.Kind), Place: strPtr(st.Place)}
+		if d := v.Duel; d != nil && len(d.Ratings) > 0 {
+			ratings := make([]oapi.DuelRating, 0, len(d.Ratings))
+			for _, c := range d.Ratings {
+				ratings = append(ratings, oapi.DuelRating{Player: c.Player, Before: int(c.Before), After: int(c.After)})
+			}
+			out.Duel.Ratings = &ratings
+		}
 	}
 	if q := v.Quiz; q != nil {
 		out.Quiz = &oapi.RoomQuiz{Id: q.ID, Size: q.Size, Kind: oapi.RoomQuizKind(q.Kind)}
