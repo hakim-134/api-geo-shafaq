@@ -199,7 +199,7 @@ func (f *fixture) open(rs *rules.Rules) (*Room, []*page) {
 	return rm, pages
 }
 
-func TestRenameReachesBothPlayers(t *testing.T) {
+func TestProfileReachesBothPlayers(t *testing.T) {
 	ctx := t.Context()
 	hub := &Hub{
 		Store: &memStore{m: map[string][]byte{}}, Games: &game.Service{Reg: &provider.Registry{}},
@@ -212,43 +212,49 @@ func TestRenameReachesBothPlayers(t *testing.T) {
 	}
 	rm := &Room{hub: hub, st: state{Code: "ABCDE", Phase: Lobby}, conns: map[Conn]uuid.UUID{}}
 	hub.rooms[rm.st.Code] = rm
-	guest := Who{ID: uuid.New(), Name: "Ukki 42", Avatar: "🦉", Guest: true}
+	guest := Who{ID: uuid.New(), Name: "Ukki 42", Avatar: "🦉", Guest: false}
 	friend := Who{ID: uuid.New(), Name: "Ali", Avatar: "🐼"}
 	pages := map[uuid.UUID]*page{guest.ID: {}, friend.ID: {}}
 	must(t, rm.Join(ctx, pages[guest.ID], guest))
 	must(t, rm.Join(ctx, pages[friend.ID], friend))
 
-	checkRename := func(name, avatar string) {
+	checkProfile := func(name, avatar string, photo *string) {
 		t.Helper()
 		want := map[uuid.UUID]map[string]any{}
 		for id := range pages {
 			v := rm.View(id)
 			v.Ver++
-			v.Players[0].Name, v.Players[0].Avatar = name, avatar
+			v.Players[0].Name, v.Players[0].Avatar, v.Players[0].Photo = name, avatar, photo
 			var message map[string]any
 			must(t, json.Unmarshal(hub.Encode(v), &message))
 			want[id] = message
 		}
-		hub.Rename(ctx, guest.ID, name, avatar)
+		must(t, hub.UpdateProfile(ctx, guest.ID, func() (Who, error) {
+			updated := guest
+			updated.Name, updated.Avatar, updated.Photo = name, avatar, photo
+			return updated, nil
+		}))
 		for id, page := range pages {
 			if !reflect.DeepEqual(page.last, want[id]) {
 				t.Fatalf("%s: player %s got %+v, want %+v", rm.st.Phase, id, page.last, want[id])
 			}
 		}
 	}
-	checkRename("Aziza", "🦊")
+	first := "/v1/photos/" + uuid.NewString() + ".jpg"
+	checkProfile("Aziza", "🦊", &first)
 
 	rm.st.Phase = Playing
 	rm.st.Round = &Round{N: 1, In: map[uuid.UUID]bool{guest.ID: true, friend.ID: true},
 		Seen: map[uuid.UUID]bool{}, Guesses: map[uuid.UUID]*Guess{}}
 	must(t, rm.Guess(ctx, guest.ID, 1, &geo.Point{Lat: 41, Lon: 69}))
-	checkRename("Lola", "🐼")
+	checkProfile("Lola", "🐼", nil)
 
 	rm.st.Phase = Final
 	rm.player(guest.ID).Total = 4200
 	rm.st.Done = []*Done{{Round: rm.st.Round, Scores: []Score{{Player: guest.ID, Score: 4200}, {Player: friend.ID}}}}
 	rm.st.Round = nil
-	checkRename("Malika", "🦉")
+	next := "/v1/photos/" + uuid.NewString() + ".jpg"
+	checkProfile("Malika", "🦉", &next)
 }
 
 func TestRoomPlaysAGameAndEveryoneKeepsIt(t *testing.T) {

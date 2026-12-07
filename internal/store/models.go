@@ -190,6 +190,12 @@ type Panorama struct {
 	Hardness  *float32
 }
 
+type Photo struct {
+	UserID    uuid.UUID
+	Data      []byte
+	CreatedAt time.Time
+}
+
 type Place struct {
 	ID         int64
 	ParentID   *int64
@@ -312,15 +318,17 @@ type TelegramLogin struct {
 }
 
 type User struct {
-	ID         uuid.UUID
-	Name       string
-	Avatar     string
-	Guest      bool
-	CreatedAt  time.Time
-	LastSeenAt time.Time
-	BannedAt   *time.Time
-	BanReason  string
-	Prefs      json.RawMessage
+	ID             uuid.UUID
+	Name           string
+	Avatar         string
+	Guest          bool
+	CreatedAt      time.Time
+	LastSeenAt     time.Time
+	BannedAt       *time.Time
+	BanReason      string
+	Prefs          json.RawMessage
+	PhotoID        *uuid.UUID
+	PhotoBlockedAt *time.Time
 }
 
 type WorldFeature struct {

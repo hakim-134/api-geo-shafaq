@@ -115,7 +115,7 @@ func (h *Hub) Create(ctx context.Context, who Who, slug string, rs *rules.Rules,
 	now := h.now()
 	r := &Room{hub: h, m: m, conns: map[Conn]uuid.UUID{}, st: state{
 		Code: code, CreatedAt: now, Map: m.Slug, Rules: checked, Quiz: quiz, Host: who.ID, Phase: Lobby,
-		Players:  []*Player{{ID: who.ID, Name: who.Name, Avatar: who.Avatar, Guest: who.Guest, AwaySince: &now}},
+		Players:  []*Player{{ID: who.ID, Name: who.Name, Avatar: who.Avatar, Photo: who.Photo, Frame: who.Frame, Trail: who.Trail, Guest: who.Guest, AwaySince: &now}},
 		GameRows: map[uuid.UUID]uuid.UUID{}, EmptySince: &now,
 	}}
 	r.mu.Lock()
@@ -225,18 +225,24 @@ func (h *Hub) all() []*Room {
 	return out
 }
 
-// Rename updates the player's profile in every live room that still lists them.
-func (h *Hub) Rename(ctx context.Context, userID uuid.UUID, name, avatar string) {
+// UpdateProfile reloads under the room lock so concurrent edits are broadcast in order.
+func (h *Hub) UpdateProfile(ctx context.Context, userID uuid.UUID, load func() (Who, error)) error {
 	for _, r := range h.all() {
 		r.mu.Lock()
 		if !r.st.Gone {
 			if p := r.player(userID); p != nil {
-				p.Name, p.Avatar = name, avatar
+				who, err := load()
+				if err != nil {
+					r.mu.Unlock()
+					return err
+				}
+				p.Name, p.Avatar, p.Photo, p.Guest = who.Name, who.Avatar, who.Photo, who.Guest
 				r.changed(ctx)
 			}
 		}
 		r.mu.Unlock()
 	}
+	return nil
 }
 
 // Run ticks every room until ctx ends.

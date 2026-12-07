@@ -602,6 +602,7 @@ const (
 	ReportUserJSONBodyReasonCheating ReportUserJSONBodyReason = "cheating"
 	ReportUserJSONBodyReasonName     ReportUserJSONBodyReason = "name"
 	ReportUserJSONBodyReasonOther    ReportUserJSONBodyReason = "other"
+	ReportUserJSONBodyReasonPhoto    ReportUserJSONBodyReason = "photo"
 )
 
 // Valid indicates whether the value is a known member of the ReportUserJSONBodyReason enum.
@@ -612,6 +613,8 @@ func (e ReportUserJSONBodyReason) Valid() bool {
 	case ReportUserJSONBodyReasonName:
 		return true
 	case ReportUserJSONBodyReasonOther:
+		return true
+	case ReportUserJSONBodyReasonPhoto:
 		return true
 	default:
 		return false
@@ -781,7 +784,8 @@ type EarnedReason string
 type Error struct {
 	// Code no_session | not_found | bad_input | wrong_phase | round_running | game_over |
 	// no_panorama | daily_cap | too_far | rate_limited | banned | bad_name |
-	// last_identity | bad_login | not_configured | internal; for rooms no_room |
+	// last_identity | bad_login | not_configured | internal; for photos guest_photo |
+	// bad_photo | photo_blocked | too_big; for rooms no_room |
 	// room_full | kicked | not_host | not_in_room | too_many_rooms.
 	// banned: the player is banned and cannot start games.
 	// daily_cap: the game's panorama providers reached today's budget (`DAILY_CAPS`);
@@ -1394,6 +1398,9 @@ type PublicUser struct {
 	Id       openapi_types.UUID `json:"id"`
 	JoinedAt time.Time          `json:"joinedAt"`
 	Name     string             `json:"name"`
+
+	// Photo The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one.
+	Photo *string `json:"photo,omitempty"`
 }
 
 // Quiz defines model for Quiz.
@@ -1638,6 +1645,9 @@ type RoomPlayer struct {
 
 	// Online Has the room open now.
 	Online bool `json:"online"`
+
+	// Photo The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one.
+	Photo *string `json:"photo,omitempty"`
 
 	// Total The game's points; in a race, the right answers.
 	Total int `json:"total"`
@@ -2059,6 +2069,9 @@ type User struct {
 	// Name Example: 🐼_42
 	Name string `json:"name"`
 
+	// Photo The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one.
+	Photo *string `json:"photo,omitempty"`
+
 	// Prefs The player's own preferences. Absent fields are not set yet (the device's own choice stands).
 	Prefs *Prefs `json:"prefs,omitempty"`
 }
@@ -2181,6 +2194,7 @@ type WearItemJSONBody struct {
 
 // ReportUserJSONBody defines parameters for ReportUser.
 type ReportUserJSONBody struct {
+	// Reason `photo` only for a player who has one.
 	Reason ReportUserJSONBodyReason `json:"reason"`
 }
 
@@ -2363,6 +2377,12 @@ type ServerInterface interface {
 	// GetMissedStreets The streets the player has not learned, worst first, and the map that plays them.
 	// (GET /v1/me/missed)
 	GetMissedStreets(w http.ResponseWriter, r *http.Request)
+	// DeleteMyPhoto Removes the player's photo; their emoji is their face again.
+	// (DELETE /v1/me/photo)
+	DeleteMyPhoto(w http.ResponseWriter, r *http.Request)
+	// PutMyPhoto Sets the player's own photo (P1111 4.2): their face everywhere the emoji was.
+	// (PUT /v1/me/photo)
+	PutMyPhoto(w http.ResponseWriter, r *http.Request)
 	// UpdatePrefs Saves the player's preferences, so every device gets them.
 	// (POST /v1/me/prefs)
 	UpdatePrefs(w http.ResponseWriter, r *http.Request)
@@ -2384,6 +2404,9 @@ type ServerInterface interface {
 	// GetDemoPanorama The drawn test panorama of the `demo` provider (a JPEG).
 	// (GET /v1/pano/demo/{ref})
 	GetDemoPanorama(w http.ResponseWriter, r *http.Request, ref string)
+	// GetPhoto A player's photo, 256 × 256 JPEG. The id changes with every upload, so it is cached for good.
+	// (GET /v1/photos/{photoId})
+	GetPhoto(w http.ResponseWriter, r *http.Request, photoId string)
 	// GetPlace A place for the place picker, with where it is and what is inside it.
 	// (GET /v1/places/{slug})
 	GetPlace(w http.ResponseWriter, r *http.Request, slug Slug)
@@ -3186,6 +3209,34 @@ func (siw *ServerInterfaceWrapper) GetMissedStreets(w http.ResponseWriter, r *ht
 	handler.ServeHTTP(w, r)
 }
 
+// DeleteMyPhoto operation middleware
+func (siw *ServerInterfaceWrapper) DeleteMyPhoto(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.DeleteMyPhoto(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// PutMyPhoto operation middleware
+func (siw *ServerInterfaceWrapper) PutMyPhoto(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PutMyPhoto(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // UpdatePrefs operation middleware
 func (siw *ServerInterfaceWrapper) UpdatePrefs(w http.ResponseWriter, r *http.Request) {
 
@@ -3338,6 +3389,32 @@ func (siw *ServerInterfaceWrapper) GetDemoPanorama(w http.ResponseWriter, r *htt
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetDemoPanorama(w, r, ref)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetPhoto operation middleware
+func (siw *ServerInterfaceWrapper) GetPhoto(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "photoId" -------------
+	var photoId string
+
+	err = runtime.BindStyledParameterWithOptions("simple", "photoId", r.PathValue("photoId"), &photoId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "photoId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetPhoto(w, r, photoId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -4334,6 +4411,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/me/profile", wrapper.GetMyProfile)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/me/profile", wrapper.UpdateProfile)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/me/prefs", wrapper.UpdatePrefs)
+	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/v1/me/photo", wrapper.DeleteMyPhoto)
+	m.HandleFunc(http.MethodPut+" "+options.BaseURL+"/v1/me/photo", wrapper.PutMyPhoto)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/photos/{photoId}", wrapper.GetPhoto)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/me/identities/unlink", wrapper.UnlinkIdentity)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/users/{userId}", wrapper.GetProfile)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/users/{userId}/report", wrapper.ReportUser)

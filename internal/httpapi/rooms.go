@@ -31,7 +31,7 @@ import (
 
 func who(u *store.User) room.Who {
 	prefs := players.UserPrefs(*u)
-	return room.Who{ID: u.ID, Name: u.Name, Avatar: u.Avatar, Guest: u.Guest, Frame: prefs.Frame, Trail: prefs.Trail}
+	return room.Who{ID: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, Frame: prefs.Frame, Trail: prefs.Trail}
 }
 
 func (s *Server) CreateRoom(w http.ResponseWriter, r *http.Request) {
@@ -509,7 +509,7 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 	}
 	for _, p := range v.Players {
 		out.Players = append(out.Players, oapi.RoomPlayer{
-			Id: p.ID, Name: p.Name, Avatar: p.Avatar, Guest: p.Guest, Online: p.Online, Left: p.Left,
+			Id: p.ID, Name: p.Name, Avatar: p.Avatar, Photo: p.Photo, Guest: p.Guest, Online: p.Online, Left: p.Left,
 			Total: p.Total, Guessed: p.Guessed, Frame: frameOut(p.Frame), Trail: frameOut(p.Trail),
 		})
 		if p.ID == v.You && !p.Left {
@@ -645,8 +645,7 @@ func (s *Server) roomTable(ctx context.Context, g *game.Game) (*oapi.RoomTable, 
 		out.Code = *g.RoomCode
 	}
 	for _, r := range rows {
-		u := store.User{ID: r.UserID, Name: r.Name, Avatar: r.Avatar, Guest: r.Guest, CreatedAt: r.CreatedAt, BannedAt: r.BannedAt}
-		row := oapi.RoomTableRow{Player: publicUser(u), Game: r.ID, Total: int(r.Total), Rounds: int(r.Played)}
+		row := oapi.RoomTableRow{Player: publicUser(r.User), Game: r.ID, Total: int(r.Total), Rounds: int(r.Played)}
 		if n := game.CostlyHints(r.Rules, int(r.HintsUsed)); n > 0 {
 			row.Hints = &n
 		}

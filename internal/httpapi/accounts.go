@@ -13,9 +13,11 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/hakim-134/api-geo-shafaq/internal/auth"
+	"github.com/hakim-134/api-geo-shafaq/internal/game"
 	"github.com/hakim-134/api-geo-shafaq/internal/httpapi/oapi"
 	"github.com/hakim-134/api-geo-shafaq/internal/places"
 	"github.com/hakim-134/api-geo-shafaq/internal/players"
+	"github.com/hakim-134/api-geo-shafaq/internal/room"
 	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
@@ -196,7 +198,7 @@ func (s *Server) MergeAccounts(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, err)
 		return
 	}
-	s.writeMe(w, r, &nu)
+	s.profileChanged(w, r, nu)
 }
 
 func (s *Server) Logout(w http.ResponseWriter, r *http.Request) {
@@ -239,10 +241,22 @@ func (s *Server) UpdateProfile(w http.ResponseWriter, r *http.Request) {
 		fail(w, r, err)
 		return
 	}
+	s.profileChanged(w, r, nu)
+}
+
+func (s *Server) profileChanged(w http.ResponseWriter, r *http.Request, u store.User) {
 	if s.rooms != nil {
-		s.rooms.Rename(context.WithoutCancel(r.Context()), nu.ID, nu.Name, nu.Avatar)
+		ctx := context.WithoutCancel(r.Context())
+		err := s.rooms.UpdateProfile(ctx, u.ID, func() (room.Who, error) {
+			current, err := s.q.GetUser(ctx, u.ID)
+			return who(&current), err
+		})
+		if err != nil {
+			fail(w, r, err)
+			return
+		}
 	}
-	s.writeMe(w, r, &nu)
+	s.writeMe(w, r, &u)
 }
 
 func (s *Server) UpdatePrefs(w http.ResponseWriter, r *http.Request) {
@@ -369,29 +383,37 @@ func (s *Server) ReportUser(w http.ResponseWriter, r *http.Request, id oapi.User
 	if !s.allow(w, r, "report:"+u.ID.String(), 20, 24*time.Hour) {
 		return
 	}
-	target, err := s.q.GetUser(r.Context(), id)
-	if errors.Is(err, pgx.ErrNoRows) {
-		writeError(w, http.StatusNotFound, "not_found")
-		return
-	}
+	ctx := r.Context()
+	var target store.User
+	err := pgx.BeginFunc(ctx, s.db, func(tx pgx.Tx) error {
+		q := s.q.WithTx(tx)
+		var err error
+		target, err = q.LockPhotoUser(ctx, id)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return players.ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		if body.Reason == oapi.ReportUserJSONBodyReasonPhoto && target.PhotoID == nil {
+			return game.ErrBadInput
+		}
+		return q.CreateReport(ctx, store.CreateReportParams{
+			ReporterID: u.ID, UserID: target.ID, Reason: string(body.Reason), Name: target.Name,
+		})
+	})
 	if err != nil {
 		fail(w, r, err)
 		return
 	}
-	if err := s.q.CreateReport(r.Context(), store.CreateReportParams{
-		ReporterID: u.ID, UserID: target.ID, Reason: string(body.Reason), Name: target.Name,
-	}); err != nil {
-		fail(w, r, err)
-		return
-	}
-	slog.InfoContext(r.Context(), "player reported", "user", target.ID, "name", target.Name, "reason", body.Reason)
+	slog.InfoContext(ctx, "player reported", "user", target.ID, "name", target.Name, "reason", body.Reason)
 	w.WriteHeader(http.StatusNoContent)
 }
 
 // ---------- shapes ----------
 
 func publicUser(u store.User) oapi.PublicUser {
-	out := oapi.PublicUser{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Guest: u.Guest, JoinedAt: u.CreatedAt,
+	out := oapi.PublicUser{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, JoinedAt: u.CreatedAt,
 		Frame: frameOut(players.UserPrefs(u).Frame)}
 	if u.BannedAt != nil {
 		banned := true
@@ -415,7 +437,7 @@ func (s *Server) meOut(ctx context.Context, u store.User) (oapi.Me, error) {
 	}
 	me := oapi.Me{
 		Barg:       int(balance),
-		User:       oapi.User{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Guest: u.Guest, Prefs: prefsOut(players.UserPrefs(u))},
+		User:       oapi.User{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, Prefs: prefsOut(players.UserPrefs(u))},
 		Stats:      oapi.Stats{Games: st.Games, Best: st.Best, AvgRound: st.AvgRound},
 		Identities: make([]oapi.Identity, len(ids)),
 	}

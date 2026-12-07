@@ -111,7 +111,7 @@ func (q *Queries) FinishRoomGames(ctx context.Context, ids []uuid.UUID) error {
 
 const roomGameTable = `-- name: RoomGameTable :many
 SELECT g.id, g.user_id, g.total, g.played, g.status, g.hints_used, g.rules,
-       u.name, u.avatar, u.guest, u.created_at, u.banned_at
+       u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at
 FROM games g
 JOIN users u ON u.id = g.user_id
 WHERE g.room_game = $1 AND g.status <> 'abandoned'
@@ -126,11 +126,7 @@ type RoomGameTableRow struct {
 	Status    string
 	HintsUsed int32
 	Rules     json.RawMessage
-	Name      string
-	Avatar    string
-	Guest     bool
-	CreatedAt time.Time
-	BannedAt  *time.Time
+	User      User
 }
 
 // Everyone's game of one room game, best first.
@@ -151,11 +147,17 @@ func (q *Queries) RoomGameTable(ctx context.Context, roomGame *uuid.UUID) ([]Roo
 			&i.Status,
 			&i.HintsUsed,
 			&i.Rules,
-			&i.Name,
-			&i.Avatar,
-			&i.Guest,
-			&i.CreatedAt,
-			&i.BannedAt,
+			&i.User.ID,
+			&i.User.Name,
+			&i.User.Avatar,
+			&i.User.Guest,
+			&i.User.CreatedAt,
+			&i.User.LastSeenAt,
+			&i.User.BannedAt,
+			&i.User.BanReason,
+			&i.User.Prefs,
+			&i.User.PhotoID,
+			&i.User.PhotoBlockedAt,
 		); err != nil {
 			return nil, err
 		}

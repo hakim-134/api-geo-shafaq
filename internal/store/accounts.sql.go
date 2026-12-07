@@ -106,7 +106,9 @@ func (q *Queries) CreateMergeOffer(ctx context.Context, arg CreateMergeOfferPara
 const createReport = `-- name: CreateReport :exec
 INSERT INTO reports (reporter_id, user_id, reason, name)
 VALUES ($1, $2, $3, $4)
-ON CONFLICT (reporter_id, user_id, reason) DO NOTHING
+ON CONFLICT (reporter_id, user_id, reason) DO UPDATE
+SET resolved_at = NULL, name = excluded.name, created_at = now()
+WHERE excluded.reason = 'photo' AND reports.resolved_at IS NOT NULL
 `
 
 type CreateReportParams struct {
@@ -207,7 +209,7 @@ func (q *Queries) DeleteUserSessions(ctx context.Context, userID uuid.UUID) (int
 }
 
 const findUsers = `-- name: FindUsers :many
-SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs FROM users
+SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at FROM users
 WHERE id::text LIKE $1::text || '%' OR name = $1::text
 ORDER BY last_seen_at DESC
 LIMIT 20
@@ -233,6 +235,8 @@ func (q *Queries) FindUsers(ctx context.Context, q_ string) ([]User, error) {
 			&i.BannedAt,
 			&i.BanReason,
 			&i.Prefs,
+			&i.PhotoID,
+			&i.PhotoBlockedAt,
 		); err != nil {
 			return nil, err
 		}
@@ -771,7 +775,7 @@ func (q *Queries) SetAccount(ctx context.Context, id uuid.UUID) error {
 }
 
 const setPrefs = `-- name: SetPrefs :one
-UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs
+UPDATE users SET prefs = prefs || $1::jsonb WHERE id = $2 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
 `
 
 type SetPrefsParams struct {
@@ -793,12 +797,14 @@ func (q *Queries) SetPrefs(ctx context.Context, arg SetPrefsParams) (User, error
 		&i.BannedAt,
 		&i.BanReason,
 		&i.Prefs,
+		&i.PhotoID,
+		&i.PhotoBlockedAt,
 	)
 	return i, err
 }
 
 const setProfile = `-- name: SetProfile :one
-UPDATE users SET name = $1, avatar = $2 WHERE id = $3 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs
+UPDATE users SET name = $1, avatar = $2 WHERE id = $3 RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
 `
 
 type SetProfileParams struct {
@@ -820,6 +826,8 @@ func (q *Queries) SetProfile(ctx context.Context, arg SetProfileParams) (User, e
 		&i.BannedAt,
 		&i.BanReason,
 		&i.Prefs,
+		&i.PhotoID,
+		&i.PhotoBlockedAt,
 	)
 	return i, err
 }

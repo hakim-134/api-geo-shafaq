@@ -12,7 +12,7 @@ VALUES (@token_hash, @user_id, @user_agent, @expires_at);
 
 -- name: SessionUser :one
 -- The user of a live session.
-SELECT u.*, s.last_used_at AS session_used_at
+SELECT sqlc.embed(u), s.last_used_at AS session_used_at
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = @token_hash AND s.expires_at > now();

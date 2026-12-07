@@ -422,6 +422,66 @@ paths:
         "401": { $ref: "#/components/responses/Error" }
         "429": { $ref: "#/components/responses/Error" }
 
+  /v1/me/photo:
+    put:
+      tags: [accounts]
+      operationId: putMyPhoto
+      summary: "Sets the player's own photo (P1111 4.2): their face everywhere the emoji was."
+      description: |
+        Signed-in players only (`guest_photo` for a guest: guests keep emojis). The body is the
+        image itself (JPEG, PNG or WebP, at most 1 MB); the game sends it already cropped to a
+        square. The server crops it square at the centre, makes it 256 × 256, saves it as a JPEG
+        (which drops EXIF, a phone's GPS included) and forgets the old one. `bad_photo` when it
+        is not an image or smaller than 64 px; `photo_blocked` after an admin took a photo down
+        (`shafaq-tools photo-off`). A player in a room gets the new face there at once.
+      requestBody:
+        required: true
+        content:
+          image/jpeg: { schema: { type: string, format: binary } }
+          image/png: { schema: { type: string, format: binary } }
+          image/webp: { schema: { type: string, format: binary } }
+      responses:
+        "200":
+          description: The player
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "413": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+    delete:
+      tags: [accounts]
+      operationId: deleteMyPhoto
+      summary: Removes the player's photo; their emoji is their face again.
+      responses:
+        "200":
+          description: The player
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Me" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /v1/photos/{photoId}:
+    get:
+      tags: [accounts]
+      operationId: getPhoto
+      summary: A player's photo, 256 × 256 JPEG. The id changes with every upload, so it is cached for good.
+      parameters:
+        - name: photoId
+          in: path
+          required: true
+          description: "The id in `photo`, with `.jpg`: `/v1/photos/3f9c…e1.jpg`."
+          schema: { type: string }
+      responses:
+        "200":
+          description: The photo
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+        "404": { $ref: "#/components/responses/Error" }
+
   /v1/me/identities/unlink:
     post:
       tags: [accounts]
@@ -475,7 +535,7 @@ paths:
               type: object
               required: [reason]
               properties:
-                reason: { type: string, enum: [name, cheating, other] }
+                reason: { type: string, enum: [name, photo, cheating, other], description: "`photo` only for a player who has one." }
       responses:
         "204": { description: Reported }
         "400": { $ref: "#/components/responses/Error" }
@@ -1453,7 +1513,8 @@ components:
           description: |
             no_session | not_found | bad_input | wrong_phase | round_running | game_over |
             no_panorama | daily_cap | too_far | rate_limited | banned | bad_name |
-            last_identity | bad_login | not_configured | internal; for rooms no_room |
+            last_identity | bad_login | not_configured | internal; for photos guest_photo |
+            bad_photo | photo_blocked | too_big; for rooms no_room |
             room_full | kicked | not_host | not_in_room | too_many_rooms.
             banned: the player is banned and cannot start games.
             daily_cap: the game's panorama providers reached today's budget (`DAILY_CAPS`);
@@ -1608,6 +1669,7 @@ components:
         id: { type: string, format: uuid }
         name: { type: string, example: "🐼_42" }
         avatar: { type: string, description: "An emoji from the curated list", example: "🐼" }
+        photo: { type: string, description: "The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one." }
         guest: { type: boolean, description: No way to sign in yet; everything is kept on the server all the same. }
         banned: { type: boolean }
         prefs: { $ref: "#/components/schemas/Prefs" }
@@ -1705,6 +1767,7 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         avatar: { type: string }
+        photo: { type: string, description: "The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one." }
         guest: { type: boolean }
         banned: { type: boolean }
         joinedAt: { type: string, format: date-time }
@@ -2555,6 +2618,7 @@ components:
         id: { type: string, format: uuid }
         name: { type: string }
         avatar: { type: string }
+        photo: { type: string, description: "The player's own photo, a path on this API (`/v1/photos/{id}.jpg`, resolved like a demo panorama's); absent: the emoji is the face. Guests never have one." }
         guest: { type: boolean }
         frame: { type: string, description: "The shop's profile frame the player wears." }
         trail: { type: string, description: "The shop's trail the player wears: their line on the result, on every phone." }

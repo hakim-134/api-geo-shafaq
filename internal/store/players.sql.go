@@ -7,7 +7,6 @@ package store
 
 import (
 	"context"
-	"encoding/json"
 	"time"
 
 	"github.com/google/uuid"
@@ -38,7 +37,7 @@ func (q *Queries) CreateSession(ctx context.Context, arg CreateSessionParams) er
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (name, avatar, guest)
 VALUES ($1, $2, true)
-RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs
+RETURNING id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at
 `
 
 type CreateUserParams struct {
@@ -59,6 +58,8 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.BannedAt,
 		&i.BanReason,
 		&i.Prefs,
+		&i.PhotoID,
+		&i.PhotoBlockedAt,
 	)
 	return i, err
 }
@@ -76,7 +77,7 @@ func (q *Queries) DeleteExpiredSessions(ctx context.Context) (int64, error) {
 }
 
 const getUser = `-- name: GetUser :one
-SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs FROM users WHERE id = $1
+SELECT id, name, avatar, guest, created_at, last_seen_at, banned_at, ban_reason, prefs, photo_id, photo_blocked_at FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (User, error) {
@@ -92,27 +93,21 @@ func (q *Queries) GetUser(ctx context.Context, id uuid.UUID) (User, error) {
 		&i.BannedAt,
 		&i.BanReason,
 		&i.Prefs,
+		&i.PhotoID,
+		&i.PhotoBlockedAt,
 	)
 	return i, err
 }
 
 const sessionUser = `-- name: SessionUser :one
-SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, s.last_used_at AS session_used_at
+SELECT u.id, u.name, u.avatar, u.guest, u.created_at, u.last_seen_at, u.banned_at, u.ban_reason, u.prefs, u.photo_id, u.photo_blocked_at, s.last_used_at AS session_used_at
 FROM sessions s
 JOIN users u ON u.id = s.user_id
 WHERE s.token_hash = $1 AND s.expires_at > now()
 `
 
 type SessionUserRow struct {
-	ID            uuid.UUID
-	Name          string
-	Avatar        string
-	Guest         bool
-	CreatedAt     time.Time
-	LastSeenAt    time.Time
-	BannedAt      *time.Time
-	BanReason     string
-	Prefs         json.RawMessage
+	User          User
 	SessionUsedAt time.Time
 }
 
@@ -121,15 +116,17 @@ func (q *Queries) SessionUser(ctx context.Context, tokenHash []byte) (SessionUse
 	row := q.db.QueryRow(ctx, sessionUser, tokenHash)
 	var i SessionUserRow
 	err := row.Scan(
-		&i.ID,
-		&i.Name,
-		&i.Avatar,
-		&i.Guest,
-		&i.CreatedAt,
-		&i.LastSeenAt,
-		&i.BannedAt,
-		&i.BanReason,
-		&i.Prefs,
+		&i.User.ID,
+		&i.User.Name,
+		&i.User.Avatar,
+		&i.User.Guest,
+		&i.User.CreatedAt,
+		&i.User.LastSeenAt,
+		&i.User.BannedAt,
+		&i.User.BanReason,
+		&i.User.Prefs,
+		&i.User.PhotoID,
+		&i.User.PhotoBlockedAt,
 		&i.SessionUsedAt,
 	)
 	return i, err

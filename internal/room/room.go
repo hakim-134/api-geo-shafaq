@@ -82,6 +82,7 @@ type Who struct {
 	ID     uuid.UUID
 	Name   string
 	Avatar string
+	Photo  *string
 	Guest  bool
 	Frame  string // the shop's frame the player wears
 	Trail  string // and their trail: friends see it on the result
@@ -128,6 +129,7 @@ type Player struct {
 	ID        uuid.UUID  `json:"id"`
 	Name      string     `json:"name"`
 	Avatar    string     `json:"avatar"`
+	Photo     *string    `json:"photo,omitempty"`
 	Guest     bool       `json:"guest"`
 	Frame     string     `json:"frame,omitempty"`
 	Trail     string     `json:"trail,omitempty"`
@@ -320,6 +322,7 @@ func (r *Room) Join(ctx context.Context, c Conn, who Who) error {
 		p = &Player{ID: who.ID}
 		r.st.Players = append(r.st.Players, p)
 	}
+	p.Photo = who.Photo
 	p.Name, p.Avatar, p.Guest, p.Frame, p.Trail, p.Left = who.Name, who.Avatar, who.Guest, who.Frame, who.Trail, false
 	p.conns++
 	p.AwaySince = nil

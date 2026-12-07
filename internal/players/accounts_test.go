@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/hakim-134/api-geo-shafaq/internal/auth"
 	"github.com/hakim-134/api-geo-shafaq/internal/store"
@@ -282,5 +283,74 @@ func TestMergeMovesRaces(t *testing.T) {
 	var left int
 	if err := pool.QueryRow(ctx, `SELECT count(*) FROM race_players WHERE user_id = $1`, other.ID).Scan(&left); err != nil || left != 0 {
 		t.Fatalf("the other's rows: %d, %v", left, err)
+	}
+}
+
+func TestMergePhotos(t *testing.T) {
+	pool := testdb.New(t)
+	ctx := t.Context()
+	s := &Service{Pool: pool, Q: store.New(pool), TTL: time.Hour}
+	account := func() store.User {
+		t.Helper()
+		out, err := s.SignIn(ctx, nil, "test", auth.Identity{Provider: "google", Subject: uuid.NewString()})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out.User
+	}
+	upload := func(u store.User) *uuid.UUID {
+		t.Helper()
+		updated, _, err := s.SetPhoto(ctx, u.ID, []byte(u.ID.String()))
+		if err != nil || updated.PhotoID == nil {
+			t.Fatalf("set photo: %v", err)
+		}
+		return updated.PhotoID
+	}
+	for _, tc := range []struct {
+		name                                string
+		keepPhoto, otherPhoto, otherBlocked bool
+	}{
+		{"keeps its own", true, true, false},
+		{"inherits the other photo", false, true, false},
+		{"inherits the block", true, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			keep, other := account(), account()
+			var want, moved *uuid.UUID
+			if tc.keepPhoto {
+				want = upload(keep)
+			}
+			if tc.otherPhoto {
+				moved = upload(other)
+				if want == nil {
+					want = moved
+				}
+			}
+			if tc.otherBlocked {
+				if _, err := s.TakeDownPhoto(ctx, other.ID); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := s.merge(ctx, keep.ID, other.ID); err != nil {
+				t.Fatal(err)
+			}
+			got, err := s.Q.GetUser(ctx, keep.ID)
+			if err != nil || got.PhotoID == nil || *got.PhotoID != *want || (got.PhotoBlockedAt != nil) != tc.otherBlocked {
+				t.Fatalf("merged user: %+v %v", got, err)
+			}
+			photo, err := s.Q.GetPhoto(ctx, want)
+			wantData := keep.ID.String()
+			if !tc.keepPhoto {
+				wantData = other.ID.String()
+			}
+			if err != nil || string(photo) != wantData {
+				t.Fatalf("merged photo: %q %v", photo, err)
+			}
+			if moved != nil && *moved != *want {
+				if _, err := s.Q.GetPhoto(ctx, moved); !errors.Is(err, pgx.ErrNoRows) {
+					t.Fatalf("superseded photo: %v", err)
+				}
+			}
+		})
 	}
 }

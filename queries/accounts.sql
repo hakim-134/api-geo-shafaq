@@ -125,7 +125,9 @@ DELETE FROM users WHERE id = @id;
 -- name: CreateReport :exec
 INSERT INTO reports (reporter_id, user_id, reason, name)
 VALUES (@reporter_id, @user_id, @reason, @name)
-ON CONFLICT (reporter_id, user_id, reason) DO NOTHING;
+ON CONFLICT (reporter_id, user_id, reason) DO UPDATE
+SET resolved_at = NULL, name = excluded.name, created_at = now()
+WHERE excluded.reason = 'photo' AND reports.resolved_at IS NOT NULL;
 
 -- name: OpenReports :many
 -- Newest first, one line per reported player and reason, with how many reported it.

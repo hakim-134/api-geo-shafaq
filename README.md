@@ -90,6 +90,8 @@ A player can report another one from their page; `shafaq-tools reports` lists th
 `shafaq-tools ban <id|name> [reason]` stops that player from starting games (the ban follows
 merges), `unban` lifts it.
 
+Signed-in players can upload a JPEG, PNG or WebP of up to 1 MiB, with each side from 64 to 4096 pixels and at most 16 million pixels in total. The server crops the centre and keeps one 256 × 256 JPEG per player in Postgres, with the original metadata stripped. `shafaq-tools photo-off <id|name>` removes it, closes open photo reports and blocks uploads until `photo-on <id|name>`.
+
 The bot (`TELEGRAM_BOT_TOKEN`, by default the alert bot) also greets players who write to it
 and answers `/id` with the chat's IDs, which is how the owner finds `TELEGRAM_ALERT_CHAT`. Only
 one program may read a bot's messages: the laptop and the server must not share a bot token.

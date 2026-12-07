@@ -87,5 +87,7 @@ to keep playing, real numbers only.
   to `races` / `race_players`. Finished records wait in the room snapshot across settings
   changes and rematches. Leaving, kicking, ticking and closing can end a race. Closed rooms
   with pending writes resume on startup. Street rounds never branch on races.
+- **Photos** (decision 0036): one 256 px JPEG a signed-in player, in `photos`; `photo` travels
+  beside `avatar` wherever a face goes (User, PublicUser, RoomPlayer and what is built from them).
 - **Yandex quota**: the free key allows ~100 panorama views a day. Nothing you write may call
   Yandex in a loop, in tests, or on start-up.

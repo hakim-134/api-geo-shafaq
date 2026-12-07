@@ -162,6 +162,8 @@ func (s *Service) merge(ctx context.Context, keep, other uuid.UUID) error {
 			q.MergeBarg(ctx, store.MergeBargParams{KeepID: keep, OtherID: other}),
 			q.MergeOwned(ctx, store.MergeOwnedParams{KeepID: keep, OtherID: other}),
 			q.MergeChallenges(ctx, store.MergeChallengesParams{UserID: keep, OtherID: other}),
+			q.MergePhoto(ctx, store.MergePhotoParams{KeepID: keep, OtherID: other}),
+			q.MergePhotoProfile(ctx, store.MergePhotoProfileParams{KeepID: keep, OtherID: other}),
 			q.MergeBan(ctx, store.MergeBanParams{UserID: keep, OtherID: other}),
 		)
 		if err != nil {

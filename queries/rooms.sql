@@ -32,7 +32,7 @@ WHERE id = ANY(@ids::uuid[]) AND status = 'playing';
 -- name: RoomGameTable :many
 -- Everyone's game of one room game, best first.
 SELECT g.id, g.user_id, g.total, g.played, g.status, g.hints_used, g.rules,
-       u.name, u.avatar, u.guest, u.created_at, u.banned_at
+       sqlc.embed(u)
 FROM games g
 JOIN users u ON u.id = g.user_id
 WHERE g.room_game = @room_game AND g.status <> 'abandoned'

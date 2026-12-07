@@ -137,10 +137,7 @@ func (s *Service) FromToken(ctx context.Context, token string) (store.User, erro
 	if err != nil {
 		return store.User{}, err
 	}
-	u := store.User{
-		ID: row.ID, Name: row.Name, Avatar: row.Avatar, Guest: row.Guest, CreatedAt: row.CreatedAt,
-		LastSeenAt: row.LastSeenAt, BannedAt: row.BannedAt, BanReason: row.BanReason, Prefs: row.Prefs,
-	}
+	u := row.User
 	if time.Since(row.SessionUsedAt) > time.Hour {
 		if err := s.Q.TouchSession(ctx, store.TouchSessionParams{TokenHash: h, ExpiresAt: time.Now().Add(s.TTL)}); err != nil {
 			return u, err

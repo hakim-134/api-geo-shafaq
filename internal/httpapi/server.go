@@ -115,7 +115,15 @@ func New(d Deps) http.Handler {
 	h = origins.guardWrites(h)
 	h = origins.cors(h)
 	h = observe(h)
-	return http.MaxBytesHandler(h, 64<<10)
+	ordinary := http.MaxBytesHandler(h, 64<<10)
+	upload := http.MaxBytesHandler(h, photoLimit)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodPut && r.URL.Path == "/v1/me/photo" {
+			upload.ServeHTTP(w, r)
+			return
+		}
+		ordinary.ServeHTTP(w, r)
+	})
 }
 
 // ---------- responses ----------
@@ -169,7 +177,9 @@ func fail(w http.ResponseWriter, r *http.Request, err error) {
 		status, code = http.StatusConflict, err.Error()
 	case errors.Is(err, room.ErrKicked), errors.Is(err, room.ErrNotHost), errors.Is(err, room.ErrNotInRoom):
 		status, code = http.StatusForbidden, err.Error()
-	case errors.Is(err, errBanned):
+	case errors.Is(err, players.ErrBadPhoto):
+		status, code = http.StatusBadRequest, err.Error()
+	case errors.Is(err, errBanned), errors.Is(err, players.ErrGuestPhoto), errors.Is(err, players.ErrPhotoBlocked):
 		status, code = http.StatusForbidden, err.Error()
 	case errors.Is(err, room.ErrTooManyRooms):
 		status, code = http.StatusServiceUnavailable, err.Error()

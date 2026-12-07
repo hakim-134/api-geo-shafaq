@@ -42,6 +42,7 @@ type PlayerView struct {
 	ID      uuid.UUID
 	Name    string
 	Avatar  string
+	Photo   *string
 	Guest   bool
 	Frame   string
 	Trail   string
@@ -105,7 +106,7 @@ func (r *Room) view(id uuid.UUID) *View {
 	}
 	for _, p := range r.st.Players {
 		pv := PlayerView{
-			ID: p.ID, Name: p.Name, Avatar: p.Avatar, Guest: p.Guest, Frame: p.Frame, Trail: p.Trail, Online: p.conns > 0,
+			ID: p.ID, Name: p.Name, Avatar: p.Avatar, Photo: p.Photo, Guest: p.Guest, Frame: p.Frame, Trail: p.Trail, Online: p.conns > 0,
 			Left: p.Left, Total: p.Total,
 		}
 		if rd != nil {

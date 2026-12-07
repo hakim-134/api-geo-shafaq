@@ -8,13 +8,18 @@ import (
 	"strings"
 	"text/tabwriter"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/hakim-134/api-geo-shafaq/internal/players"
 	"github.com/hakim-134/api-geo-shafaq/internal/store"
 )
 
 // moderate is the admin's side of reports (PLAN 3.7): see what players reported, ban or
 // unban a player. A ban stops new games and follows the player into any account merged
 // with theirs; their games stay.
-func moderate(ctx context.Context, q *store.Queries, cmd string, args []string) error {
+func moderate(ctx context.Context, pool *pgxpool.Pool, cmd string, args []string) error {
+	q := store.New(pool)
 	if cmd == "reports" {
 		rows, err := q.OpenReports(ctx)
 		if err != nil {
@@ -37,7 +42,11 @@ func moderate(ctx context.Context, q *store.Queries, cmd string, args []string) 
 		return tw.Flush()
 	}
 	if len(args) == 0 {
-		return fmt.Errorf("usage: shafaq-tools %s <player id or name> [reason]", cmd)
+		usage := "usage: shafaq-tools %s <player id or name>"
+		if cmd == "ban" {
+			usage += " [reason]"
+		}
+		return fmt.Errorf(usage, cmd)
 	}
 	users, err := q.FindUsers(ctx, args[0])
 	if err != nil {
@@ -53,7 +62,26 @@ func moderate(ctx context.Context, q *store.Queries, cmd string, args []string) 
 		return errors.New("several players match: use the id")
 	}
 	u := users[0]
-	if cmd == "unban" {
+	switch cmd {
+	case "photo-off":
+		ps := players.Service{Pool: pool, Q: q}
+		n, err := ps.TakeDownPhoto(ctx, u.ID)
+		if err != nil {
+			return err
+		}
+		fmt.Printf("Removed photo and blocked uploads for %s (%s). Closed %d photo report(s).\n", u.Name, u.ID, n)
+		return nil
+	case "photo-on":
+		n, err := q.UnblockPhoto(ctx, u.ID)
+		if err != nil {
+			return err
+		}
+		if n == 0 {
+			return pgx.ErrNoRows
+		}
+		fmt.Printf("Allowed photo uploads for %s (%s).\n", u.Name, u.ID)
+		return nil
+	case "unban":
 		if _, err := q.UnbanUser(ctx, u.ID); err != nil {
 			return err
 		}
