@@ -1458,16 +1458,11 @@ type Profile struct {
 
 // ProfileStats defines model for ProfileStats.
 type ProfileStats struct {
-	AvgRound int `json:"avgRound"`
-	Best     int `json:"best"`
-	Games    int `json:"games"`
-
-	// Km All guesses' distances added up.
-	Km float64 `json:"km"`
+	Best  int `json:"best"`
+	Games int `json:"games"`
 
 	// Perfect Rounds scored 4 900 or more.
 	Perfect int `json:"perfect"`
-	Rounds  int `json:"rounds"`
 }
 
 // ProfileUpdate defines model for ProfileUpdate.
@@ -2204,9 +2199,8 @@ type ShopItemKind string
 
 // Stats defines model for Stats.
 type Stats struct {
-	AvgRound int `json:"avgRound"`
-	Best     int `json:"best"`
-	Games    int `json:"games"`
+	Best  int `json:"best"`
+	Games int `json:"games"`
 }
 
 // StreetProgress defines model for StreetProgress.

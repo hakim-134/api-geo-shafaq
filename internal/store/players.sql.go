@@ -165,18 +165,14 @@ func (q *Queries) TouchUser(ctx context.Context, id uuid.UUID) error {
 const userStats = `-- name: UserStats :one
 SELECT count(*)::int                                     AS games,
        coalesce(max(g.total) FILTER (WHERE (g.rules ->> 'rounds')::int > 0
-           AND g.map_id NOT IN (SELECT m.id FROM maps m WHERE m.slug LIKE 'miss-%')), 0)::int AS best,
-       coalesce(sum(g.total), 0)::bigint                  AS score_sum,
-       coalesce(sum(g.played), 0)::bigint                 AS rounds_sum
+           AND g.map_id NOT IN (SELECT m.id FROM maps m WHERE m.slug LIKE 'miss-%')), 0)::int AS best
 FROM games g
 WHERE g.user_id = $1 AND g.status = 'finished'
 `
 
 type UserStatsRow struct {
-	Games     int32
-	Best      int32
-	ScoreSum  int64
-	RoundsSum int64
+	Games int32
+	Best  int32
 }
 
 // Endless games (rules.rounds 0) are left out of the best score: they run up any total. So are
@@ -184,11 +180,6 @@ type UserStatsRow struct {
 func (q *Queries) UserStats(ctx context.Context, userID uuid.UUID) (UserStatsRow, error) {
 	row := q.db.QueryRow(ctx, userStats, userID)
 	var i UserStatsRow
-	err := row.Scan(
-		&i.Games,
-		&i.Best,
-		&i.ScoreSum,
-		&i.RoundsSum,
-	)
+	err := row.Scan(&i.Games, &i.Best)
 	return i, err
 }

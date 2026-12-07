@@ -40,8 +40,8 @@ container, migrations at start, then the worker and the API on :8131).
 | `cmd/api` | the HTTP API |
 | `cmd/worker` | background jobs (River, in Postgres): Yandex usage warning, cleanup; the players' Telegram bot |
 | `cmd/roomsim` | plays a live room with many players against a running API (`go run ./cmd/roomsim`); redeploy meanwhile and the room should just finish |
-| `cmd/matchsim` | plays rated demo duels, a fun pair and a lone queue check locally (`DATABASE_URL` and `STRANGERS=on`, `go run ./cmd/matchsim -players 4`) |
-| `cmd/tools` | `migrate`, `places`, `world`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `suspects` (rated-duel flags over 30 days), `ban`, `unban` (moderation) |
+| `cmd/matchsim` | plays rated demo duels, a fun pair and a lone queue check against a running local API with `STRANGERS` on (`DATABASE_URL` names its database; `go run ./cmd/matchsim -players 4`) |
+| `cmd/tools` | `migrate`, `places`, `world`, `border`, `mahallas`, `mavzes`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `suspects` (rated-duel flags over 30 days), `ban`, `unban`, `photo-off`, `photo-on` (moderation) |
 | `internal/game` | solo games: round picking, the clock, hints, scoring; challenges (`challenge.go`): fixed panoramas, one try each, a leaderboard |
 | `internal/card` | draws a challenge's picture for link previews (`card.png`), in the game's fonts |
 | `internal/room` | live rooms: the room in memory, saved to Valkey after every change; each player's rounds saved as their own game |
@@ -51,7 +51,9 @@ container, migrations at start, then the worker and the API on :8131).
 | `deploy/` | the server: Caddy, Prometheus, Loki/Alloy, Grafana (dashboard), the db image with pgBackRest, `deploy.sh`, `env.example` |
 | `internal/places` | the place tree from OSM, outlines, "where is this point"; panoramas per place and the player's progress there |
 | `internal/score`, `internal/rules` | the score formula and the one rule set |
-| `internal/players` | guests (🦉 "Ukki 42": the avatar's word and a number), accounts, sessions, merging, the name filter |
+| `internal/players` | guests (🦉 "Ukki 42": the avatar's word and a number), accounts, sessions, merging, the name filter, photos |
+| `internal/learn` | O‘rganish's quizzes, progress and bests (below) |
+| `internal/match`, `internal/rating` | duels with strangers: the waiting queue in memory; Elo after a rated duel (below) |
 | `internal/auth` | checks Telegram's and Google's sign-in proofs (Mini App `initData`, Google ID tokens) |
 | `internal/httpapi` | handlers for the generated routes, CORS, the write check, metrics |
 | `internal/store` | sqlc output; never edit by hand |
@@ -185,6 +187,17 @@ the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `answers` in a
   sides' health and multipliers (in the lobby too), every result its round's hit; they live in
   the snapshot, not in Postgres. Each player's rounds are saved like any room game's, with
   `rounds: 0` in the rules (a duel's length isn't fixed: it stays out of the best score).
+- **Strangers** (P1111 5.2–5.4, decision 0040): all behind `STRANGERS` (off by default, on in
+  `docker-compose.lcl.yml`; `AppConfig.strangers` tells the game; off, `/v1/match` is 403
+  `strangers_off`). The page calls `POST /v1/match` every 2 s; the queue lives in this process
+  (`internal/match`), keyed by kind, place and test providers, and forgets a caller silent for
+  6 s. `fun` pairs the first two on the same place; `rated` (accounts only, all of Uzbekistan)
+  the closest ratings, anyone once the older has waited 10 s. `others` is the real count; no
+  bots. A match opens a duel room nobody hosts (`RoomState.stranger`, `internal/room/stranger.go`),
+  with the default rules, started when both pages are in (nobody in 20 s closes it). A rated
+  duel's end moves both ratings once (`internal/rating`: Elo from 1 000, K 32, a draw ½, leaving
+  loses; `rated_duels`); `GET /v1/ratings` is the top 50 and the caller's row. A rated guess within
+  0.1 km in under 8 s of its panorama showing goes to `fair_flags` (`shafaq-tools suspects`).
 - **Limits:** 12 players, 2 000 rooms per process, 4 pages per player and room, rate limits
   per player; a room nobody has open for 15 minutes closes.
 
@@ -196,7 +209,7 @@ KADASTR: Decision 0023 adds `GET /v1/places/{district}/mahallas`. Its `at` recta
 `GET /v1/places/{slug}/map` draws a place's children for the place map (decisions 0015 and
 0016 in the brief): one frame, Web Mercator with the longer side 1000 and y down, an SVG path and a point for
 the name per child, simplified together (`ST_CoverageSimplify`) so neighbours share one border;
-`?mark=a,b` adds other places as points (the historic cities' stars). The same for everyone, so
+`?mark=a,b` adds other places as points. The same for everyone, so
 it caches.
 
 `GET /v1/places/{slug}/face` is a place's face, its picture wherever it is named (P1111 §5):

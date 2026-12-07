@@ -1742,11 +1742,10 @@ components:
 
     Stats:
       type: object
-      required: [games, best, avgRound]
+      required: [games, best]
       properties:
         games: { type: integer }
         best: { type: integer }
-        avgRound: { type: integer }
 
     Me:
       type: object
@@ -1833,14 +1832,11 @@ components:
 
     ProfileStats:
       type: object
-      required: [games, rounds, best, avgRound, perfect, km]
+      required: [games, best, perfect]
       properties:
         games: { type: integer }
-        rounds: { type: integer }
         best: { type: integer }
-        avgRound: { type: integer }
         perfect: { type: integer, description: Rounds scored 4 900 or more. }
-        km: { type: number, format: double, description: All guesses' distances added up. }
 
     StreetProgress:
       type: object

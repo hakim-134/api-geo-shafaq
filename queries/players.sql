@@ -32,8 +32,6 @@ DELETE FROM sessions WHERE expires_at < now();
 -- games on a player's missed streets: the streets were just shown to them, it's practice.
 SELECT count(*)::int                                     AS games,
        coalesce(max(g.total) FILTER (WHERE (g.rules ->> 'rounds')::int > 0
-           AND g.map_id NOT IN (SELECT m.id FROM maps m WHERE m.slug LIKE 'miss-%')), 0)::int AS best,
-       coalesce(sum(g.total), 0)::bigint                  AS score_sum,
-       coalesce(sum(g.played), 0)::bigint                 AS rounds_sum
+           AND g.map_id NOT IN (SELECT m.id FROM maps m WHERE m.slug LIKE 'miss-%')), 0)::int AS best
 FROM games g
 WHERE g.user_id = @user_id AND g.status = 'finished';

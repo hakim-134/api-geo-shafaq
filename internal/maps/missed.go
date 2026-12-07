@@ -3,7 +3,6 @@ package maps
 import (
 	"context"
 	"encoding/json"
-	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -18,9 +17,6 @@ const MissPrefix = "miss-"
 
 // MissMap is the slug of this player's map of missed streets.
 func MissMap(user uuid.UUID) string { return MissPrefix + user.String() }
-
-// IsMiss says whether a slug is any player's map of missed streets.
-func IsMiss(slug string) bool { return strings.HasPrefix(slug, MissPrefix) }
 
 // SyncMissed makes the player's map of missed streets what it is right now: a street guessed
 // within LearnedKm leaves it, one missed since joins it. Every street counts alike, scored and

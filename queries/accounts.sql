@@ -161,10 +161,7 @@ LIMIT 20;
 SELECT count(DISTINCT g.id)::int                              AS games,
        coalesce(max(g.total) FILTER (WHERE (g.rules ->> 'rounds')::int > 0
            AND g.map_id NOT IN (SELECT m.id FROM maps m WHERE m.slug LIKE 'miss-%')), 0)::int AS best,
-       coalesce(sum(gu.score), 0)::bigint                      AS score_sum,
-       count(gu.*)::int                                        AS rounds,
-       count(gu.*) FILTER (WHERE gu.score >= 4900)::int        AS perfect,
-       coalesce(sum(gu.km), 0)::float8                         AS km_sum
+       count(gu.*) FILTER (WHERE gu.score >= 4900)::int        AS perfect
 FROM games g
 LEFT JOIN guesses gu ON gu.game_id = g.id AND gu.user_id = g.user_id AND gu.guessed_at IS NOT NULL
 WHERE g.user_id = @user_id AND g.status = 'finished';

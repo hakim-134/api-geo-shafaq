@@ -35,10 +35,6 @@ SET fail_count = fail_count + 1,
     status = CASE WHEN fail_count + 1 >= 3 THEN 'gone' ELSE status END
 WHERE id = @id;
 
--- name: GetPanorama :one
-SELECT id, provider, ref, ST_Y(pos)::float8 AS lat, ST_X(pos)::float8 AS lon, heading, status
-FROM panoramas WHERE id = @id;
-
 -- name: CountPanoramas :many
 SELECT provider, source, status, count(*)::int AS n
 FROM panoramas GROUP BY provider, source, status ORDER BY provider, source, status;

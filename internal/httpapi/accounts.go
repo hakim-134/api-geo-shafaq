@@ -441,7 +441,7 @@ func (s *Server) meOut(ctx context.Context, u store.User) (oapi.Me, error) {
 	me := oapi.Me{
 		Barg:       int(balance),
 		User:       oapi.User{Id: u.ID, Name: u.Name, Avatar: u.Avatar, Photo: photoPath(u.PhotoID), Guest: u.Guest, Prefs: prefsOut(players.UserPrefs(u))},
-		Stats:      oapi.Stats{Games: st.Games, Best: st.Best, AvgRound: st.AvgRound},
+		Stats:      oapi.Stats{Games: st.Games, Best: st.Best},
 		Identities: make([]oapi.Identity, len(ids)),
 	}
 	if !u.Guest {
@@ -492,14 +492,11 @@ func (s *Server) profileOut(ctx context.Context, u store.User) (oapi.Profile, er
 	p := oapi.Profile{
 		User: publicUser(u),
 		Stats: oapi.ProfileStats{
-			Games: int(st.Games), Rounds: int(st.Rounds), Best: int(st.Best), Perfect: int(st.Perfect), Km: st.KmSum,
+			Games: int(st.Games), Best: int(st.Best), Perfect: int(st.Perfect),
 		},
 		Streets: oapi.StreetProgress{Seen: int(streets.Seen), Learned: int(streets.Learned), Total: total},
 		Maps:    make([]oapi.MapBest, len(bests)),
 		Recent:  make([]oapi.GameListItem, len(recent)),
-	}
-	if st.Rounds > 0 {
-		p.Stats.AvgRound = int(st.ScoreSum / int64(st.Rounds))
 	}
 	for i, b := range bests {
 		p.Maps[i] = oapi.MapBest{

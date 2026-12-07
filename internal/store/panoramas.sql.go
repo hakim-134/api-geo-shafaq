@@ -84,36 +84,6 @@ func (q *Queries) CountProviderView(ctx context.Context, arg CountProviderViewPa
 	return views, err
 }
 
-const getPanorama = `-- name: GetPanorama :one
-SELECT id, provider, ref, ST_Y(pos)::float8 AS lat, ST_X(pos)::float8 AS lon, heading, status
-FROM panoramas WHERE id = $1
-`
-
-type GetPanoramaRow struct {
-	ID       int64
-	Provider string
-	Ref      string
-	Lat      float64
-	Lon      float64
-	Heading  *float32
-	Status   string
-}
-
-func (q *Queries) GetPanorama(ctx context.Context, id int64) (GetPanoramaRow, error) {
-	row := q.db.QueryRow(ctx, getPanorama, id)
-	var i GetPanoramaRow
-	err := row.Scan(
-		&i.ID,
-		&i.Provider,
-		&i.Ref,
-		&i.Lat,
-		&i.Lon,
-		&i.Heading,
-		&i.Status,
-	)
-	return i, err
-}
-
 const markStopTold = `-- name: MarkStopTold :exec
 UPDATE provider_usage SET stop_told = true WHERE day = $1 AND provider = $2
 `

@@ -150,18 +150,14 @@ func (s *Service) FromToken(ctx context.Context, token string) (store.User, erro
 }
 
 // Stats are the numbers on the profile card.
-type Stats struct{ Games, Best, AvgRound int }
+type Stats struct{ Games, Best int }
 
 func (s *Service) Stats(ctx context.Context, u store.User) (Stats, error) {
 	r, err := s.Q.UserStats(ctx, u.ID)
 	if err != nil {
 		return Stats{}, err
 	}
-	st := Stats{Games: int(r.Games), Best: int(r.Best)}
-	if r.RoundsSum > 0 {
-		st.AvgRound = int(r.ScoreSum / r.RoundsSum)
-	}
-	return st, nil
+	return Stats{Games: int(r.Games), Best: int(r.Best)}, nil
 }
 
 func hash(token string) []byte {
