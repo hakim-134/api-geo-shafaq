@@ -15,7 +15,7 @@ func TestStrangerReservationTimeout(t *testing.T) {
 	now := time.Now()
 	h := Hub{Store: &memStore{m: map[string][]byte{}}, Now: func() time.Time { return now }}
 	a, b := Who{ID: uuid.New()}, Who{ID: uuid.New()}
-	r, err := h.create(t.Context(), &maps.Map{}, rules.Default, nil, uuid.Nil, []Who{a, b}, &Stranger{Kind: "rated", Queued: map[uuid.UUID]time.Time{a.ID: now, b.ID: now}})
+	r, err := h.create(t.Context(), &maps.Map{}, rules.Default, nil, uuid.Nil, []Who{a, b}, &Stranger{Queued: map[uuid.UUID]time.Time{a.ID: now, b.ID: now}})
 	must(t, err)
 	if err := r.Check(uuid.New()); !errors.Is(err, ErrFull) {
 		t.Fatalf("outsider admitted: %v", err)
@@ -53,7 +53,7 @@ func TestStrangerRoundAndForfeit(t *testing.T) {
 	a.Guest, b.Guest = false, false
 	m, err := f.svc.Catalog.Get(ctx, "city")
 	must(t, err)
-	code, err := f.hub.CreateMatch(ctx, Stranger{Kind: "rated", Queued: map[uuid.UUID]time.Time{a.ID: f.now(), b.ID: f.now()}}, m, []string{"demo"}, a, b)
+	code, err := f.hub.CreateMatch(ctx, Stranger{Queued: map[uuid.UUID]time.Time{a.ID: f.now(), b.ID: f.now()}}, m, []string{"demo"}, a, b)
 	must(t, err)
 	f.hub = f.newHub()
 	f.hub.Resume(ctx)

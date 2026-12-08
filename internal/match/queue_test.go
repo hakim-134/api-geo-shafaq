@@ -13,15 +13,14 @@ import (
 func TestPair(t *testing.T) {
 	now := time.Now()
 	for _, tc := range []struct {
-		kind string
 		age  time.Duration
 		a, b int32
 	}{
-		{"fun", 0, 800, 1500}, {"rated", 9 * time.Second, 995, 1000}, {"rated", 10 * time.Second, 800, 1500},
+		{9 * time.Second, 995, 1000}, {10 * time.Second, 800, 1500},
 	} {
 		var peers []Entry
 		for i, r := range []int32{800, 1500, 1000, 995} {
-			e := Entry{Rating: r, Key: Key{Kind: tc.kind}, Joined: now}
+			e := Entry{Rating: r, Joined: now}
 			if i == 0 {
 				e.Joined = now.Add(-tc.age)
 			}
@@ -37,7 +36,7 @@ func TestPair(t *testing.T) {
 func TestQueue(t *testing.T) {
 	var q Queue
 	waiting := func(k Key) Entry { return Entry{Key: k, Who: room.Who{ID: uuid.New()}} }
-	key := Key{"fun", "tashkent", "demo"}
+	key := Key("demo")
 	a, b := waiting(key), waiting(key)
 	rooms := map[uuid.UUID]string{}
 	opens := 0
@@ -64,13 +63,15 @@ func TestQueue(t *testing.T) {
 	}
 	empty(a)
 	empty(a)
-	empty(waiting(Key{"fun", "tashkent", ""}))
-	empty(waiting(Key{"fun", "other", "demo"}))
-	empty(waiting(Key{"rated", "tashkent", "demo"}))
+	empty(waiting(""))
+	empty(waiting("other"))
 	q.Leave(a.Who.ID)
 	empty(b)
 	q.waiting[len(q.waiting)-1].refreshed = time.Now().Add(-6 * time.Second)
 	empty(a)
+	if s := poll(b); s.Code != "" || s.Others != 1 {
+		t.Fatalf("first poll waits for the next refresh: %v", s)
+	}
 	var wg sync.WaitGroup
 	for range 5 {
 		wg.Add(1)
@@ -91,21 +92,21 @@ func TestQueue(t *testing.T) {
 	}
 }
 
-func TestRatedQueueCountAndSwitch(t *testing.T) {
+func TestQueueCountAndSwitch(t *testing.T) {
 	var q Queue
 	active := func(uuid.UUID) (string, time.Duration) { return "", 0 }
 	open := func(_ context.Context, a, b Entry) (string, error) {
 		t.Fatalf("unexpected pair %v, %v", a, b)
 		return "", nil
 	}
-	key := Key{Kind: "rated", Place: "uzbekistan"}
+	key := Key("")
 	a := Entry{Key: key, Who: room.Who{ID: uuid.New()}}
 	b := Entry{Key: key, Who: room.Who{ID: uuid.New()}}
 	q.Poll(t.Context(), a, active, open)
 	if s, _ := q.Poll(t.Context(), b, active, open); s.Others != 1 {
 		t.Fatalf("waiting: %v", s)
 	}
-	b.Key = Key{Kind: "fun", Place: "tashkent"}
+	b.Key = Key("demo")
 	q.Poll(t.Context(), b, active, open)
 	if s, _ := q.Poll(t.Context(), a, active, open); s.Others != 0 {
 		t.Fatalf("after switch: %v", s)

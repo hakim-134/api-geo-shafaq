@@ -45,23 +45,15 @@ func (s *Server) FindMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req oapi.MatchRequest
-	if !decode(r, &req) || !req.Kind.Valid() {
+	if !decode(r, &req) {
 		writeError(w, 400, "bad_input")
 		return
 	}
-	slug := "uzbekistan"
-	if req.Kind == oapi.Rated {
-		if u.Guest {
-			writeError(w, 403, "sign_in")
-			return
-		}
-	} else {
-		if req.Place == nil || *req.Place == "" {
-			writeError(w, 400, "bad_input")
-			return
-		}
-		slug = *req.Place
+	if u.Guest {
+		writeError(w, 403, "sign_in")
+		return
 	}
+	slug := "uzbekistan"
 	m, err := s.catalog.Get(r.Context(), slug)
 	if err != nil {
 		fail(w, r, err)
@@ -83,12 +75,9 @@ func (s *Server) FindMatch(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	e := match.Entry{Key: match.Key{Kind: string(req.Kind), Place: m.Slug, Providers: strings.Join(providers, ",")}, Who: who(u), Rating: u.Rating}
+	e := match.Entry{Key: match.Key(strings.Join(providers, ",")), Who: who(u), Rating: u.Rating}
 	st, err := s.queue.Poll(r.Context(), e, s.rooms.ActiveMatch, func(ctx context.Context, a, b match.Entry) (string, error) {
-		stranger := room.Stranger{Kind: a.Key.Kind, Queued: map[uuid.UUID]time.Time{a.Who.ID: a.Joined, b.Who.ID: b.Joined}}
-		if req.Kind == oapi.Fun {
-			stranger.Place = m.Slug
-		}
+		stranger := room.Stranger{Queued: map[uuid.UUID]time.Time{a.Who.ID: a.Joined, b.Who.ID: b.Joined}}
 		return s.rooms.CreateMatch(ctx, stranger, m, providers, a.Who, b.Who)
 	})
 	if err != nil {

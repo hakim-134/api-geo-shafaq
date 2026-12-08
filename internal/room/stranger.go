@@ -15,8 +15,6 @@ import (
 )
 
 type Stranger struct {
-	Kind   string                  `json:"kind"`
-	Place  string                  `json:"place,omitempty"`
 	Queued map[uuid.UUID]time.Time `json:"queued"`
 }
 
@@ -72,7 +70,7 @@ func (h *Hub) ActiveMatch(id uuid.UUID) (string, time.Duration) {
 func (r *Room) joinExpired() bool {
 	return r.st.Stranger != nil && r.st.Phase == Lobby && !r.now().Before(r.st.CreatedAt.Add(20*time.Second))
 }
-func (r *Room) rated() bool { return r.st.Stranger != nil && r.st.Stranger.Kind == "rated" }
+func (r *Room) rated() bool { return r.st.Stranger != nil }
 func (r *Room) ratingPending() bool {
 	return r.rated() && r.st.Duel.Over && len(r.st.Duel.Ratings) == 0
 }

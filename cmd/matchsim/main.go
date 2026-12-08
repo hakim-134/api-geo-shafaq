@@ -30,7 +30,6 @@ var (
 	api     = flag.String("api", "http://localhost:8131", "local API address")
 	origin  = flag.String("origin", "http://localhost:8130", "game origin")
 	n       = flag.Int("players", 4, "even number of accounts")
-	place   = flag.String("place", "tashkent", "fun duel map slug")
 	timeout = flag.Duration("timeout", 16*time.Minute, "deadline for the full simulation")
 )
 
@@ -107,21 +106,18 @@ func newPlayer(ctx context.Context, pool *pgxpool.Pool) (*player, error) {
 	return p, nil
 }
 
-func (p *player) poll(ctx context.Context, kind oapi.MatchKind) (oapi.MatchStatus, error) {
+func (p *player) poll(ctx context.Context) (oapi.MatchStatus, error) {
 	providers := []string{"demo"}
-	body := oapi.MatchRequest{Kind: kind, Providers: &providers}
-	if kind == oapi.Fun {
-		body.Place = place
-	}
+	body := oapi.MatchRequest{Providers: &providers}
 	var st oapi.MatchStatus
 	err := p.call(ctx, "POST", "/v1/match", body, &st)
 	return st, err
 }
 
-func (p *player) play(ctx context.Context, kind oapi.MatchKind) error {
+func (p *player) play(ctx context.Context) error {
 	var code string
 	for code == "" {
-		st, err := p.poll(ctx, kind)
+		st, err := p.poll(ctx)
 		if err != nil {
 			return err
 		}
@@ -161,20 +157,20 @@ func (p *player) play(ctx context.Context, kind oapi.MatchKind) error {
 			return fmt.Errorf("room %s: %w", code, err)
 		}
 		s := msg.State
-		if s == nil || s.Stranger == nil || s.Stranger.Kind != kind || s.Duel == nil {
+		if s == nil || s.Stranger == nil || s.Duel == nil {
 			return fmt.Errorf("room %s: unexpected message %s", code, msg.T)
 		}
-		if (kind == oapi.Rated && s.Map.Slug != "uzbekistan") || (kind == oapi.Fun && (s.Stranger.Place == nil || *s.Stranger.Place != *place || s.Map.Slug != *place)) {
+		if s.Map.Slug != "uzbekistan" {
 			return fmt.Errorf("room %s: wrong map %s", code, s.Map.Slug)
 		}
 		if s.Phase == "final" {
 			if played == 0 {
 				return errors.New("room finished without playing")
 			}
-			if kind == oapi.Rated && s.Duel.Ratings == nil {
+			if s.Duel.Ratings == nil {
 				continue
 			}
-			return p.checkResult(ctx, s, kind)
+			return p.checkResult(ctx, s)
 		}
 		rd := s.Round
 		if rd == nil || rd.N <= played {
@@ -200,7 +196,7 @@ func (p *player) play(ctx context.Context, kind oapi.MatchKind) error {
 	}
 }
 
-func (p *player) checkResult(ctx context.Context, s *oapi.RoomState, kind oapi.MatchKind) error {
+func (p *player) checkResult(ctx context.Context, s *oapi.RoomState) error {
 	var me oapi.Me
 	if err := p.call(ctx, "GET", "/v1/me", nil, &me); err != nil {
 		return err
@@ -208,12 +204,6 @@ func (p *player) checkResult(ctx context.Context, s *oapi.RoomState, kind oapi.M
 	old, now := p.user.Rating, me.User.Rating
 	if now == nil {
 		return errors.New("missing profile rating")
-	}
-	if kind == oapi.Fun {
-		if *now != *old || s.Duel.Ratings != nil {
-			return errors.New("fun duel changed the rating")
-		}
-		return nil
 	}
 	ratings := *s.Duel.Ratings
 	if len(ratings) != 2 || ratings[0].Player == ratings[1].Player {
@@ -239,9 +229,6 @@ func run(ctx context.Context) error {
 	if *n < 2 || *n%2 != 0 {
 		return errors.New("-players must be even and at least two")
 	}
-	if *place == "" || *place == "uzbekistan" {
-		return errors.New("choose another place for the fun duel")
-	}
 	dsn := os.Getenv("DATABASE_URL")
 	if dsn == "" {
 		return errors.New("DATABASE_URL must point to the local API database")
@@ -259,7 +246,7 @@ func run(ctx context.Context) error {
 		}
 		players[i] = p
 	}
-	st, err := players[0].poll(ctx, oapi.Rated)
+	st, err := players[0].poll(ctx)
 	if err != nil {
 		return err
 	}
@@ -270,19 +257,12 @@ func run(ctx context.Context) error {
 	if err := players[0].call(ctx, "DELETE", "/v1/match", nil, nil); err != nil {
 		return err
 	}
-	for _, kind := range []oapi.MatchKind{oapi.Rated, oapi.Fun} {
-		group, gctx := errgroup.WithContext(ctx)
-		participants := players
-		if kind == oapi.Fun {
-			participants = players[:2]
-		}
-		for _, p := range participants {
-			group.Go(func() error { return p.play(gctx, kind) })
-		}
-		if err := group.Wait(); err != nil {
-			return err
-		}
+	group, gctx := errgroup.WithContext(ctx)
+	for _, p := range players {
+		group.Go(func() error { return p.play(gctx) })
 	}
-	fmt.Printf("Fun duel on %s finished with both ratings unchanged.\n", *place)
+	if err := group.Wait(); err != nil {
+		return err
+	}
 	return nil
 }

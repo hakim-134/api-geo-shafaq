@@ -40,7 +40,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `cmd/api` | the HTTP API |
 | `cmd/worker` | background jobs (River, in Postgres): Yandex usage warning, cleanup; the players' Telegram bot |
 | `cmd/roomsim` | plays a live room with many players against a running API (`go run ./cmd/roomsim`); redeploy meanwhile and the room should just finish |
-| `cmd/matchsim` | plays rated demo duels, a fun pair and a lone queue check against a running local API with `STRANGERS` on (`DATABASE_URL` names its database; `go run ./cmd/matchsim -players 4`) |
+| `cmd/matchsim` | plays rated demo duels and a lone queue check against a running local API with `STRANGERS` on (`DATABASE_URL` names its database; `go run ./cmd/matchsim -players 4`) |
 | `cmd/tools` | `migrate`, `places`, `world`, `border`, `mahallas`, `mavzes`, `v0`, `demo`, `maps`, `tag`, `stats`, `google`, `setup`; `reports`, `suspects` (rated-duel flags over 30 days), `ban`, `unban`, `photo-off`, `photo-on` (moderation) |
 | `internal/game` | solo games: round picking, the clock, hints, scoring; challenges (`challenge.go`): fixed panoramas, one try each, a leaderboard |
 | `internal/card` | draws a challenge's picture for link previews (`card.png`), in the game's fonts |
@@ -190,11 +190,11 @@ the state too: `shown`, `fail`, `hint`, `pin`, `guess` per round; `answers` in a
 - **Strangers** (P1111 5.2–5.4, decision 0040): all behind `STRANGERS` (off by default, on in
   `docker-compose.lcl.yml`; `AppConfig.strangers` tells the game; off, `/v1/match` is 403
   `strangers_off`). The page calls `POST /v1/match` every 2 s; the queue lives in this process
-  (`internal/match`), keyed by kind, place and test providers, and forgets a caller silent for
-  6 s. `fun` pairs the first two on the same place; `rated` (accounts only, all of Uzbekistan)
-  the closest ratings, anyone once the older has waited 10 s. `others` is the real count; no
+  (`internal/match`), keyed by test providers, and forgets a caller silent for
+  6 s. One queue, rated (accounts only, all of Uzbekistan): the closest ratings, anyone once
+  the older has waited 10 s. `others` is the real count; no
   bots. A match opens a duel room nobody hosts (`RoomState.stranger`, `internal/room/stranger.go`),
-  with the default rules, started when both pages are in (nobody in 20 s closes it). A rated
+  with the default rules, started when both pages are in (nobody in 20 s closes it). A
   duel's end moves both ratings once (`internal/rating`: Elo from 1 000, K 32, a draw ½, leaving
   loses; `rated_duels`); `GET /v1/ratings` is the top 50 and the caller's row. A rated guess within
   0.1 km in under 8 s of its panorama showing goes to `fair_flags` (`shafaq-tools suspects`).

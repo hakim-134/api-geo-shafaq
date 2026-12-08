@@ -11,7 +11,8 @@ import (
 	"github.com/hakim-134/api-geo-shafaq/internal/room"
 )
 
-type Key struct{ Kind, Place, Providers string }
+// Key is the test-panorama ask (providers, comma-joined); only equal asks are paired.
+type Key string
 type Entry struct {
 	Key               Key
 	Who               room.Who
@@ -34,7 +35,7 @@ func (q *Queue) Leave(id uuid.UUID) {
 	q.waiting = slices.DeleteFunc(q.waiting, func(e Entry) bool { return e.Who.ID == id })
 }
 
-// Poll serializes seat assignment with refresh and cancellation. Rated callers collect
+// Poll serializes seat assignment with refresh and cancellation. Callers collect
 // until the next refresh (normally two seconds) so simultaneous arrivals can be compared.
 func (q *Queue) Poll(ctx context.Context, e Entry, active func(uuid.UUID) (string, time.Duration), open func(context.Context, Entry, Entry) (string, error)) (Status, error) {
 	q.mu.Lock()
@@ -63,7 +64,7 @@ func (q *Queue) Poll(ctx context.Context, e Entry, active func(uuid.UUID) (strin
 		}
 	}
 	st := Status{Wait: now.Sub(e.Joined), Others: len(peers) - 1}
-	if len(peers) < 2 || (e.Key.Kind == "rated" && !refreshing) {
+	if len(peers) < 2 || !refreshing {
 		return st, nil
 	}
 	a, b := pair(peers, now)
@@ -83,7 +84,7 @@ func (q *Queue) Poll(ctx context.Context, e Entry, active func(uuid.UUID) (strin
 
 func pair(peers []Entry, now time.Time) (Entry, Entry) {
 	a, b := peers[0], peers[1]
-	if a.Key.Kind != "rated" || now.Sub(a.Joined) >= 10*time.Second {
+	if now.Sub(a.Joined) >= 10*time.Second {
 		return a, b
 	}
 	// A closest pair is adjacent in rating order. Stable sort preserves FIFO within ties.

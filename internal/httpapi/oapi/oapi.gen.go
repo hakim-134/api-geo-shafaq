@@ -162,24 +162,6 @@ func (e IdentityProvider) Valid() bool {
 	}
 }
 
-// Defines values for MatchKind.
-const (
-	Fun   MatchKind = "fun"
-	Rated MatchKind = "rated"
-)
-
-// Valid indicates whether the value is a known member of the MatchKind enum.
-func (e MatchKind) Valid() bool {
-	switch e {
-	case Fun:
-		return true
-	case Rated:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for MatchStatusStatus.
 const (
 	Matched MatchStatusStatus = "matched"
@@ -1137,17 +1119,8 @@ type MapSummary struct {
 	Slug string `json:"slug"`
 }
 
-// MatchKind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
-type MatchKind string
-
 // MatchRequest defines model for MatchRequest.
 type MatchRequest struct {
-	// Kind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
-	Kind MatchKind `json:"kind"`
-
-	// Place `fun` only (required there): the map's slug, as `CreateRoom.map`. Players meet only someone who picked the same.
-	Place *string `json:"place,omitempty"`
-
 	// Providers Test panoramas (the hidden switch, `Rules.providers`): honoured only where the server allows them; players are matched only with others who ask the same.
 	Providers *[]string `json:"providers,omitempty"`
 }
@@ -2018,9 +1991,10 @@ type RoomState struct {
 	// Rules One set of rules for solo games, rooms and challenges.
 	Rules Rules `json:"rules"`
 
-	// Stranger A room the queue made (`/v1/match`): two strangers, a duel that starts at once. Nobody
-	// hosts it: no rules, no invite, no kick, no "start again"; rounds go on by themselves. At
-	// the end each player looks for a new stranger on their own.
+	// Stranger A room the queue made (`/v1/match`): two strangers, a rated duel over the whole of
+	// Uzbekistan that starts at once, at `/duel/{code}`. Nobody hosts it: no rules, no invite,
+	// no kick, no "start again"; rounds go on by themselves. At the end each player looks for a
+	// new stranger on their own. Present means a stranger room; it carries nothing else.
 	Stranger *RoomStranger `json:"stranger,omitempty"`
 
 	// Ver Goes up with every change; a page keeps the state with the highest.
@@ -2031,16 +2005,11 @@ type RoomState struct {
 	YourGame *openapi_types.UUID `json:"yourGame,omitempty"`
 }
 
-// RoomStranger A room the queue made (`/v1/match`): two strangers, a duel that starts at once. Nobody
-// hosts it: no rules, no invite, no kick, no "start again"; rounds go on by themselves. At
-// the end each player looks for a new stranger on their own.
-type RoomStranger struct {
-	// Kind rated: the whole of Uzbekistan, accounts only, moves both ratings. fun: one place the player picked, anyone, no rating.
-	Kind MatchKind `json:"kind"`
-
-	// Place `fun`: the place both picked (the room's map).
-	Place *string `json:"place,omitempty"`
-}
+// RoomStranger A room the queue made (`/v1/match`): two strangers, a rated duel over the whole of
+// Uzbekistan that starts at once, at `/duel/{code}`. Nobody hosts it: no rules, no invite,
+// no kick, no "start again"; rounds go on by themselves. At the end each player looks for a
+// new stranger on their own. Present means a stranger room; it carries nothing else.
+type RoomStranger = map[string]interface{}
 
 // RoomTable Everyone's game of one room game, best first.
 type RoomTable struct {

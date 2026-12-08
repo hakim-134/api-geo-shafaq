@@ -562,7 +562,7 @@ func (s *Server) roomOut(ctx context.Context, v *room.View) oapi.RoomState {
 		out.Duel = &oapi.RoomDuel{Start: d.Start, Sides: sidesOut(d.Sides), Winner: d.Winner, Over: &d.Over}
 	}
 	if st := v.Stranger; st != nil {
-		out.Stranger = &oapi.RoomStranger{Kind: oapi.MatchKind(st.Kind), Place: strPtr(st.Place)}
+		out.Stranger = &oapi.RoomStranger{}
 		if d := v.Duel; d != nil && len(d.Ratings) > 0 {
 			ratings := make([]oapi.DuelRating, 0, len(d.Ratings))
 			for _, c := range d.Ratings {
