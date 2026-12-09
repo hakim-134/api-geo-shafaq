@@ -11,9 +11,12 @@ import (
 const TopicBuses = "buses"
 
 const (
-	TopicMetroLines    = "metro-lines"
-	TopicMetroStations = "metro-stations"
-	TopicMetroNames    = "metro-names"
+	TopicMetroLines      = "metro-lines"
+	TopicMetroStations   = "metro-stations"
+	TopicMetroMeetings   = "metro-meetings"
+	TopicMetroNeighbours = "metro-neighbours"
+	TopicMetroOrder      = "metro-order"
+	TopicMetroNames      = "metro-names"
 )
 
 // busQuizzes is Tashkent's buses (P1111 3.5): the file's routes in its order, the busiest first.

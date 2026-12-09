@@ -310,20 +310,81 @@ func TestSetQuizChecksTheQuiz(t *testing.T) {
 	}
 }
 
-func TestRoomRefusesMetroQuizzes(t *testing.T) {
-	f := newRace(t, 1)
-	for _, topic := range []string{learn.TopicMetroLines, learn.TopicMetroStations, learn.TopicMetroNames} {
-		id := topic + "-toshkent"
-		f.hub.Quizzes = fakeQuizzes{id: {Topic: topic, Levels: []int{5}, Items: raceItems("station-", "station-", 5)}}
-		for _, kind := range []string{QuizFind, QuizName} {
-			q := Quiz{ID: id, Size: 5, Kind: kind}
-			if err := f.rm.SetQuiz(t.Context(), f.ids[0], &q); !errors.Is(err, game.ErrBadInput) {
-				t.Fatalf("set %+v: %v", q, err)
+func metroFake(topic string, targets ...string) fakeQuizzes {
+	items := make([]learn.RaceItem, len(targets))
+	for i, t := range targets {
+		items[i] = learn.RaceItem{ID: fmt.Sprintf("item-%d", i), Target: t}
+	}
+	return fakeQuizzes{topic + "-toshkent": {Topic: topic, Area: "toshkent", Steps: 1, Levels: []int{len(items)}, Items: items}}
+}
+
+func TestMetroQuizzesRaceWithTheirOwnKindAndClock(t *testing.T) {
+	for _, c := range []struct {
+		topic, kind string
+		clock       time.Duration
+	}{
+		{learn.TopicMetroLines, QuizName, 10 * time.Second},
+		{learn.TopicMetroStations, QuizFind, 15 * time.Second},
+		{learn.TopicMetroMeetings, QuizFind, 15 * time.Second},
+		{learn.TopicMetroNeighbours, QuizFind, 20 * time.Second},
+		{learn.TopicMetroOrder, QuizName, 60 * time.Second},
+		{learn.TopicMetroNames, QuizName, 10 * time.Second},
+	} {
+		for _, asked := range []string{QuizFind, QuizName} {
+			f := newRace(t, 1)
+			id := c.topic + "-toshkent"
+			f.hub.Quizzes = metroFake(c.topic, "metro-a", "metro-b", "metro-c", "metro-d", "metro-e")
+			q := Quiz{ID: id, Size: 5, Kind: asked}
+			must(t, f.rm.SetQuiz(t.Context(), f.ids[0], &q))
+			if got := f.rm.View(f.ids[0]).Quiz; got == nil || got.Kind != c.kind {
+				t.Fatalf("%s asked as %s: %+v", c.topic, asked, got)
 			}
-			if _, err := f.hub.Create(t.Context(), Who{ID: f.ids[0]}, "city", nil, &q); !errors.Is(err, game.ErrBadInput) {
-				t.Fatalf("create with %+v: %v", q, err)
+			must(t, f.rm.Start(t.Context(), f.ids[0]))
+			race := f.rm.st.Race
+			if want := race.StartAt.Add(5*(c.clock+racePause) + raceSlack); !race.Deadline.Equal(want) {
+				t.Fatalf("%s: deadline %v, want %v", c.topic, race.Deadline, want)
 			}
 		}
+		f := newRace(t, 1)
+		f.hub.Quizzes = metroFake(c.topic, "metro-a", "metro-b", "metro-c", "metro-d", "metro-e")
+		q := Quiz{ID: c.topic + "-toshkent", Size: 5, Kind: QuizFind}
+		// Create checks a quiz with the same hub.quiz (its map rules need a catalogue).
+		if checked, _, err := f.hub.quiz(t.Context(), q); err != nil || checked.Kind != c.kind {
+			t.Fatalf("create with %+v: %+v, %v", q, checked, err)
+		}
+	}
+}
+
+func TestAMetroPickIsJudgedByTheTargetsShape(t *testing.T) {
+	f := newRace(t, 1)
+	a := f.ids[0]
+	long := strings.Repeat("é", 1024)
+	f.hub.Quizzes = metroFake(learn.TopicMetroOrder, "metro-a>metro-b>metro-c", "metro-a>metro-b>metro-c", "metro-a+metro-b", "metro-a|metro-b", "metro-a")
+	f.race(Quiz{ID: "metro-order-toshkent", Size: 5, Kind: QuizName})
+	race := f.rm.st.Race
+	// answer each in its asked order: the right shape, but half a sequence for the first long one
+	right := map[string]string{"metro-a>metro-b>metro-c": "metro-c>metro-b>metro-a", "metro-a+metro-b": "metro-b+metro-a", "metro-a|metro-b": "metro-b", "metro-a": "metro-a"}
+	for n, target := range race.Targets {
+		pick := right[target]
+		if n == slices.Index(race.Targets, "metro-a>metro-b>metro-c") {
+			pick = "metro-a>metro-b" // half the stations: wrong
+		}
+		must(t, f.rm.Answer(t.Context(), a, race.ID, n+1, pick))
+	}
+	if got := race.run(a).Rights; got != 4 {
+		t.Fatalf("rights %d, want 4 of 5", got)
+	}
+	// the length of a pick
+	f = newRace(t, 1)
+	f.hub.Quizzes = metroFake(learn.TopicMetroNames, "metro-a", "metro-a", "metro-a", "metro-a", "metro-a")
+	f.race(Quiz{ID: "metro-names-toshkent", Size: 5, Kind: QuizName})
+	race = f.rm.st.Race
+	must(t, f.rm.Answer(t.Context(), f.ids[0], race.ID, 1, long))
+	if err := f.rm.Answer(t.Context(), f.ids[0], race.ID, 2, long+"é"); !errors.Is(err, game.ErrBadInput) {
+		t.Fatalf("1025 runes: %v", err)
+	}
+	if err := f.rm.Answer(t.Context(), f.ids[0], race.ID, 2, "metro-a\n"); !errors.Is(err, game.ErrBadInput) {
+		t.Fatalf("a control character: %v", err)
 	}
 }
 
@@ -783,9 +844,9 @@ func TestRacePickValidation(t *testing.T) {
 	id := f.ids[0]
 	f.race(Quiz{ID: "uz-regions", Size: 5, Kind: QuizName})
 	answer := func(n int, pick string) error { return f.rm.Answer(t.Context(), id, f.rm.st.Race.ID, n, pick) }
-	must(t, answer(1, strings.Repeat("界", 128)))
+	must(t, answer(1, strings.Repeat("界", 1024)))
 	ver := f.rm.st.Ver
-	for _, pick := range []string{strings.Repeat("界", 129), "\xff", "x\x00", "x\n", "\u0085", "\u007f"} {
+	for _, pick := range []string{strings.Repeat("界", 1025), "\xff", "x\x00", "x\n", "\u0085", "\u007f"} {
 		for _, n := range []int{1, 2} {
 			if err := answer(n, pick); !errors.Is(err, game.ErrBadInput) {
 				t.Fatalf("question %d, pick %q: %v", n, pick, err)

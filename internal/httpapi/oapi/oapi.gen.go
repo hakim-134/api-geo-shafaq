@@ -380,18 +380,21 @@ func (e QuizCardSteps) Valid() bool {
 
 // Defines values for QuizCardTopic.
 const (
-	QuizCardTopicAllDistricts  QuizCardTopic = "all-districts"
-	QuizCardTopicBuses         QuizCardTopic = "buses"
-	QuizCardTopicCapitals      QuizCardTopic = "capitals"
-	QuizCardTopicCountries     QuizCardTopic = "countries"
-	QuizCardTopicDistricts     QuizCardTopic = "districts"
-	QuizCardTopicFlags         QuizCardTopic = "flags"
-	QuizCardTopicMahallas      QuizCardTopic = "mahallas"
-	QuizCardTopicMavzes        QuizCardTopic = "mavzes"
-	QuizCardTopicMetroLines    QuizCardTopic = "metro-lines"
-	QuizCardTopicMetroNames    QuizCardTopic = "metro-names"
-	QuizCardTopicMetroStations QuizCardTopic = "metro-stations"
-	QuizCardTopicRegions       QuizCardTopic = "regions"
+	QuizCardTopicAllDistricts    QuizCardTopic = "all-districts"
+	QuizCardTopicBuses           QuizCardTopic = "buses"
+	QuizCardTopicCapitals        QuizCardTopic = "capitals"
+	QuizCardTopicCountries       QuizCardTopic = "countries"
+	QuizCardTopicDistricts       QuizCardTopic = "districts"
+	QuizCardTopicFlags           QuizCardTopic = "flags"
+	QuizCardTopicMahallas        QuizCardTopic = "mahallas"
+	QuizCardTopicMavzes          QuizCardTopic = "mavzes"
+	QuizCardTopicMetroLines      QuizCardTopic = "metro-lines"
+	QuizCardTopicMetroMeetings   QuizCardTopic = "metro-meetings"
+	QuizCardTopicMetroNames      QuizCardTopic = "metro-names"
+	QuizCardTopicMetroNeighbours QuizCardTopic = "metro-neighbours"
+	QuizCardTopicMetroOrder      QuizCardTopic = "metro-order"
+	QuizCardTopicMetroStations   QuizCardTopic = "metro-stations"
+	QuizCardTopicRegions         QuizCardTopic = "regions"
 )
 
 // Valid indicates whether the value is a known member of the QuizCardTopic enum.
@@ -415,7 +418,13 @@ func (e QuizCardTopic) Valid() bool {
 		return true
 	case QuizCardTopicMetroLines:
 		return true
+	case QuizCardTopicMetroMeetings:
+		return true
 	case QuizCardTopicMetroNames:
+		return true
+	case QuizCardTopicMetroNeighbours:
+		return true
+	case QuizCardTopicMetroOrder:
 		return true
 	case QuizCardTopicMetroStations:
 		return true
@@ -446,15 +455,21 @@ func (e RaceQuizRefKind) Valid() bool {
 
 // Defines values for RaceQuizRefTopic.
 const (
-	RaceQuizRefTopicAllDistricts RaceQuizRefTopic = "all-districts"
-	RaceQuizRefTopicBuses        RaceQuizRefTopic = "buses"
-	RaceQuizRefTopicCapitals     RaceQuizRefTopic = "capitals"
-	RaceQuizRefTopicCountries    RaceQuizRefTopic = "countries"
-	RaceQuizRefTopicDistricts    RaceQuizRefTopic = "districts"
-	RaceQuizRefTopicFlags        RaceQuizRefTopic = "flags"
-	RaceQuizRefTopicMahallas     RaceQuizRefTopic = "mahallas"
-	RaceQuizRefTopicMavzes       RaceQuizRefTopic = "mavzes"
-	RaceQuizRefTopicRegions      RaceQuizRefTopic = "regions"
+	RaceQuizRefTopicAllDistricts    RaceQuizRefTopic = "all-districts"
+	RaceQuizRefTopicBuses           RaceQuizRefTopic = "buses"
+	RaceQuizRefTopicCapitals        RaceQuizRefTopic = "capitals"
+	RaceQuizRefTopicCountries       RaceQuizRefTopic = "countries"
+	RaceQuizRefTopicDistricts       RaceQuizRefTopic = "districts"
+	RaceQuizRefTopicFlags           RaceQuizRefTopic = "flags"
+	RaceQuizRefTopicMahallas        RaceQuizRefTopic = "mahallas"
+	RaceQuizRefTopicMavzes          RaceQuizRefTopic = "mavzes"
+	RaceQuizRefTopicMetroLines      RaceQuizRefTopic = "metro-lines"
+	RaceQuizRefTopicMetroMeetings   RaceQuizRefTopic = "metro-meetings"
+	RaceQuizRefTopicMetroNames      RaceQuizRefTopic = "metro-names"
+	RaceQuizRefTopicMetroNeighbours RaceQuizRefTopic = "metro-neighbours"
+	RaceQuizRefTopicMetroOrder      RaceQuizRefTopic = "metro-order"
+	RaceQuizRefTopicMetroStations   RaceQuizRefTopic = "metro-stations"
+	RaceQuizRefTopicRegions         RaceQuizRefTopic = "regions"
 )
 
 // Valid indicates whether the value is a known member of the RaceQuizRefTopic enum.
@@ -475,6 +490,18 @@ func (e RaceQuizRefTopic) Valid() bool {
 	case RaceQuizRefTopicMahallas:
 		return true
 	case RaceQuizRefTopicMavzes:
+		return true
+	case RaceQuizRefTopicMetroLines:
+		return true
+	case RaceQuizRefTopicMetroMeetings:
+		return true
+	case RaceQuizRefTopicMetroNames:
+		return true
+	case RaceQuizRefTopicMetroNeighbours:
+		return true
+	case RaceQuizRefTopicMetroOrder:
+		return true
+	case RaceQuizRefTopicMetroStations:
 		return true
 	case RaceQuizRefTopicRegions:
 		return true
@@ -815,7 +842,9 @@ type CreateRoom struct {
 	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
 	// `levels` (the race asks the first `size` places, in an order the server shuffles);
 	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
-	// few). A bus quiz is asked only as `name`: the server sets it.
+	// few). A bus quiz is asked only as `name`: the server sets it. The metro's steps are each asked
+	// one way, and the server sets their kind: `name` for `metro-lines`, `metro-order` and
+	// `metro-names`, `find` for the rest.
 	Quiz *RoomQuiz `json:"quiz,omitempty"`
 
 	// Rules One set of rules for solo games, rooms and challenges.
@@ -1595,7 +1624,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`; Tashkent's metro: `metro-lines-toshkent`, `metro-stations-toshkent`, `metro-names-toshkent`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`; Tashkent's metro, its six steps in order: `metro-lines-toshkent`, `metro-stations-toshkent`, `metro-meetings-toshkent`, `metro-neighbours-toshkent`, `metro-order-toshkent`, `metro-names-toshkent`.
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1610,14 +1639,14 @@ type QuizCard struct {
 	// Steps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 	Steps QuizCardSteps `json:"steps"`
 
-	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209 1.2), drawn by `/v1/places/toshkent/metro`, three steps of one card, each asked one way only: `metro-lines` (step 1, "Qaysi liniya?": a station lit, the player picks its line among the four), `metro-stations` (step 2, "Bekatni top": a station named, the player taps its dot), `metro-names` (step 6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Not raced in a room yet (P1209 1.3).
+	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209, decision 0044), drawn by `/v1/places/toshkent/metro`, six steps of one card, in this order, each asked one way only: `metro-lines` (1, "Qaysi liniya?": a station named and lit, the player picks its line among the four), `metro-stations` (2, "Bekatni top": a station named, the player taps its dot), `metro-meetings` (3, "Kesishmalar": two lines named, the player taps where they meet, either station of the pair; or a meeting station named, the player taps its pair on the other line), `metro-neighbours` (4, "Qo‘shnilar": a station named and lit, the player taps its neighbours on its line, two or one at an end; right only when every tap is), `metro-order` (5, "Tartib": a stretch of a line drawn, its dots empty, its names shuffled; the player taps the names in order from either end; right only when every tap is), `metro-names` (6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Every step can be raced in a room (P1209 1.3).
 	Topic QuizCardTopic `json:"topic"`
 }
 
 // QuizCardSteps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 type QuizCardSteps int
 
-// QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209 1.2), drawn by `/v1/places/toshkent/metro`, three steps of one card, each asked one way only: `metro-lines` (step 1, "Qaysi liniya?": a station lit, the player picks its line among the four), `metro-stations` (step 2, "Bekatni top": a station named, the player taps its dot), `metro-names` (step 6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Not raced in a room yet (P1209 1.3).
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209, decision 0044), drawn by `/v1/places/toshkent/metro`, six steps of one card, in this order, each asked one way only: `metro-lines` (1, "Qaysi liniya?": a station named and lit, the player picks its line among the four), `metro-stations` (2, "Bekatni top": a station named, the player taps its dot), `metro-meetings` (3, "Kesishmalar": two lines named, the player taps where they meet, either station of the pair; or a meeting station named, the player taps its pair on the other line), `metro-neighbours` (4, "Qo‘shnilar": a station named and lit, the player taps its neighbours on its line, two or one at an end; right only when every tap is), `metro-order` (5, "Tartib": a stretch of a line drawn, its dots empty, its names shuffled; the player taps the names in order from either end; right only when every tap is), `metro-names` (6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Every step can be raced in a room (P1209 1.3).
 type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.
@@ -1633,7 +1662,7 @@ type QuizItem struct {
 	// Hint A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Hint *Text `json:"hint,omitempty"`
 
-	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages. A metro station's item is `metro-<name>` in `metro-stations`, `metroline-<name>` in `metro-lines` and `metroname-<name>` in `metro-names`, each with the station's name; the last two have `place` `metro-<name>`, the station's dot in `/v1/places/toshkent/metro`.
+	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages. A metro station's item is `metro-<name>` in `metro-stations`, `metroline-<name>` in `metro-lines`, `metroside-<name>` in `metro-neighbours` and `metroname-<name>` in `metro-names`, each with the station's name; all but the first have `place` `metro-<name>`, the station's dot in `/v1/places/toshkent/metro`. `metro-meetings` asks each meeting twice: `metromeet-<line a>-<line b>` (named "Chilonzor yo‘li ↔ O‘zbekiston yo‘li", no place) and `metropair-<name>` (the meeting's station on line a, named, `place` its dot). `metro-order` asks stretches of five stations in a row, `metroorder-<line>-<i>-<j>` (stations i to j of the line, counted from 1 along `MetroLine.stations`, named "Chilonzor yo‘li: Buyuk Ipak Yo‘li – Mustaqillik Maydoni"), then each whole line, `metroorder-<line>` (named as the line).
 	Id    string `json:"id"`
 	Known bool   `json:"known"`
 
@@ -1855,7 +1884,9 @@ type RoomPlayer struct {
 // RoomQuiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
 // `levels` (the race asks the first `size` places, in an order the server shuffles);
 // `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
-// few). A bus quiz is asked only as `name`: the server sets it.
+// few). A bus quiz is asked only as `name`: the server sets it. The metro's steps are each asked
+// one way, and the server sets their kind: `name` for `metro-lines`, `metro-order` and
+// `metro-names`, `find` for the rest.
 type RoomQuiz struct {
 	// Id The quiz's id (`QuizCard.id`).
 	Id   string       `json:"id"`
@@ -1871,13 +1902,16 @@ type RoomQuizSet struct {
 	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
 	// `levels` (the race asks the first `size` places, in an order the server shuffles);
 	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
-	// few). A bus quiz is asked only as `name`: the server sets it.
+	// few). A bus quiz is asked only as `name`: the server sets it. The metro's steps are each asked
+	// one way, and the server sets their kind: `name` for `metro-lines`, `metro-order` and
+	// `metro-names`, `find` for the rest.
 	Quiz *RoomQuiz `json:"quiz,omitempty"`
 }
 
 // RoomRace A race at the room's quiz (P1111 3.6): everyone gets the same `questions` in the same
 // order, at their own pace, each with Sinov's clock (15 s to find, 25 s to find in two
-// steps, 10 s to name). The server judges every answer and keeps the time on its own
+// steps, 10 s to name; the metro: 10 s for `metro-lines` and `metro-names`, 15 s for
+// `metro-stations` and `metro-meetings`, 20 s for `metro-neighbours`, 60 s for `metro-order`). The server judges every answer and keeps the time on its own
 // clock, from the start to the racer's last answer. The race ends when every present
 // racer has answered everything, or by itself at its deadline; what is unanswered then
 // counts as wrong. Best first: more right answers, then less time. Kept through `final`
@@ -1904,7 +1938,7 @@ type RoomRaceAnswer struct {
 	// N The question
 	N int `json:"n"`
 
-	// Pick The shape the racer chose: the asked item's `place`, or its `id` where it has none (for two steps, the part when that step was missed). Empty when the question's clock ran out. At most 128 characters, no control characters (`bad_input`).
+	// Pick The shape the racer chose: the asked item's `place`, or its `id` where it has none (for two steps, the part when that step was missed). The metro: `metro-lines` the line's slug (`chilonzor`); `metro-stations`, `metro-meetings`, `metro-names` a station's slug; `metro-neighbours` every station tapped, in the order tapped, joined by `+` (right when they are exactly the station's neighbours, in any order); `metro-order` the stations tapped, in order, joined by `>` (right when they are the whole stretch, in order from either end). A question with several taps ends at its first wrong tap, and that tap is the pick's last. Empty when the question's clock ran out. At most 1024 characters, no control characters (`bad_input`).
 	Pick string `json:"pick"`
 
 	// Race The race it answers (`RoomRace.id`); an answer to another race (a rematch started since) is `wrong_phase`.
@@ -2057,12 +2091,15 @@ type RoomState struct {
 	// Quiz The quiz a room races at (P1111 3.6), one of `/v1/learn`'s. `size` is one of its card's
 	// `levels` (the race asks the first `size` places, in an order the server shuffles);
 	// `kind` is how each is asked: `find` (tap it on the map) or `name` (pick its name from a
-	// few). A bus quiz is asked only as `name`: the server sets it.
+	// few). A bus quiz is asked only as `name`: the server sets it. The metro's steps are each asked
+	// one way, and the server sets their kind: `name` for `metro-lines`, `metro-order` and
+	// `metro-names`, `find` for the rest.
 	Quiz *RoomQuiz `json:"quiz,omitempty"`
 
 	// Race A race at the room's quiz (P1111 3.6): everyone gets the same `questions` in the same
 	// order, at their own pace, each with Sinov's clock (15 s to find, 25 s to find in two
-	// steps, 10 s to name). The server judges every answer and keeps the time on its own
+	// steps, 10 s to name; the metro: 10 s for `metro-lines` and `metro-names`, 15 s for
+	// `metro-stations` and `metro-meetings`, 20 s for `metro-neighbours`, 60 s for `metro-order`). The server judges every answer and keeps the time on its own
 	// clock, from the start to the racer's last answer. The race ends when every present
 	// racer has answered everything, or by itself at its deadline; what is unanswered then
 	// counts as wrong. Best first: more right answers, then less time. Kept through `final`

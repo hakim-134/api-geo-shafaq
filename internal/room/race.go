@@ -123,10 +123,10 @@ func (h *Hub) quiz(ctx context.Context, q Quiz) (Quiz, learn.RaceQuiz, error) {
 		return q, rq, game.ErrBadInput
 	}
 	switch rq.Topic {
-	case learn.TopicMetroLines, learn.TopicMetroStations, learn.TopicMetroNames:
-		return q, rq, game.ErrBadInput
-	case learn.TopicBuses:
+	case learn.TopicBuses, learn.TopicMetroLines, learn.TopicMetroOrder, learn.TopicMetroNames:
 		q.Kind = QuizName
+	case learn.TopicMetroStations, learn.TopicMetroMeetings, learn.TopicMetroNeighbours:
+		q.Kind = QuizFind
 	}
 	return q, rq, nil
 }
@@ -176,13 +176,7 @@ func (r *Room) startRace(ctx context.Context) error {
 	for i, j := range rand.Perm(q.Size) {
 		race.Questions[i], race.Targets[i] = rq.Items[j].ID, rq.Items[j].Target
 	}
-	limit := 15 * time.Second
-	switch {
-	case q.Kind == QuizName:
-		limit = 10 * time.Second
-	case rq.Steps == 2:
-		limit = 25 * time.Second
-	}
+	limit := questionClock(rq.Topic, q.Kind, rq.Steps)
 	race.Deadline = race.StartAt.Add(time.Duration(q.Size)*(limit+racePause) + raceSlack)
 	r.st.Players = slices.DeleteFunc(r.st.Players, func(p *Player) bool { return p.Left })
 	for _, p := range r.st.Players {
@@ -205,6 +199,28 @@ func (r *Room) startRace(ctx context.Context) error {
 	return nil
 }
 
+// questionClock is how long a question lasts: the metro's topics each have their own.
+func questionClock(topic, kind string, steps int) time.Duration {
+	switch {
+	case topic == learn.TopicMetroLines || topic == learn.TopicMetroNames:
+		return 10 * time.Second
+	case topic == learn.TopicMetroStations || topic == learn.TopicMetroMeetings:
+		return 15 * time.Second
+	case topic == learn.TopicMetroNeighbours:
+		return 20 * time.Second
+	case topic == learn.TopicMetroOrder:
+		return 60 * time.Second
+	case kind == QuizName:
+		return 10 * time.Second
+	case steps == 2:
+		return 25 * time.Second
+	}
+	return 15 * time.Second
+}
+
+// maxPick is the longest pick, in characters: a metro answer is up to 17 stations' slugs.
+const maxPick = 1024
+
 // Answer: a racer's answer to question n (pick: the shape they chose; empty when its clock ran
 // out). Answers come in order; n already answered is a retry and changes nothing.
 func (r *Room) Answer(ctx context.Context, id, raceID uuid.UUID, n int, pick string) error {
@@ -222,7 +238,7 @@ func (r *Room) Answer(ctx context.Context, id, raceID uuid.UUID, n int, pick str
 	if run == nil {
 		return ErrNotInRoom // joined after it started: they watch
 	}
-	if n < 1 || !utf8.ValidString(pick) || utf8.RuneCountInString(pick) > 128 || strings.ContainsFunc(pick, unicode.IsControl) {
+	if n < 1 || !utf8.ValidString(pick) || utf8.RuneCountInString(pick) > maxPick || strings.ContainsFunc(pick, unicode.IsControl) {
 		return game.ErrBadInput
 	}
 	if n <= run.Answered {
@@ -236,7 +252,7 @@ func (r *Room) Answer(ctx context.Context, id, raceID uuid.UUID, n int, pick str
 		return game.ErrBadInput
 	}
 	run.Answered++
-	if pick != "" && pick == race.Targets[n-1] {
+	if learn.Right(race.Targets[n-1], pick) {
 		run.Rights++
 	}
 	ms := int(earlier(now, race.Deadline).Sub(race.StartAt) / time.Millisecond)

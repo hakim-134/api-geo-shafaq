@@ -249,19 +249,8 @@ KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` ro
 
 ### Tashkent's metro
 
-Three quizzes (P1209, decision 0044), one per step of the metro card, each its own items so each
-keeps its own progress: `metro-lines-toshkent` (topic `metro-lines`, items `metroline-<x>`, place
-`metro-<x>`: a station lit, pick its line), `metro-stations-toshkent` (`metro-stations`, items
-`metro-<x>`: tap the named station's dot), `metro-names-toshkent` (`metro-names`, items
-`metroname-<x>`, place `metro-<x>`: name the lit dot). All 50 in the file's `order`, levels 5, 10,
-20, 50; only when the file parses and `toshkent` exists. `internal/places/metro.go` parses and
-checks the file once (line slugs as the contract names them, unique stations, meetings across two
-lines, `order` exactly the 50). `GET /v1/places/toshkent/metro` draws the tracks and stations in
-the frame of `/v1/places/toshkent/map` (`internal/places/city_frame.go`, shared with the buses);
-any other place is a 404; drawn once per process, cached a day. Rooms refuse the metro topics
-(`bad_input`) until P1209 1.3. The nearest metro after a round (`places.Lookup`, within 3 km) and
-a panorama's hardness (`RateHardness`) read the same 50 stations; migration 00029 removed the old
-49-station rows from `pois`.
+Six quizzes (P1209, decision 0044), the steps of the metro card in this order, each with its own items so each keeps its own progress; all area `toshkent`, one step, only when the file parses and `toshkent` exists: `metro-lines` (`metroline-<x>`, 50: a station lit, pick its line), `metro-stations` (`metro-<x>`, 50: tap the named station's dot), `metro-meetings` (10: per meeting `metromeet-<lineA>-<lineB>`, two lines named, then `metropair-<a>`, a station named, its pair on the other line), `metro-neighbours` (`metroside-<x>`, 50: tap the station's neighbours), `metro-order` (16: `metroorder-<line>-<i>-<j>`, stretches of five stations from the first end with the last five closing the line, taking turns line by line, then each whole line `metroorder-<line>`, shortest first: tap the names in order) and `metro-names` (`metroname-<x>`, 50: name the lit dot); levels follow the count (5, 10, 20, 50; meetings 5, 10; order 5, 10, 16). `internal/places/metro.go` parses and checks the file once (line slugs as the contract names them, unique stations, meetings across two lines, `order` exactly the 50). `GET /v1/places/toshkent/metro` draws the tracks and stations in the frame of `/v1/places/toshkent/map` (`internal/places/city_frame.go`, shared with the buses); any other place is a 404; drawn once per process, cached a day. Every metro quiz can be raced in a room: the server forces the kind (`name` for lines, order and names; `find` for stations, meetings and neighbours) and the clock per question (10 s lines and names, 15 s stations and meetings, 20 s neighbours, 60 s order). The race target of an item is its `learn.Item.Answer` (never sent to clients), else its place, else its id, and `learn.Right` judges a pick of up to 1024 characters against it: a plain slug must be equal; `a>b>c` (a stretch or line) wants exactly those stations in order or reversed; `a+b` (neighbours) the same set, none twice; `a|b` (a meeting) either station. The nearest metro after a round (`places.Lookup`, within 3 km) and a panorama's hardness (`RateHardness`) read the same 50 stations; migration 00029 removed the old 49-station rows from `pois`.
+
 ### World atlas
 
 `shafaq-tools world` replaces the countries and plain land from `data/world/` in one
