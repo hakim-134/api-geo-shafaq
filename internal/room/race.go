@@ -173,8 +173,12 @@ func (r *Room) startRace(ctx context.Context) error {
 		ID: uuid.New(), Topic: rq.Topic, Area: rq.Area, StartAt: now.Add(raceCountdown),
 		Questions: make([]string, q.Size), Targets: make([]string, q.Size),
 	}
+	asked := make([]learn.RaceItem, q.Size)
 	for i, j := range rand.Perm(q.Size) {
-		race.Questions[i], race.Targets[i] = rq.Items[j].ID, rq.Items[j].Target
+		asked[i] = rq.Items[j]
+	}
+	for i, item := range apart(asked) {
+		race.Questions[i], race.Targets[i] = item.ID, item.Target
 	}
 	limit := questionClock(rq.Topic, q.Kind, rq.Steps)
 	race.Deadline = race.StartAt.Add(time.Duration(q.Size)*(limit+racePause) + raceSlack)
@@ -197,6 +201,38 @@ func (r *Room) startRace(ctx context.Context) error {
 	r.st.Phase = Playing
 	r.changed(ctx)
 	return nil
+}
+
+// apart moves a question that would come right after another of its group (a meeting asked
+// both ways) to the first later place where it touches none of them, else the first earlier one.
+func apart(items []learn.RaceItem) []learn.RaceItem {
+	out := slices.Clone(items)
+	clash := func(a, b learn.RaceItem) bool { return a.Group != "" && a.Group == b.Group }
+	fits := func(list []learn.RaceItem, at int, item learn.RaceItem) bool {
+		return (at == 0 || !clash(list[at-1], item)) && (at == len(list) || !clash(list[at], item))
+	}
+	for i, moves := 1, 0; i < len(out) && moves < len(out)*len(out); i++ {
+		if !clash(out[i-1], out[i]) {
+			continue
+		}
+		item, rest := out[i], slices.Delete(slices.Clone(out), i, i+1)
+		to := -1
+		for j := i + 1; j <= len(rest) && to < 0; j++ {
+			if fits(rest, j, item) {
+				to = j
+			}
+		}
+		for j := 0; j < i && to < 0; j++ {
+			if fits(rest, j, item) {
+				to = j
+			}
+		}
+		if to < 0 {
+			continue // nowhere apart: it stays
+		}
+		out, moves, i = slices.Insert(rest, to, item), moves+1, 0
+	}
+	return out
 }
 
 // questionClock is how long a question lasts: the metro's topics each have their own.

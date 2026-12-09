@@ -72,17 +72,29 @@ func TestMetroQuizzes(t *testing.T) {
 	if got := defs[3].items[slices.Index(m.Order, "metro-buyuk-ipak-yoli")].Answer; got != "metro-pushkin" {
 		t.Fatalf("a line's end has one neighbour: %q", got)
 	}
-	// meetings: the lines, then the pair's first station
+	// meetings: each once, the two ways taking turns, then each the other way; one group a meeting
+	n := len(m.Meetings)
 	for k, pair := range m.Meetings {
 		a, b := pair[0], pair[1]
 		la, lb := line[a], line[b]
-		meet, pr := defs[2].items[2*k], defs[2].items[2*k+1]
-		if meet.ID != "metromeet-"+la+"-"+lb || meet.Place != "" || meet.Answer != a+"|"+b || !strings.Contains(meet.Name.Uz, " ↔ ") {
+		meet, pr := defs[2].items[k], defs[2].items[n+k]
+		if k%2 == 1 {
+			meet, pr = pr, meet
+		}
+		group := "meeting-" + strings.TrimPrefix(a, "metro-")
+		if meet.ID != "metromeet-"+la+"-"+lb || meet.Place != "" || meet.Answer != a+"|"+b || meet.Group != group || !strings.Contains(meet.Name.Uz, " ↔ ") {
 			t.Fatalf("meeting %d: %+v", k, meet)
 		}
-		if pr != (Item{ID: "metropair-" + strings.TrimPrefix(a, "metro-"), Place: a, Name: names[a], Answer: b}) {
+		if pr != (Item{ID: "metropair-" + strings.TrimPrefix(a, "metro-"), Place: a, Name: names[a], Answer: b, Group: group}) {
 			t.Fatalf("pair %d: %+v", k, pr)
 		}
+	}
+	firstFive := map[string]bool{}
+	for _, it := range defs[2].items[:5] {
+		firstFive[it.Group] = true
+	}
+	if len(firstFive) != 5 || !strings.HasPrefix(defs[2].items[0].ID, "metromeet-") || !strings.HasPrefix(defs[2].items[1].ID, "metropair-") {
+		t.Fatalf("a level of 5 asks five meetings, both ways: %+v", defs[2].items[:5])
 	}
 	if got := defs[2].items[0].Name.Uz; got != "Chilonzor yo‘li ↔ O‘zbekiston yo‘li" {
 		t.Fatalf("meeting name %q", got)

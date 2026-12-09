@@ -89,18 +89,22 @@ func metroQuizzes(m *places.MetroNetwork, rows []store.LearnPlacesRow) []definit
 	}
 }
 
-// metroMeetingItems: per meeting, the pair of lines, then the pair's station on the first line.
+// metroMeetingItems: every meeting once, the two ways of asking taking turns ("where do these two
+// lines meet?", "X joins which station?"), then every meeting the other way: a level of 5 asks
+// five meetings. A meeting's two questions are one group: never asked one after the other.
 func metroMeetingItems(m *places.MetroNetwork, names map[string]places.Text, lineOf map[string]*places.MetroLine) []Item {
-	var items []Item
-	for _, pair := range m.Meetings {
+	var first, then []Item
+	for k, pair := range m.Meetings {
 		a, b := pair[0], pair[1]
 		la, lb := lineOf[a], lineOf[b]
-		items = append(items,
-			Item{ID: "metromeet-" + la.Slug + "-" + lb.Slug, Name: joinText(la.Name, " ↔ ", lb.Name), Answer: a + "|" + b},
-			Item{ID: "metropair-" + strings.TrimPrefix(a, "metro-"), Place: a, Name: names[a], Answer: b},
-		)
+		group := "meeting-" + strings.TrimPrefix(a, "metro-")
+		ways := [2]Item{
+			{ID: "metromeet-" + la.Slug + "-" + lb.Slug, Name: joinText(la.Name, " ↔ ", lb.Name), Answer: a + "|" + b, Group: group},
+			{ID: "metropair-" + strings.TrimPrefix(a, "metro-"), Place: a, Name: names[a], Answer: b, Group: group},
+		}
+		first, then = append(first, ways[k%2]), append(then, ways[1-k%2])
 	}
-	return items
+	return append(first, then...)
 }
 
 // metroOrderItems: the stretches of five stations per line, taking turns line by line, then

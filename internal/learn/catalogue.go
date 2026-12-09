@@ -17,6 +17,7 @@ type Item struct {
 	Name                  places.Text
 	Hint                  *places.Text // KADASTR: mavze or member mahallas (decision 0031).
 	Answer                string       // a room race's target where the place or id is not it (the metro); never sent
+	Group                 string       // a race never asks two of one group one after the other (a meeting both ways); never sent
 	Known                 bool
 }
 

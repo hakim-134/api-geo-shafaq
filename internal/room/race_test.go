@@ -388,6 +388,60 @@ func TestAMetroPickIsJudgedByTheTargetsShape(t *testing.T) {
 	}
 }
 
+// Kesishmalar asks each meeting both ways: a race never asks them one after the other.
+func TestAMeetingIsNeverAskedTwiceInARow(t *testing.T) {
+	var items []learn.RaceItem
+	for _, m := range []string{"a", "b", "c", "d", "e"} {
+		items = append(items,
+			learn.RaceItem{ID: "metromeet-" + m, Target: "metro-" + m + "|metro-x", Group: "meeting-" + m},
+			learn.RaceItem{ID: "metropair-" + m, Target: "metro-x", Group: "meeting-" + m})
+	}
+	for range 300 {
+		f := newRace(t, 1)
+		f.hub.Quizzes = fakeQuizzes{"metro-meetings-toshkent": {Topic: learn.TopicMetroMeetings, Area: "toshkent", Steps: 1, Levels: []int{5, 10}, Items: items}}
+		f.race(Quiz{ID: "metro-meetings-toshkent", Size: 10, Kind: QuizFind})
+		race := f.rm.st.Race
+		if len(race.Questions) != 10 || len(slices.Compact(slices.Sorted(slices.Values(race.Questions)))) != 10 {
+			t.Fatalf("every question once: %v", race.Questions)
+		}
+		for i := 1; i < len(race.Questions); i++ {
+			if a, b := race.Questions[i-1], race.Questions[i]; a[len(a)-1] == b[len(b)-1] {
+				t.Fatalf("one meeting twice in a row: %v", race.Questions)
+			}
+		}
+		for i, id := range race.Questions {
+			if want := items[slices.IndexFunc(items, func(it learn.RaceItem) bool { return it.ID == id })].Target; race.Targets[i] != want {
+				t.Fatalf("question %s has target %s, want %s", id, race.Targets[i], want)
+			}
+		}
+	}
+}
+
+func TestApart(t *testing.T) {
+	item := func(id, group string) learn.RaceItem { return learn.RaceItem{ID: id, Group: group} }
+	ids := func(items []learn.RaceItem) string {
+		var out []string
+		for _, it := range items {
+			out = append(out, it.ID)
+		}
+		return strings.Join(out, " ")
+	}
+	for _, c := range []struct {
+		in   []learn.RaceItem
+		want string
+	}{
+		{[]learn.RaceItem{item("a1", "a"), item("a2", "a"), item("b1", "b")}, "a1 b1 a2"},                     // later
+		{[]learn.RaceItem{item("b1", "b"), item("a1", "a"), item("a2", "a")}, "a2 b1 a1"},                     // nowhere later: earlier
+		{[]learn.RaceItem{item("x", ""), item("y", ""), item("z", "")}, "x y z"},                              // no groups: as shuffled
+		{[]learn.RaceItem{item("a1", "a"), item("a2", "a")}, "a1 a2"},                                         // nowhere apart
+		{[]learn.RaceItem{item("a1", "a"), item("a2", "a"), item("b1", "b"), item("b2", "b")}, "a1 b1 a2 b2"}, // two at once
+	} {
+		if got := ids(apart(c.in)); got != c.want {
+			t.Errorf("apart(%s) = %s, want %s", ids(c.in), got, c.want)
+		}
+	}
+}
+
 func TestBackToStreetsClearsTheRace(t *testing.T) {
 	f := newRace(t, 1)
 	ctx := context.Background()

@@ -235,8 +235,9 @@ func (s *Service) Save(ctx context.Context, user uuid.UUID, id string, answers [
 }
 
 // RaceItem is a quiz item as a room race asks it: Target is the shape a player taps or picks
-// for it (the item's answer, else its place, else its id; the metro's encodings are judged by Right).
-type RaceItem struct{ ID, Target string }
+// for it (the item's answer, else its place, else its id; the metro's encodings are judged by Right);
+// two items of one Group are never asked one after the other.
+type RaceItem struct{ ID, Target, Group string }
 
 // RaceQuiz is a quiz for a room race (P1111 3.6): its items in the ladder's order, no progress.
 type RaceQuiz struct {
@@ -254,7 +255,7 @@ func (s *Service) RaceQuiz(ctx context.Context, id string) (RaceQuiz, error) {
 	}
 	items := make([]RaceItem, len(d.items))
 	for i, item := range d.items {
-		items[i] = RaceItem{ID: item.ID, Target: cmp.Or(item.Answer, item.Place, item.ID)}
+		items[i] = RaceItem{ID: item.ID, Target: cmp.Or(item.Answer, item.Place, item.ID), Group: item.Group}
 	}
 	return RaceQuiz{Topic: d.card.Topic, Area: d.card.Area, Steps: d.card.Steps, Levels: slices.Clone(d.card.Levels), Items: items}, nil
 }
