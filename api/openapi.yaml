@@ -770,6 +770,28 @@ paths:
               schema: { $ref: "#/components/schemas/BusMap" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /v1/places/{slug}/metro:
+    get:
+      tags: [maps]
+      operationId: getMetroMap
+      summary: "Tashkent's metro drawn on the city's map (P1209 1.1)."
+      description: |
+        The four lines and their 50 stations, drawn in the same frame as
+        `/v1/places/toshkent/map` (Web Mercator, the longer side 1000, y down), so the game lays
+        them exactly over the city's districts. The tracks and stations come from OpenStreetMap
+        (© OpenStreetMap contributors, ODbL), the names are ours as the stations' signs spell
+        them, every line checked against Yandex's map (`data/metro/README.md`). Only `toshkent`
+        answers; any other place is 404. The same for everyone, cached a day.
+      parameters:
+        - $ref: "#/components/parameters/Slug"
+      responses:
+        "200":
+          description: The drawing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MetroMap" }
+        "404": { $ref: "#/components/responses/Error" }
+
   /v1/games:
     post:
       tags: [games]
@@ -1587,11 +1609,11 @@ components:
       type: object
       required: [id, topic, area, steps, count, known, levels, level, bests]
       properties:
-        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`." }
+        id: { type: string, description: "`uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`; Tashkent's metro: `metro-lines-toshkent`, `metro-stations-toshkent`, `metro-names-toshkent`." }
         topic:
           type: string
-          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals, buses]
-          description: "What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number."
+          enum: [regions, districts, all-districts, mahallas, mavzes, countries, flags, capitals, buses, metro-lines, metro-stations, metro-names]
+          description: "What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209 1.2), drawn by `/v1/places/toshkent/metro`, three steps of one card, each asked one way only: `metro-lines` (step 1, \"Qaysi liniya?\": a station lit, the player picks its line among the four), `metro-stations` (step 2, \"Bekatni top\": a station named, the player taps its dot), `metro-names` (step 6, \"Bu qaysi bekat?\": a dot lit, the player picks its name among the nearest stations). Not raced in a room yet (P1209 1.3)."
         area:
           type: string
           description: The place whose map it plays on (`uzbekistan` for regions and all-districts, the part for districts, the district for mahallas, `dunyo` or a continent for the world, `toshkent` for buses); also the quiz's face.
@@ -1635,7 +1657,7 @@ components:
       type: object
       required: [id, name, known]
       properties:
-        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages." }
+        id: { type: string, description: "The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages. A metro station's item is `metro-<name>` in `metro-stations`, `metroline-<name>` in `metro-lines` and `metroname-<name>` in `metro-names`, each with the station's name; the last two have `place` `metro-<name>`, the station's dot in `/v1/places/toshkent/metro`." }
         name: { $ref: "#/components/schemas/Text" }
         part:
           type: string
@@ -2335,6 +2357,69 @@ components:
         name:
           $ref: "#/components/schemas/Text"
           description: "\"Chilonzor metrosi\", \"метро Чиланзар\", \"Chilonzor metro\"."
+        x: { type: number, format: double }
+        y: { type: number, format: double }
+
+    MetroMap:
+      description: |
+        Tashkent's metro (P1209) in the frame of `/v1/places/toshkent/map`: the same `width`
+        and `height`, the same units.
+      type: object
+      required: [slug, width, height, lines, meetings]
+      properties:
+        slug: { type: string, example: toshkent }
+        width: { type: number, format: double }
+        height: { type: number, format: double }
+        lines:
+          type: array
+          description: "The four lines in the game's order: Chilonzor, O‘zbekiston, Yunusobod, the Circle line."
+          items: { $ref: "#/components/schemas/MetroLine" }
+        meetings:
+          type: array
+          description: >-
+            Where two lines meet: the two stations a rider changes between, one on each line
+            (Paxtakor and Alisher Navoiy, …; Chinor and Qipchoq, a paid change). The game draws
+            each pair as two joined dots.
+          items:
+            type: array
+            minItems: 2
+            maxItems: 2
+            items: { type: string, description: A station's `slug`. }
+
+    MetroLine:
+      type: object
+      required: [slug, name, colour, d, box, stations]
+      properties:
+        slug:
+          type: string
+          enum: [chilonzor, ozbekiston, yunusobod, halqa]
+        name:
+          $ref: "#/components/schemas/Text"
+          description: "\"Chilonzor yo‘li\", \"Чиланзарская линия\", \"Chilonzor line\"."
+        colour:
+          type: string
+          description: The line's colour on the metro's own scheme, `#rrggbb`; the game may tune it for dark.
+          example: "#e5262b"
+        d:
+          type: string
+          description: The track as an SVG path (`M x y L x y …`), from the first station to the last.
+        box:
+          $ref: "#/components/schemas/Frame"
+          description: The track's bounding box.
+        stations:
+          type: array
+          description: In order along the line, from the first end to the other.
+          items: { $ref: "#/components/schemas/MetroStation" }
+
+    MetroStation:
+      type: object
+      required: [slug, name, x, y]
+      properties:
+        slug:
+          type: string
+          description: "`metro-<name>`: the station's shape (a dot) and the `place` of the metro quizzes' items."
+          example: metro-paxtakor
+        name: { $ref: "#/components/schemas/Text" }
         x: { type: number, format: double }
         y: { type: number, format: double }
 

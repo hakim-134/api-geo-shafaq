@@ -10,6 +10,12 @@ import (
 // TopicBuses is the bus quiz's topic: a room races at it only by name.
 const TopicBuses = "buses"
 
+const (
+	TopicMetroLines    = "metro-lines"
+	TopicMetroStations = "metro-stations"
+	TopicMetroNames    = "metro-names"
+)
+
 // busQuizzes is Tashkent's buses (P1111 3.5): the file's routes in its order, the busiest first.
 // With no routes, or no Tashkent among the places, there is no quiz.
 func busQuizzes(routes []places.BusRoute, rows []store.LearnPlacesRow) []definition {

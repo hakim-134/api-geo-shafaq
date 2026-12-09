@@ -30,7 +30,7 @@ func (s *Server) busBody(r *http.Request) ([]byte, bool, error) {
 	}
 	f := rows[0]
 	out := oapi.BusMap{Slug: places.BusPlace, Width: f.Width, Height: f.Height, Routes: []oapi.BusRoute{}}
-	frame := places.BusFrame{X0: f.X0, Y1: f.Y1, K: f.K, Width: f.Width, Height: f.Height}
+	frame := places.CityFrame{X0: f.X0, Y1: f.Y1, K: f.K, Width: f.Width, Height: f.Height}
 	for _, d := range places.DrawBuses(s.buses.routes, frame) {
 		route := oapi.BusRoute{
 			Slug: d.Route.ID(), Number: d.Route.Number, D: d.D,

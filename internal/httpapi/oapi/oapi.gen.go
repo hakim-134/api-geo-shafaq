@@ -180,6 +180,30 @@ func (e MatchStatusStatus) Valid() bool {
 	}
 }
 
+// Defines values for MetroLineSlug.
+const (
+	Chilonzor  MetroLineSlug = "chilonzor"
+	Halqa      MetroLineSlug = "halqa"
+	Ozbekiston MetroLineSlug = "ozbekiston"
+	Yunusobod  MetroLineSlug = "yunusobod"
+)
+
+// Valid indicates whether the value is a known member of the MetroLineSlug enum.
+func (e MetroLineSlug) Valid() bool {
+	switch e {
+	case Chilonzor:
+		return true
+	case Halqa:
+		return true
+	case Ozbekiston:
+		return true
+	case Yunusobod:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for Movement.
 const (
 	Move   Movement = "move"
@@ -356,15 +380,18 @@ func (e QuizCardSteps) Valid() bool {
 
 // Defines values for QuizCardTopic.
 const (
-	QuizCardTopicAllDistricts QuizCardTopic = "all-districts"
-	QuizCardTopicBuses        QuizCardTopic = "buses"
-	QuizCardTopicCapitals     QuizCardTopic = "capitals"
-	QuizCardTopicCountries    QuizCardTopic = "countries"
-	QuizCardTopicDistricts    QuizCardTopic = "districts"
-	QuizCardTopicFlags        QuizCardTopic = "flags"
-	QuizCardTopicMahallas     QuizCardTopic = "mahallas"
-	QuizCardTopicMavzes       QuizCardTopic = "mavzes"
-	QuizCardTopicRegions      QuizCardTopic = "regions"
+	QuizCardTopicAllDistricts  QuizCardTopic = "all-districts"
+	QuizCardTopicBuses         QuizCardTopic = "buses"
+	QuizCardTopicCapitals      QuizCardTopic = "capitals"
+	QuizCardTopicCountries     QuizCardTopic = "countries"
+	QuizCardTopicDistricts     QuizCardTopic = "districts"
+	QuizCardTopicFlags         QuizCardTopic = "flags"
+	QuizCardTopicMahallas      QuizCardTopic = "mahallas"
+	QuizCardTopicMavzes        QuizCardTopic = "mavzes"
+	QuizCardTopicMetroLines    QuizCardTopic = "metro-lines"
+	QuizCardTopicMetroNames    QuizCardTopic = "metro-names"
+	QuizCardTopicMetroStations QuizCardTopic = "metro-stations"
+	QuizCardTopicRegions       QuizCardTopic = "regions"
 )
 
 // Valid indicates whether the value is a known member of the QuizCardTopic enum.
@@ -385,6 +412,12 @@ func (e QuizCardTopic) Valid() bool {
 	case QuizCardTopicMahallas:
 		return true
 	case QuizCardTopicMavzes:
+		return true
+	case QuizCardTopicMetroLines:
+		return true
+	case QuizCardTopicMetroNames:
+		return true
+	case QuizCardTopicMetroStations:
 		return true
 	case QuizCardTopicRegions:
 		return true
@@ -1166,6 +1199,58 @@ type Metro struct {
 	Name Text `json:"name"`
 }
 
+// MetroLine defines model for MetroLine.
+type MetroLine struct {
+	Box Frame `json:"box"`
+
+	// Colour The line's colour on the metro's own scheme, `#rrggbb`; the game may tune it for dark.
+	//
+	// Example: #e5262b
+	Colour string `json:"colour"`
+
+	// D The track as an SVG path (`M x y L x y …`), from the first station to the last.
+	D string `json:"d"`
+
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name Text          `json:"name"`
+	Slug MetroLineSlug `json:"slug"`
+
+	// Stations In order along the line, from the first end to the other.
+	Stations []MetroStation `json:"stations"`
+}
+
+// MetroLineSlug defines model for MetroLine.Slug.
+type MetroLineSlug string
+
+// MetroMap Tashkent's metro (P1209) in the frame of `/v1/places/toshkent/map`: the same `width`
+// and `height`, the same units.
+type MetroMap struct {
+	Height float64 `json:"height"`
+
+	// Lines The four lines in the game's order: Chilonzor, O‘zbekiston, Yunusobod, the Circle line.
+	Lines []MetroLine `json:"lines"`
+
+	// Meetings Where two lines meet: the two stations a rider changes between, one on each line (Paxtakor and Alisher Navoiy, …; Chinor and Qipchoq, a paid change). The game draws each pair as two joined dots.
+	Meetings [][]string `json:"meetings"`
+
+	// Slug Example: toshkent
+	Slug  string  `json:"slug"`
+	Width float64 `json:"width"`
+}
+
+// MetroStation defines model for MetroStation.
+type MetroStation struct {
+	// Name A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
+	Name Text `json:"name"`
+
+	// Slug `metro-<name>`: the station's shape (a dot) and the `place` of the metro quizzes' items.
+	//
+	// Example: metro-paxtakor
+	Slug string  `json:"slug"`
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+}
+
 // MissedStreets defines model for MissedStreets.
 type MissedStreets struct {
 	// Map The player's map of these streets: POST /v1/games plays it, refreshed.
@@ -1510,7 +1595,7 @@ type QuizCard struct {
 	// Count How many places it asks.
 	Count int `json:"count"`
 
-	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`.
+	// Id `uz-regions`, `uz-districts`, `uz-<part slug>`; KADASTR: `mahallas-<district slug>`, `mavzes-<district slug>`; the world: `countries-<area>`, `flags-<area>`, `capitals-<area>` (`dunyo` or a continent); Tashkent's buses: `buses-toshkent`; Tashkent's metro: `metro-lines-toshkent`, `metro-stations-toshkent`, `metro-names-toshkent`.
 	Id string `json:"id"`
 
 	// Known How many of them this player knows.
@@ -1525,14 +1610,14 @@ type QuizCard struct {
 	// Steps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 	Steps QuizCardSteps `json:"steps"`
 
-	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number.
+	// Topic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209 1.2), drawn by `/v1/places/toshkent/metro`, three steps of one card, each asked one way only: `metro-lines` (step 1, "Qaysi liniya?": a station lit, the player picks its line among the four), `metro-stations` (step 2, "Bekatni top": a station named, the player taps its dot), `metro-names` (step 6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Not raced in a room yet (P1209 1.3).
 	Topic QuizCardTopic `json:"topic"`
 }
 
 // QuizCardSteps 2 for all-districts (the part first, then the district inside it) and for `dunyo`'s three (the continent first, then the country).
 type QuizCardSteps int
 
-// QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number.
+// QuizCardTopic What it asks, for the game to name it (with `area`'s name). `mahallas` (KADASTR, decision 0023): a district's mahallas, drawn by `/v1/places/{area}/mahallas`. `mavzes` (KADASTR, decision 0031): a district's mavzes, drawn by `/v1/places/{area}/mavzes`; a district has one only when it has 3 or more. A mavze is any name people use between tuman and mahalla (decision 0031): a kvartal or mavze, a massiv, a daha, an old part of the city, or in Qibray a shaharcha or village. `buses` (P1111 3.5): Tashkent's routes, drawn by `/v1/places/toshkent/buses`; asked only as name-it: the line is drawn, the player picks its number. The metro (P1209 1.2), drawn by `/v1/places/toshkent/metro`, three steps of one card, each asked one way only: `metro-lines` (step 1, "Qaysi liniya?": a station lit, the player picks its line among the four), `metro-stations` (step 2, "Bekatni top": a station named, the player taps its dot), `metro-names` (step 6, "Bu qaysi bekat?": a dot lit, the player picks its name among the nearest stations). Not raced in a room yet (P1209 1.3).
 type QuizCardTopic string
 
 // QuizItem defines model for QuizItem.
@@ -1548,7 +1633,7 @@ type QuizItem struct {
 	// Hint A name in the three languages. `ru` and `en` fall back to `uz` (street signs are in Uzbek Latin).
 	Hint *Text `json:"hint,omitempty"`
 
-	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages.
+	// Id The place's slug; its shape is in the area's drawing (`/v1/places/{area}/map`), or for two steps in its part's. A mahalla's id (`mahalla-<ref>`, KADASTR) is drawn in `/v1/places/{area}/mahallas`. A bus's id (`bus-131`) is its line in `/v1/places/toshkent/buses`; its `name` is its number in all three languages. A metro station's item is `metro-<name>` in `metro-stations`, `metroline-<name>` in `metro-lines` and `metroname-<name>` in `metro-names`, each with the station's name; the last two have `place` `metro-<name>`, the station's dot in `/v1/places/toshkent/metro`.
 	Id    string `json:"id"`
 	Known bool   `json:"known"`
 
@@ -2576,6 +2661,9 @@ type ServerInterface interface {
 	// GetMavzeMap KADASTR: a district's mavzes drawn in one frame (decision 0031).
 	// (GET /v1/places/{slug}/mavzes)
 	GetMavzeMap(w http.ResponseWriter, r *http.Request, slug Slug)
+	// GetMetroMap Tashkent's metro drawn on the city's map (P1209 1.1).
+	// (GET /v1/places/{slug}/metro)
+	GetMetroMap(w http.ResponseWriter, r *http.Request, slug Slug)
 	// GetPlaceShape A place's simplified boundary as GeoJSON, for the guess map.
 	// (GET /v1/places/{slug}/shape)
 	GetPlaceShape(w http.ResponseWriter, r *http.Request, slug Slug)
@@ -3778,6 +3866,32 @@ func (siw *ServerInterfaceWrapper) GetMavzeMap(w http.ResponseWriter, r *http.Re
 	handler.ServeHTTP(w, r)
 }
 
+// GetMetroMap operation middleware
+func (siw *ServerInterfaceWrapper) GetMetroMap(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "slug" -------------
+	var slug Slug
+
+	err = runtime.BindStyledParameterWithOptions("simple", "slug", r.PathValue("slug"), &slug, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "string", Format: "", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "slug", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetMetroMap(w, r, slug)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetPlaceShape operation middleware
 func (siw *ServerInterfaceWrapper) GetPlaceShape(w http.ResponseWriter, r *http.Request) {
 
@@ -4623,6 +4737,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/mahallas", wrapper.GetMahallaMap)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/mavzes", wrapper.GetMavzeMap)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/buses", wrapper.GetBusMap)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/places/{slug}/metro", wrapper.GetMetroMap)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games", wrapper.CreateGame)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/v1/games/{gameId}", wrapper.GetGame)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/v1/games/{gameId}/finish", wrapper.FinishGame)

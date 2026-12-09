@@ -59,6 +59,7 @@ container, migrations at start, then the worker and the API on :8131).
 | `internal/store` | sqlc output; never edit by hand |
 | `data/v0` | v0's panorama pools, the seed of the library |
 | `data/buses` | Tashkent's popular bus routes (`buses.json`: line, ends and main stops), from OpenStreetMap; how it was made is in `data/buses/README.md` |
+| `data/metro` | Tashkent's metro (`metro.json`: four lines, their tracks and 50 stations in order, the five meetings, the quizzes' order), from OpenStreetMap, names ours; how it was made and checked is in `data/metro/README.md`. Also the source of a round's nearest metro station and of a panorama's hardness |
 | `data/mavzes` | KADASTR: `mavzes.tsv`, the mavze of each Tashkent and Qibray mahalla, researched by hand (decision 0031) |
 
 KADASTR: `shafaq-tools border -mahallas <path>` redraws the Mirzo Ulug‘bek / Yashnobod border from the cadastre’s mahallas (decision 0023) and re-tags every panorama. `setup` uses the file named by `KADASTR_MAHALLAS` when present.
@@ -245,6 +246,22 @@ KADASTR: To remove decision 0023, unset `KADASTR_MAHALLAS`, delete `mahallas` ro
 
 `buses-toshkent` (topic `buses`, one step) quizzes the routes of `data/buses/buses.json` in the file's order, the busiest first; its items are `bus-<number>` in lower case (`bus-9t`), named by the number. It exists only when the file has routes and the place `toshkent` exists. The file is built into the binary: rebuild after changing it (restart after importing places). `GET /v1/places/toshkent/buses` draws every route in the frame of `/v1/places/toshkent/map` (the file's WGS 84 points go through Web Mercator and the map's `x0`, `y1`, `k`): the path, a `label` halfway along the line, its `box`, and the main stops. Any other place, or no routes, is a 404. Drawn once per process; browsers keep it a day.
 
+
+### Tashkent's metro
+
+Three quizzes (P1209, decision 0044), one per step of the metro card, each its own items so each
+keeps its own progress: `metro-lines-toshkent` (topic `metro-lines`, items `metroline-<x>`, place
+`metro-<x>`: a station lit, pick its line), `metro-stations-toshkent` (`metro-stations`, items
+`metro-<x>`: tap the named station's dot), `metro-names-toshkent` (`metro-names`, items
+`metroname-<x>`, place `metro-<x>`: name the lit dot). All 50 in the file's `order`, levels 5, 10,
+20, 50; only when the file parses and `toshkent` exists. `internal/places/metro.go` parses and
+checks the file once (line slugs as the contract names them, unique stations, meetings across two
+lines, `order` exactly the 50). `GET /v1/places/toshkent/metro` draws the tracks and stations in
+the frame of `/v1/places/toshkent/map` (`internal/places/city_frame.go`, shared with the buses);
+any other place is a 404; drawn once per process, cached a day. Rooms refuse the metro topics
+(`bad_input`) until P1209 1.3. The nearest metro after a round (`places.Lookup`, within 3 km) and
+a panorama's hardness (`RateHardness`) read the same 50 stations; migration 00029 removed the old
+49-station rows from `pois`.
 ### World atlas
 
 `shafaq-tools world` replaces the countries and plain land from `data/world/` in one

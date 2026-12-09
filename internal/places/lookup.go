@@ -34,13 +34,13 @@ type Info struct {
 	District *Text
 	City     *Text
 	Region   *Text
-	Metro    *Metro
+	Metro    *NearbyMetro
 	// The smallest place holding the point, by slug: the game shows its face. Empty in results
 	// saved before 2026-11-12.
 	Slug string `json:",omitempty"`
 }
 
-type Metro struct {
+type NearbyMetro struct {
 	Name Text
 	Km   float64
 }
@@ -89,12 +89,19 @@ func Lookup(ctx context.Context, q *store.Queries, p geo.Point) (Info, error) {
 		return info, err
 	}
 
-	m, err := q.NearestMetro(ctx, store.NearestMetroParams{Lat: p.Lat, Lon: p.Lon})
-	switch {
-	case err == nil && m.Km <= metroMaxKm:
-		info.Metro = &Metro{Name: NewText(m.NameUz, m.NameRu, ""), Km: m.Km}
-	case err != nil && !errors.Is(err, pgx.ErrNoRows):
-		return info, err
-	}
+	info.Metro = nearestMetro(p)
 	return info, nil
+}
+
+func nearestMetro(p geo.Point) *NearbyMetro {
+	var nearest *NearbyMetro
+	for _, line := range Metro().Lines {
+		for _, station := range line.Stations {
+			km := geo.DistanceKm(p, geo.Point{Lat: station.At[1], Lon: station.At[0]})
+			if km <= metroMaxKm && (nearest == nil || km < nearest.Km) {
+				nearest = &NearbyMetro{Name: station.Name, Km: km}
+			}
+		}
+	}
+	return nearest
 }

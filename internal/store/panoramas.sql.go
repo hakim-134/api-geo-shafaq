@@ -7,6 +7,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 )
 
@@ -137,8 +138,12 @@ func (q *Queries) PanoramaOpened(ctx context.Context, id int64) error {
 }
 
 const rateHardness = `-- name: RateHardness :execrows
+WITH stations AS MATERIALIZED (
+    SELECT ST_SetSRID(ST_MakePoint((coord->>0)::float8, (coord->>1)::float8), 4326)::geography AS pos
+    FROM jsonb_path_query($1::jsonb, '$.lines[*].stations[*].at') AS station(coord)
+)
 UPDATE panoramas p
-SET hardness = 0.45 * least(coalesce((SELECT min(ST_Distance(p.pos::geography, m.pos::geography)) FROM pois m WHERE m.kind = 'metro'), 99999) / 4000, 1)
+SET hardness = 0.45 * least(coalesce((SELECT min(ST_Distance(p.pos::geography, s.pos)) FROM stations s), 99999) / 4000, 1)
              + 0.40 * least(coalesce((SELECT min(ST_Distance(p.pos::geography, ST_Centroid(c.geom)::geography)) FROM places c WHERE c.kind = 'city'), 99999) / 12000, 1)
              + 0.15 * (p.street_id IS NULL)::int
 WHERE p.hardness IS NULL
@@ -146,8 +151,8 @@ WHERE p.hardness IS NULL
 
 // How hard a place is to guess, 0 to 1. Near a metro station, in the middle of a town, on a named
 // street: easy. Far from all that: hard. Later, how far players really guess there.
-func (q *Queries) RateHardness(ctx context.Context) (int64, error) {
-	result, err := q.db.Exec(ctx, rateHardness)
+func (q *Queries) RateHardness(ctx context.Context, metro json.RawMessage) (int64, error) {
+	result, err := q.db.Exec(ctx, rateHardness, metro)
 	if err != nil {
 		return 0, err
 	}

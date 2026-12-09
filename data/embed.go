@@ -1,10 +1,12 @@
 // Package data holds seed data that ships inside the binaries.
 //
 //	v0/locations.json  680 exact Yandex panorama positions all over Uzbekistan (v0's pool)
-//	v0/tashkent.json   185 main Tashkent streets with 2 356 points, and 49 metro stations
+//	v0/tashkent.json   177 main Tashkent streets with 2 350 points
 //	                   (© OpenStreetMap contributors, ODbL)
 //	buses/buses.json   Tashkent's popular bus routes: line, from, to and main stops
 //	                   (© OpenStreetMap contributors, ODbL; see buses/README.md)
+//	metro/metro.json   Tashkent’s metro tracks, stations and transfers
+//	                   (© OpenStreetMap contributors, ODbL; see metro/README.md)
 //	mavzes/mavzes.tsv  KADASTR: the mavze of each Tashkent and Qibray mahalla, researched by
 //	                   hand (decision 0031); names only, no borders
 package data
@@ -26,3 +28,8 @@ var World embed.FS
 //
 //go:embed buses/buses.json
 var Buses []byte
+
+// Metro is metro/metro.json.
+//
+//go:embed metro/metro.json
+var Metro []byte

@@ -310,6 +310,23 @@ func TestSetQuizChecksTheQuiz(t *testing.T) {
 	}
 }
 
+func TestRoomRefusesMetroQuizzes(t *testing.T) {
+	f := newRace(t, 1)
+	for _, topic := range []string{learn.TopicMetroLines, learn.TopicMetroStations, learn.TopicMetroNames} {
+		id := topic + "-toshkent"
+		f.hub.Quizzes = fakeQuizzes{id: {Topic: topic, Levels: []int{5}, Items: raceItems("station-", "station-", 5)}}
+		for _, kind := range []string{QuizFind, QuizName} {
+			q := Quiz{ID: id, Size: 5, Kind: kind}
+			if err := f.rm.SetQuiz(t.Context(), f.ids[0], &q); !errors.Is(err, game.ErrBadInput) {
+				t.Fatalf("set %+v: %v", q, err)
+			}
+			if _, err := f.hub.Create(t.Context(), Who{ID: f.ids[0]}, "city", nil, &q); !errors.Is(err, game.ErrBadInput) {
+				t.Fatalf("create with %+v: %v", q, err)
+			}
+		}
+	}
+}
+
 func TestBackToStreetsClearsTheRace(t *testing.T) {
 	f := newRace(t, 1)
 	ctx := context.Background()

@@ -122,7 +122,10 @@ func (h *Hub) quiz(ctx context.Context, q Quiz) (Quiz, learn.RaceQuiz, error) {
 	if !slices.Contains(rq.Levels, q.Size) || q.Size > len(rq.Items) {
 		return q, rq, game.ErrBadInput
 	}
-	if rq.Topic == learn.TopicBuses {
+	switch rq.Topic {
+	case learn.TopicMetroLines, learn.TopicMetroStations, learn.TopicMetroNames:
+		return q, rq, game.ErrBadInput
+	case learn.TopicBuses:
 		q.Kind = QuizName
 	}
 	return q, rq, nil

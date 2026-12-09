@@ -28,12 +28,6 @@ type v0Tashkent struct {
 		Ru     string       `json:"ru"`
 		Points [][2]float64 `json:"points"`
 	} `json:"streets"`
-	Metro []struct {
-		Uz  string  `json:"uz"`
-		Ru  string  `json:"ru"`
-		Lat float64 `json:"lat"`
-		Lon float64 `json:"lon"`
-	} `json:"metro"`
 }
 
 // ruTypes go first in a Russian street name, as Tashkent says it and Yandex's map writes it:
@@ -59,7 +53,7 @@ func YandexRef(lat, lon float64) string {
 }
 
 // ImportV0 puts v0's pools into the library as Yandex panoramas: the 680 points all over the
-// country, and Tashkent's 177 main streets with their points and the metro stations. Places
+// country, and Tashkent's 177 main streets with their points. Places
 // must be imported first; they name the city the streets belong to.
 func ImportV0(ctx context.Context, pool *pgxpool.Pool) error {
 	var locs v0Locations
@@ -102,12 +96,7 @@ func ImportV0(ctx context.Context, pool *pgxpool.Pool) error {
 				n++
 			}
 		}
-		for _, m := range tk.Metro {
-			if err := q.UpsertMetro(ctx, store.UpsertMetroParams{NameUz: m.Uz, NameRu: m.Ru, Lat: m.Lat, Lon: m.Lon}); err != nil {
-				return err
-			}
-		}
-		slog.Info("v0 pools imported", "points", len(locs.Points), "streets", len(tk.Streets), "street_points", n, "metro", len(tk.Metro))
+		slog.Info("v0 pools imported", "points", len(locs.Points), "streets", len(tk.Streets), "street_points", n)
 		return Tag(ctx, q, false)
 	})
 }
@@ -122,7 +111,7 @@ func Tag(ctx context.Context, q *store.Queries, all bool) error {
 	if err != nil {
 		return err
 	}
-	rated, err := q.RateHardness(ctx)
+	rated, err := q.RateHardness(ctx, data.Metro)
 	if err != nil {
 		return err
 	}

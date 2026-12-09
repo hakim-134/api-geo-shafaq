@@ -53,24 +53,11 @@ WHERE ST_DWithin(p.pos::geography, ST_SetSRID(ST_MakePoint(@lon::float8, @lat::f
 ORDER BY p.pos <-> ST_SetSRID(ST_MakePoint(@lon::float8, @lat::float8), 4326)
 LIMIT 1;
 
--- name: NearestMetro :one
-SELECT name_uz, name_ru,
-       (ST_DistanceSphere(pos, ST_SetSRID(ST_MakePoint(@lon::float8, @lat::float8), 4326)) / 1000)::float8 AS km
-FROM pois
-WHERE kind = 'metro'
-ORDER BY pos <-> ST_SetSRID(ST_MakePoint(@lon::float8, @lat::float8), 4326)
-LIMIT 1;
-
 -- name: UpsertStreet :one
 INSERT INTO streets (place_id, name_uz, name_ru)
 VALUES (@place_id, @name_uz, @name_ru)
 ON CONFLICT (place_id, name_uz) DO UPDATE SET name_ru = excluded.name_ru
 RETURNING id;
-
--- name: UpsertMetro :exec
-INSERT INTO pois (kind, name_uz, name_ru, pos)
-VALUES ('metro', @name_uz, @name_ru, ST_SetSRID(ST_MakePoint(@lon::float8, @lat::float8), 4326))
-ON CONFLICT (kind, name_uz) DO UPDATE SET name_ru = excluded.name_ru, pos = excluded.pos;
 
 -- name: PlaceShape :one
 SELECT slug, ST_AsGeoJSON(geom_simple, 4)::text AS geojson FROM places WHERE slug = @slug;

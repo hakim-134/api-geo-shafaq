@@ -28,11 +28,12 @@ type Service struct {
 	mu           sync.Mutex
 	local, world []definition
 	buses        []places.BusRoute
+	metro        *places.MetroNetwork
 }
 
-// New serves the quizzes; buses are Tashkent's routes for the bus quiz (none: no bus quiz).
-func New(pool *pgxpool.Pool, buses []places.BusRoute) *Service {
-	return &Service{pool: pool, q: store.New(pool), buses: buses}
+// New serves the geography quizzes, including Tashkent's transport quizzes when supplied.
+func New(pool *pgxpool.Pool, buses []places.BusRoute, metro *places.MetroNetwork) *Service {
+	return &Service{pool: pool, q: store.New(pool), buses: buses, metro: metro}
 }
 
 func (s *Service) quizzes(ctx context.Context) ([]definition, error) {
@@ -76,7 +77,8 @@ func (s *Service) localQuizzes(ctx context.Context) ([]definition, error) {
 		return nil, err
 	}
 	defs = append(defs, mahallaQuizzes(mahallas, mavzes)...)
-	s.local = append(defs, busQuizzes(s.buses, rows)...)
+	defs = append(defs, busQuizzes(s.buses, rows)...)
+	s.local = append(defs, metroQuizzes(s.metro, rows)...)
 	return s.local, nil
 }
 

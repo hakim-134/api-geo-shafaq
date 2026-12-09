@@ -25,7 +25,7 @@ func TestParseBuses(t *testing.T) {
 
 func TestDrawBuses(t *testing.T) {
 	// The frame puts Web Mercator (-1 000 000, 1 000 000) at the top left, 1 unit per km.
-	f := BusFrame{X0: -1e6, Y1: 1e6, K: 0.001, Width: 2000, Height: 2000}
+	f := CityFrame{X0: -1e6, Y1: 1e6, K: 0.001, Width: 2000, Height: 2000}
 	r := BusRoute{Number: "1", Line: [][2]float64{{0, 0}, {0.01, 0}, {0.04, 0}}, Stops: []BusStop{{At: [2]float64{0, 0}}}}
 	d := DrawBuses([]BusRoute{r}, f)[0]
 	near := func(a, b float64) bool { return math.Abs(a-b) < 0.01 }

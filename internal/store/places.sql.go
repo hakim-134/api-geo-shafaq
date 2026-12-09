@@ -120,33 +120,6 @@ func (q *Queries) ListPlaces(ctx context.Context) ([]ListPlacesRow, error) {
 	return items, nil
 }
 
-const nearestMetro = `-- name: NearestMetro :one
-SELECT name_uz, name_ru,
-       (ST_DistanceSphere(pos, ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 4326)) / 1000)::float8 AS km
-FROM pois
-WHERE kind = 'metro'
-ORDER BY pos <-> ST_SetSRID(ST_MakePoint($1::float8, $2::float8), 4326)
-LIMIT 1
-`
-
-type NearestMetroParams struct {
-	Lon float64
-	Lat float64
-}
-
-type NearestMetroRow struct {
-	NameUz string
-	NameRu string
-	Km     float64
-}
-
-func (q *Queries) NearestMetro(ctx context.Context, arg NearestMetroParams) (NearestMetroRow, error) {
-	row := q.db.QueryRow(ctx, nearestMetro, arg.Lon, arg.Lat)
-	var i NearestMetroRow
-	err := row.Scan(&i.NameUz, &i.NameRu, &i.Km)
-	return i, err
-}
-
 const nearestStreet = `-- name: NearestStreet :one
 SELECT s.id, s.name_uz, s.name_ru
 FROM panoramas p
@@ -470,29 +443,6 @@ func (q *Queries) SurroundingPlace(ctx context.Context, slug string) (string, er
 	var slug_2 string
 	err := row.Scan(&slug_2)
 	return slug_2, err
-}
-
-const upsertMetro = `-- name: UpsertMetro :exec
-INSERT INTO pois (kind, name_uz, name_ru, pos)
-VALUES ('metro', $1, $2, ST_SetSRID(ST_MakePoint($3::float8, $4::float8), 4326))
-ON CONFLICT (kind, name_uz) DO UPDATE SET name_ru = excluded.name_ru, pos = excluded.pos
-`
-
-type UpsertMetroParams struct {
-	NameUz string
-	NameRu string
-	Lon    float64
-	Lat    float64
-}
-
-func (q *Queries) UpsertMetro(ctx context.Context, arg UpsertMetroParams) error {
-	_, err := q.db.Exec(ctx, upsertMetro,
-		arg.NameUz,
-		arg.NameRu,
-		arg.Lon,
-		arg.Lat,
-	)
-	return err
 }
 
 const upsertPlace = `-- name: UpsertPlace :one

@@ -68,10 +68,6 @@ func ParseBuses(b []byte) ([]BusRoute, error) {
 	return routes, nil
 }
 
-// BusFrame is what PlaceMapShapes says about a place's frame: its origin in Web Mercator,
-// the scale and the drawing's size.
-type BusFrame struct{ X0, Y1, K, Width, Height float64 }
-
 // DrawnBus is a route in the frame of the place map: the SVG path, a point halfway along the
 // line, the line's bounding box, and the stops.
 type DrawnBus struct {
@@ -82,17 +78,9 @@ type DrawnBus struct {
 	Stops          [][2]float64
 }
 
-const mercatorR = 6378137.0
-
-func (f BusFrame) project(p [2]float64) (x, y float64) {
-	mx := mercatorR * p[0] * math.Pi / 180
-	my := mercatorR * math.Log(math.Tan(math.Pi/4+p[1]*math.Pi/360))
-	return (mx - f.X0) * f.K, (f.Y1 - my) * f.K
-}
-
 // DrawBuses puts the routes into the frame of /v1/places/toshkent/map. A line that leaves the
 // city runs past the frame.
-func DrawBuses(routes []BusRoute, f BusFrame) []DrawnBus {
+func DrawBuses(routes []BusRoute, f CityFrame) []DrawnBus {
 	out := make([]DrawnBus, len(routes))
 	for i, r := range routes {
 		d := DrawnBus{Route: r}

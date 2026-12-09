@@ -1,0 +1,73 @@
+{
+"osm": "2026-12-09T13:59:16Z",
+"lines": [
+ {"slug": "chilonzor", "name": {"uz": "Chilonzor yo‘li", "ru": "Чиланзарская линия", "en": "Chilonzor line"}, "colour": "#e5262b", "osm": 2456703,
+  "stations": [
+   {"slug": "metro-buyuk-ipak-yoli", "name": {"uz": "Buyuk Ipak Yo‘li", "ru": "Буюк Ипак Йули", "en": "Buyuk Ipak Yo‘li"}, "at": [69.32853, 41.32618], "osm": 1950953610},
+   {"slug": "metro-pushkin", "name": {"uz": "Pushkin", "ru": "Пушкинская", "en": "Pushkin"}, "at": [69.31039, 41.32176], "osm": 5184193368},
+   {"slug": "metro-hamid-olimjon", "name": {"uz": "Hamid Olimjon", "ru": "Хамида Алимджана", "en": "Hamid Olimjon"}, "at": [69.29513, 41.31794], "osm": 5184193374},
+   {"slug": "metro-amir-temur-xiyoboni", "name": {"uz": "Amir Temur Xiyoboni", "ru": "Амир Темур хиёбони", "en": "Amir Temur Xiyoboni"}, "at": [69.28254, 41.31239], "osm": 5174795716},
+   {"slug": "metro-mustaqillik-maydoni", "name": {"uz": "Mustaqillik Maydoni", "ru": "Площадь Мустакиллик", "en": "Mustaqillik Maydoni"}, "at": [69.27052, 41.31519], "osm": 5184193365},
+   {"slug": "metro-paxtakor", "name": {"uz": "Paxtakor", "ru": "Пахтакор", "en": "Paxtakor"}, "at": [69.25444, 41.31794], "osm": 5185753349},
+   {"slug": "metro-xalqlar-dostligi", "name": {"uz": "Xalqlar Do‘stligi", "ru": "Дружба народов", "en": "Xalqlar Do‘stligi"}, "at": [69.24271, 41.31165], "osm": 5185753351},
+   {"slug": "metro-milliy-bog", "name": {"uz": "Milliy Bog‘", "ru": "Национальный парк", "en": "Milliy Bog‘"}, "at": [69.23538, 41.30314], "osm": 5185753353},
+   {"slug": "metro-novza", "name": {"uz": "Novza", "ru": "Новза", "en": "Novza"}, "at": [69.22308, 41.29149], "osm": 5185753355},
+   {"slug": "metro-mirzo-ulugbek", "name": {"uz": "Mirzo Ulug‘bek", "ru": "Мирзо Улугбек", "en": "Mirzo Ulug‘bek"}, "at": [69.2125, 41.28208], "osm": 5185753356},
+   {"slug": "metro-chilonzor", "name": {"uz": "Chilonzor", "ru": "Чиланзар", "en": "Chilonzor"}, "at": [69.20478, 41.27425], "osm": 5185726873},
+   {"slug": "metro-olmazor", "name": {"uz": "Olmazor", "ru": "Алмазар", "en": "Olmazor"}, "at": [69.19599, 41.25627], "osm": 5185726874},
+   {"slug": "metro-choshtepa", "name": {"uz": "Choshtepa", "ru": "Чаштепа", "en": "Choshtepa"}, "at": [69.19627, 41.23784], "osm": 10541839545},
+   {"slug": "metro-ozgarish", "name": {"uz": "O‘zgarish", "ru": "Узгариш", "en": "O‘zgarish"}, "at": [69.20417, 41.22698], "osm": 10541839543},
+   {"slug": "metro-sergeli", "name": {"uz": "Sergeli", "ru": "Сергели", "en": "Sergeli"}, "at": [69.20909, 41.22023], "osm": 10541839548},
+   {"slug": "metro-yangihayot", "name": {"uz": "Yangihayot", "ru": "Янгихаёт", "en": "Yangihayot"}, "at": [69.21426, 41.21313], "osm": 10541839550},
+   {"slug": "metro-chinor", "name": {"uz": "Chinor", "ru": "Чинар", "en": "Chinor"}, "at": [69.21918, 41.20629], "osm": 10541839547}
+  ],
+  "line": [[69.32853, 41.32618], [69.32559, 41.32582], [69.32157, 41.32513], [69.31209, 41.32235], [69.30934, 41.32142], [69.30695, 41.32116], [69.30333, 41.32131], [69.30118, 41.32074], [69.2986, 41.31945], [69.28043, 41.31147], [69.27925, 41.31143], [69.27802, 41.31162], [69.27658, 41.31232], [69.27499, 41.31373], [69.27424, 41.3141], [69.26383, 41.31706], [69.26205, 41.31733], [69.25177, 41.31809], [69.24985, 41.31783], [69.24838, 41.31731], [69.24675, 41.31632], [69.24624, 41.31587], [69.24456, 41.31344], [69.24074, 41.30984], [69.23396, 41.3013], [69.23065, 41.29781], [69.22626, 41.29428], [69.22308, 41.29149], [69.22159, 41.29001], [69.21535, 41.28443], [69.2125, 41.28208], [69.20699, 41.27687], [69.20424, 41.27355], [69.20269, 41.27099], [69.19624, 41.25898], [69.19598, 41.25609], [69.19599, 41.25382], [69.19623, 41.25267], [69.19727, 41.25027], [69.19735, 41.24944], [69.19703, 41.24852], [69.19535, 41.24644], [69.19502, 41.24562], [69.19504, 41.24008], [69.19543, 41.23905], [69.19627, 41.23784], [69.20155, 41.23072], [69.21918, 41.20629]]},
+ {"slug": "ozbekiston", "name": {"uz": "O‘zbekiston yo‘li", "ru": "Узбекистанская линия", "en": "O‘zbekiston line"}, "colour": "#1f6fd1", "osm": 2460690,
+  "stations": [
+   {"slug": "metro-beruniy", "name": {"uz": "Beruniy", "ru": "Беруни", "en": "Beruniy"}, "at": [69.20663, 41.34536], "osm": 5194171823},
+   {"slug": "metro-tinchlik", "name": {"uz": "Tinchlik", "ru": "Тинчлик", "en": "Tinchlik"}, "at": [69.21884, 41.33251], "osm": 5194171824},
+   {"slug": "metro-chorsu", "name": {"uz": "Chorsu", "ru": "Чорсу", "en": "Chorsu"}, "at": [69.23631, 41.32578], "osm": 5194171827},
+   {"slug": "metro-gafur-gulom", "name": {"uz": "G‘afur G‘ulom", "ru": "Гафура Гуляма", "en": "G‘afur G‘ulom"}, "at": [69.24548, 41.32801], "osm": 5194171829},
+   {"slug": "metro-alisher-navoiy", "name": {"uz": "Alisher Navoiy", "ru": "Алишера Навои", "en": "Alisher Navoiy"}, "at": [69.25447, 41.31967], "osm": 5185753345},
+   {"slug": "metro-ozbekiston", "name": {"uz": "O‘zbekiston", "ru": "Узбекистанская", "en": "O‘zbekiston"}, "at": [69.25356, 41.31241], "osm": 5185762197},
+   {"slug": "metro-kosmonavtlar", "name": {"uz": "Kosmonavtlar", "ru": "Космонавтов", "en": "Kosmonavtlar"}, "at": [69.26417, 41.30536], "osm": 5185762195},
+   {"slug": "metro-oybek", "name": {"uz": "Oybek", "ru": "Айбек", "en": "Oybek"}, "at": [69.27378, 41.29832], "osm": 5174740623},
+   {"slug": "metro-toshkent", "name": {"uz": "Toshkent", "ru": "Ташкент", "en": "Toshkent"}, "at": [69.2869, 41.29284], "osm": 5185798527},
+   {"slug": "metro-mashinasozlar", "name": {"uz": "Mashinasozlar", "ru": "Машиностроителей", "en": "Mashinasozlar"}, "at": [69.3047, 41.2991], "osm": 5194171831},
+   {"slug": "metro-dostlik", "name": {"uz": "Do‘stlik", "ru": "Дустлик", "en": "Do‘stlik"}, "at": [69.32187, 41.29381], "osm": 5194171833}
+  ],
+  "line": [[69.20663, 41.34536], [69.20558, 41.34339], [69.20551, 41.34281], [69.205, 41.34139], [69.2049, 41.34076], [69.20515, 41.34031], [69.23114, 41.32554], [69.23223, 41.32531], [69.23525, 41.32546], [69.23742, 41.32621], [69.24394, 41.3278], [69.2452, 41.32801], [69.24657, 41.32801], [69.24891, 41.32772], [69.25016, 41.32742], [69.25438, 41.32522], [69.25479, 41.32471], [69.25499, 41.32405], [69.25357, 41.31302], [69.25336, 41.3097], [69.25386, 41.3084], [69.25449, 41.30775], [69.25563, 41.30708], [69.25661, 41.30681], [69.261, 41.30623], [69.26643, 41.30473], [69.26702, 41.30446], [69.26796, 41.30379], [69.28018, 41.29233], [69.28216, 41.29157], [69.28437, 41.29148], [69.28512, 41.29164], [69.28815, 41.29362], [69.28943, 41.29422], [69.2943, 41.29719], [69.29626, 41.29862], [69.29741, 41.29914], [69.29902, 41.29953], [69.30139, 41.29962], [69.30958, 41.29829], [69.31366, 41.29696], [69.31951, 41.29462], [69.32187, 41.29381]]},
+ {"slug": "yunusobod", "name": {"uz": "Yunusobod yo‘li", "ru": "Юнусабадская линия", "en": "Yunusobod line"}, "colour": "#1e9e4a", "osm": 2458136,
+  "stations": [
+   {"slug": "metro-mingorik", "name": {"uz": "Mingo‘rik", "ru": "Мингурюк", "en": "Mingo‘rik"}, "at": [69.27479, 41.29985], "osm": 5174740621},
+   {"slug": "metro-yunus-rajabiy", "name": {"uz": "Yunus Rajabiy", "ru": "Юнус Раджаби", "en": "Yunus Rajabiy"}, "at": [69.28322, 41.31416], "osm": 5174795719},
+   {"slug": "metro-abdulla-qodiriy", "name": {"uz": "Abdulla Qodiriy", "ru": "Абдуллы Кадыри", "en": "Abdulla Qodiriy"}, "at": [69.28192, 41.3208], "osm": 5174795715},
+   {"slug": "metro-minor", "name": {"uz": "Minor", "ru": "Минор", "en": "Minor"}, "at": [69.28345, 41.32725], "osm": 5174795713},
+   {"slug": "metro-bodomzor", "name": {"uz": "Bodomzor", "ru": "Бадамзар", "en": "Bodomzor"}, "at": [69.28468, 41.33755], "osm": 5174795711},
+   {"slug": "metro-shahriston", "name": {"uz": "Shahriston", "ru": "Шахристан", "en": "Shahriston"}, "at": [69.28825, 41.35376], "osm": 5174795709},
+   {"slug": "metro-yunusobod", "name": {"uz": "Yunusobod", "ru": "Юнусабад", "en": "Yunusobod"}, "at": [69.29247, 41.36694], "osm": 6761195243},
+   {"slug": "metro-turkiston", "name": {"uz": "Turkiston", "ru": "Туркестан", "en": "Turkiston"}, "at": [69.29618, 41.37786], "osm": 7862012476}
+  ],
+  "line": [[69.27479, 41.29985], [69.27918, 41.30272], [69.2831, 41.30577], [69.28637, 41.30913], [69.28669, 41.3098], [69.28677, 41.31085], [69.28662, 41.31143], [69.28605, 41.31219], [69.28515, 41.31296], [69.28193, 41.3151], [69.28125, 41.31601], [69.28157, 41.31923], [69.28277, 41.32503], [69.28339, 41.32622], [69.28402, 41.33194], [69.28427, 41.33308], [69.28441, 41.33639], [69.28632, 41.34611], [69.28798, 41.35226], [69.28912, 41.35809], [69.28943, 41.3602], [69.28888, 41.36223], [69.2889, 41.36302], [69.28944, 41.36407], [69.29197, 41.36634], [69.2932, 41.36793], [69.29364, 41.36906], [69.29618, 41.37786]]},
+ {"slug": "halqa", "name": {"uz": "Halqa yo‘li", "ru": "Кольцевая линия", "en": "Circle line"}, "colour": "#8e44d9", "osm": 11649100,
+  "stations": [
+   {"slug": "metro-texnopark", "name": {"uz": "Texnopark", "ru": "Технопарк", "en": "Texnopark"}, "at": [69.32375, 41.29473], "osm": 7926229128},
+   {"slug": "metro-yashnobod", "name": {"uz": "Yashnobod", "ru": "Яшнабад", "en": "Yashnobod"}, "at": [69.35016, 41.2973], "osm": 7926229126},
+   {"slug": "metro-tuzel", "name": {"uz": "Tuzel", "ru": "Тузель", "en": "Tuzel"}, "at": [69.35635, 41.29175], "osm": 6011988808},
+   {"slug": "metro-olmos", "name": {"uz": "Olmos", "ru": "Алмас", "en": "Olmos"}, "at": [69.36031, 41.28139], "osm": 7910116726},
+   {"slug": "metro-rohat", "name": {"uz": "Rohat", "ru": "Рахат", "en": "Rohat"}, "at": [69.36447, 41.26498], "osm": 7910116727},
+   {"slug": "metro-yangiobod", "name": {"uz": "Yangiobod", "ru": "Янгиабад", "en": "Yangiobod"}, "at": [69.3584, 41.25616], "osm": 7910174392},
+   {"slug": "metro-qoyliq", "name": {"uz": "Qo‘yliq", "ru": "Куйлюк", "en": "Qo‘yliq"}, "at": [69.32646, 41.23742], "osm": 7926229127},
+   {"slug": "metro-matonat", "name": {"uz": "Matonat", "ru": "Матонат", "en": "Matonat"}, "at": [69.30773, 41.24454], "osm": 10846611081},
+   {"slug": "metro-qiyot", "name": {"uz": "Qiyot", "ru": "Киёт", "en": "Qiyot"}, "at": [69.29922, 41.24453], "osm": 9972849128},
+   {"slug": "metro-tolariq", "name": {"uz": "Tolariq", "ru": "Таларык", "en": "Tolariq"}, "at": [69.28449, 41.24456], "osm": 10846611078},
+   {"slug": "metro-xonobod", "name": {"uz": "Xonobod", "ru": "Ханабад", "en": "Xonobod"}, "at": [69.27017, 41.22969], "osm": 10050570440},
+   {"slug": "metro-quruvchilar", "name": {"uz": "Quruvchilar", "ru": "Строителей", "en": "Quruvchilar"}, "at": [69.26006, 41.2215], "osm": 10846176131},
+   {"slug": "metro-turon", "name": {"uz": "Turon", "ru": "Турон", "en": "Turon"}, "at": [69.23361, 41.21053], "osm": 11534936798},
+   {"slug": "metro-qipchoq", "name": {"uz": "Qipchoq", "ru": "Кипчак", "en": "Qipchoq"}, "at": [69.2209, 41.20526], "osm": 11534936796}
+  ],
+  "line": [[69.32375, 41.29473], [69.33269, 41.29684], [69.3342, 41.29759], [69.33635, 41.29842], [69.33893, 41.30055], [69.33983, 41.30099], [69.34088, 41.3012], [69.3432, 41.30119], [69.3446, 41.30073], [69.35207, 41.29609], [69.35344, 41.29484], [69.35797, 41.29014], [69.35866, 41.28926], [69.3593, 41.28769], [69.36193, 41.27215], [69.36231, 41.27131], [69.36285, 41.27058], [69.36514, 41.26861], [69.3655, 41.26787], [69.36558, 41.2671], [69.36529, 41.26621], [69.36086, 41.25963], [69.35578, 41.25235], [69.35446, 41.25085], [69.35218, 41.24914], [69.34913, 41.24746], [69.34761, 41.24679], [69.33971, 41.24454], [69.33824, 41.24393], [69.33675, 41.24283], [69.33375, 41.23975], [69.33285, 41.23916], [69.32877, 41.23775], [69.32572, 41.23735], [69.3245, 41.23734], [69.32346, 41.23754], [69.32116, 41.23855], [69.31535, 41.24334], [69.31371, 41.24409], [69.31216, 41.24445], [69.31098, 41.24453], [69.28039, 41.24461], [69.27875, 41.24433], [69.27766, 41.24373], [69.27691, 41.24291], [69.27155, 41.23221], [69.26852, 41.22673], [69.26738, 41.22546], [69.265, 41.22361], [69.26376, 41.22301], [69.2209, 41.20526]]}
+],
+"meetings": [["metro-paxtakor", "metro-alisher-navoiy"], ["metro-amir-temur-xiyoboni", "metro-yunus-rajabiy"], ["metro-oybek", "metro-mingorik"], ["metro-dostlik", "metro-texnopark"], ["metro-chinor", "metro-qipchoq"]],
+"order": ["metro-chorsu", "metro-mustaqillik-maydoni", "metro-bodomzor", "metro-paxtakor", "metro-alisher-navoiy", "metro-amir-temur-xiyoboni", "metro-yunus-rajabiy", "metro-chilonzor", "metro-toshkent", "metro-mingorik", "metro-kosmonavtlar", "metro-oybek", "metro-yunusobod", "metro-novza", "metro-buyuk-ipak-yoli", "metro-texnopark", "metro-olmazor", "metro-milliy-bog", "metro-beruniy", "metro-minor", "metro-xalqlar-dostligi", "metro-mirzo-ulugbek", "metro-hamid-olimjon", "metro-pushkin", "metro-gafur-gulom", "metro-tinchlik", "metro-ozbekiston", "metro-dostlik", "metro-mashinasozlar", "metro-abdulla-qodiriy", "metro-shahriston", "metro-turkiston", "metro-chinor", "metro-qipchoq", "metro-sergeli", "metro-choshtepa", "metro-ozgarish", "metro-yangihayot", "metro-yashnobod", "metro-tuzel", "metro-olmos", "metro-rohat", "metro-yangiobod", "metro-qoyliq", "metro-matonat", "metro-qiyot", "metro-tolariq", "metro-xonobod", "metro-quruvchilar", "metro-turon"]
+}

@@ -56,6 +56,7 @@ type Server struct {
 	world     worldCache
 	faces     faceCache
 	buses     busDrawing
+	metro     metroDrawing
 	mahallas  sync.Map // KADASTR: decision 0023. District slug and face kind to *mahallaDrawing.
 
 	cookieName   string
@@ -79,6 +80,8 @@ type Deps struct {
 	WarmWorld bool
 	// Buses are Tashkent's routes; nil means the embedded data/buses/buses.json.
 	Buses []places.BusRoute
+	// Metro is Tashkent's network; nil selects the embedded data/metro/metro.json.
+	Metro *places.MetroNetwork
 }
 
 // New builds the API's handler: the generated routes, wrapped in the middleware.
@@ -97,7 +100,11 @@ func New(d Deps) http.Handler {
 	if s.buses.routes == nil {
 		s.buses.routes = places.Buses()
 	}
-	s.learn = learn.New(d.DB, s.buses.routes)
+	s.metro.network = d.Metro
+	if s.metro.network == nil {
+		s.metro.network = places.Metro()
+	}
+	s.learn = learn.New(d.DB, s.buses.routes, s.metro.network)
 	origins := Origins(d.Config.WebOrigins)
 	s.origins = origins
 	if d.WarmWorld {

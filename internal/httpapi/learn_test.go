@@ -97,7 +97,8 @@ func TestLearnProgress(t *testing.T) {
 	streak(2, 3, 1)
 	var list oapi.QuizList
 	get("", &list)
-	if len(list.Quizzes) != 4 || list.Quizzes[1].Id != "uz-districts" || list.Quizzes[1].Known != 5 || list.Quizzes[2].Id != "uz-buxoro" {
+	if len(list.Quizzes) != 7 || list.Quizzes[1].Id != "uz-districts" || list.Quizzes[1].Known != 5 || list.Quizzes[2].Id != "uz-buxoro" ||
+		list.Quizzes[4].Id != "metro-lines-toshkent" || list.Quizzes[5].Id != "metro-stations-toshkent" || list.Quizzes[6].Id != "metro-names-toshkent" {
 		t.Fatal(list)
 	}
 	get("/uz-districts", &quiz)
