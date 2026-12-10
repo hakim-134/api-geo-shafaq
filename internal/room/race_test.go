@@ -326,7 +326,7 @@ func TestMetroQuizzesRaceWithTheirOwnKindAndClock(t *testing.T) {
 		{learn.TopicMetroLines, QuizName, 10 * time.Second},
 		{learn.TopicMetroStations, QuizFind, 15 * time.Second},
 		{learn.TopicMetroMeetings, QuizFind, 15 * time.Second},
-		{learn.TopicMetroNeighbours, QuizFind, 20 * time.Second},
+		{learn.TopicMetroNeighbours, QuizName, 20 * time.Second},
 		{learn.TopicMetroOrder, QuizName, 60 * time.Second},
 		{learn.TopicMetroNames, QuizName, 10 * time.Second},
 	} {

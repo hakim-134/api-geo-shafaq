@@ -123,9 +123,9 @@ func (h *Hub) quiz(ctx context.Context, q Quiz) (Quiz, learn.RaceQuiz, error) {
 		return q, rq, game.ErrBadInput
 	}
 	switch rq.Topic {
-	case learn.TopicBuses, learn.TopicMetroLines, learn.TopicMetroOrder, learn.TopicMetroNames:
+	case learn.TopicBuses, learn.TopicMetroLines, learn.TopicMetroNeighbours, learn.TopicMetroOrder, learn.TopicMetroNames:
 		q.Kind = QuizName
-	case learn.TopicMetroStations, learn.TopicMetroMeetings, learn.TopicMetroNeighbours:
+	case learn.TopicMetroStations, learn.TopicMetroMeetings:
 		q.Kind = QuizFind
 	}
 	return q, rq, nil
